@@ -97,7 +97,7 @@ def build(model, ids, geos, plan):
 
 
 class BatchDecode(Decode):
-    def __init__(self, model, caches, plan, b, n, fused=False, refine_only=False):
+    def __init__(self, model, caches, plan, b, n, fused=False, refine_only=False, routes=None):
         self.model = model
         self.position = torch.tensor([n - STEPS], device="cuda", dtype=torch.int32)
         self.token = torch.zeros((b, 1), device="cuda", dtype=torch.long)
@@ -111,20 +111,23 @@ class BatchDecode(Decode):
         )
         self.caches = []
         self.bytes = self.workspace = 0
-        for c, idx in zip(caches, plan, strict=True):
+        for i, (c, idx) in enumerate(zip(caches, plan, strict=True)):
             if isinstance(c, tuple):
                 k, v = c
                 self.caches.append((k, v, None, None))
                 self.bytes += k.numel() * 4
             else:
                 budget = MENU[idx][2]
+                route = routes.get(i) if routes else None
+                if route is not None:
+                    self.bytes += sum(x.numel()*x.element_size() for x in route)
                 reader = Reader(
                     c,
                     torch.empty(b, 16, 128, device="cuda", dtype=c.k.dtype),
                     self.length,
                     budget,
                     0.0,
-                    mode="mass",
+                    mode="utility" if route is not None else "mass", routing=route,
                     fused=fused and (not refine_only or budget > 0),
                 )
                 self.bytes += c.memory()["persistent_cache_bytes"]

@@ -174,11 +174,13 @@ def pooled(rows):
     return choose([[dict(o, us=t) for o, t in zip(row, costs)] for row in rows])
 
 
-def setup(decode=False):
+def setup(decode=False, *, long_context=False):
     p = argparse.ArgumentParser()
     p.add_argument("model")
     p.add_argument("data", type=Path)
     p.add_argument("out", type=Path)
+    if long_context:
+        p.add_argument("--long", action="store_true")
     if decode:
         p.add_argument("--replicate", action="store_true")
     args = p.parse_args()

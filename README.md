@@ -10,6 +10,7 @@ Measurements cover 128 greedy decode steps after prefill. They exclude packing, 
 
 ## Explore the experiments
 
+- [Unified metric for compression, allocation and routing, with matched benchmarks](experiments/recoverable_kv/UNIFIED.md)
 - [Multi-request benchmarks and fusion](experiments/recoverable_kv/SCALE.md)
 - [All-layer calibration and decoding](experiments/recoverable_kv/DEPTH.md)
 - [Metric Head and routing ablations](experiments/recoverable_kv/ROUTING.md)

@@ -74,7 +74,7 @@ def _select(M, L, Errors, FineErrors, Ranks, Mass, Queue, Bounds, Counts, Tolera
     score = tl.where(mask & (rank > BASE) & (gain > 0), gain / cost, -1.)
     if MODE != "bound":
         priority = mass * mass
-        if MODE == "metric":
+        if MODE == "metric" or MODE == "utility":
             d = tl.arange(0, D)
             r = tl.arange(0, R)
             q = tl.load(Q + row * D + d).to(tl.float32)
@@ -85,6 +85,11 @@ def _select(M, L, Errors, FineErrors, Ranks, Mass, Queue, Bounds, Counts, Tolera
             floor = tl.load(Features + start + R, mask, 0.)
             priority *= tl.sum(a * (coeff * coeff)[None, :], 1) + floor
         score = tl.where(score > 0., priority / cost, -1.)
+    if MODE == "utility":
+        # Only spend work on positive predicted gains worth >=1% of the best.
+        score = tl.where(mask & (rank > BASE), priority / cost, -1.)
+        cutoff = tl.maximum(0., tl.max(score, 0) * .01)
+        score = tl.where(score > cutoff, score, -1.)
     count = 0
     for slot in range(BUDGET):
         maximum = tl.max(score, 0)
@@ -163,21 +168,21 @@ class Reader:
             raise ValueError("Expected [batch, query_heads, head_dim] with valid GQA grouping")
         if lengths.shape != (q.shape[0],) or not bool(((lengths > 0) & (lengths <= cache.tokens)).all()):
             raise ValueError("Invalid context lengths")
-        if mode not in ("bound", "mass", "metric"):
+        if mode not in ("bound", "mass", "metric", "utility"):
             raise ValueError("Invalid routing mode")
         self.private = cache.k.ndim == 5
-        if self.private and (cache.k.shape[0] != q.size(0) or mode == "metric"):
-            raise ValueError("Private KV batches require one sequence per row and bound/mass routing")
+        if self.private and cache.k.shape[0] != q.size(0):
+            raise ValueError("Private KV batches require one sequence per row")
         self.fused = fused
         self.mode = mode
         self.weight = self.features = None
         self.rank = 0
-        if mode == "metric":
+        if mode in ("metric", "utility"):
             self.weight, self.features = routing
             self.rank = self.weight.size(0)
             if (self.rank not in (8, 16, 32, 64)
                     or self.weight.shape != (self.rank, cache.dim)
-                    or self.features.shape != (cache.heads, cache.pages, self.rank + 1)
+                    or self.features.shape != (cache.heads * (q.size(0) if self.private else 1), cache.pages, self.rank + 1)
                     or any(t.dtype != torch.float32 or t.device != q.device or not t.is_contiguous()
                            for t in routing)):
                 raise ValueError("Invalid metric tensors")

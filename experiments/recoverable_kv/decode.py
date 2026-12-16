@@ -111,6 +111,8 @@ class Decode:
             else:
                 reader.q = q[:, :, 0]
                 o = reader.run().to(x.dtype)
+            if hasattr(self, "intervene"):
+                o = self.intervene(a.layer_idx, q[:, :, 0], o)
             x = x + a.o_proj(o.reshape(b, 1, -1))
             x = x + layer.mlp(layer.post_attention_layernorm(x))
         logits = self.model.lm_head(self.model.model.norm(x))[:, 0]
