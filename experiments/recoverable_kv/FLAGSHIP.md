@@ -2,6 +2,8 @@
 
 [All metrics](FLAGSHIP_TABLES.md) · [CSV](results/flagship/summary.csv) · [Raw timings](results/flagship) · [QC7 calibration](LLAMA_QC.md) · [Separate Azure replay](SCALE.md)
 
+[Steady decode and memory](RESIDENCY.md) isolates 64 steps after prefill and reports allocator peaks and measured KV pools separately from the streaming rates, 20 ms samples and capacity estimates below.
+
 ![End-to-end throughput across four batch sizes](../../assets/research/live-flagship.svg)
 
 ## Main findings
@@ -44,7 +46,7 @@ Each metric is calculated per cohort, then summarized across five trials. The ta
 | Metric | Calculation |
 |---|---|
 | E2E throughput | All 128B output tokens divided by elapsed time from common arrival to final delivery |
-| Decode throughput | 127B subsequent tokens divided by time from the earliest first token to final delivery. Includes competing prefill and queue time after streaming starts |
+| Streaming throughput | 127B subsequent tokens divided by time from the earliest first token to final delivery. Includes competing prefill and queue time after streaming starts |
 | TTFT and TPOT | Mean time from arrival to first token and mean of (last token time − first token time) / 127 across requests |
 | P95 latency | 95th percentile across requests in each run. A separate column gives P95 first-token time |
 | Worst gap | Largest interval between two consecutive deliveries for one request across all five trials |

@@ -4,6 +4,8 @@
 
 Each cell uses the median of five trial statistics after two warmups unless marked otherwise. Rates count output tokens only. TTFT and TPOT are request means within a run. Completion P95 and TTFT P95 use linear interpolation within each run. The worst gap and memory peak are maxima across the five trials. Small batches give unstable tail estimates.
 
+Streaming includes competing prefill and waits. For decode without prefill, GPU worker peaks and direct KV pool measurements, see the [separate measurements](RESIDENCY_TABLES.md). The original device readings below use 20 ms polling and some KV figures use estimates.
+
 ## Teacher-forced quality
 
 Each engine uses the same 512 positions in a separate batch-one pass. KL is in nats. Top-1 is agreement with the original BF16 CUDA Graph.
@@ -22,7 +24,7 @@ Each engine uses the same 512 positions in a separate batch-one pass. KL is in n
 
 ## Batch 1
 
-| Engine | E2E tok/s | Min–max | Decode tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
+| Engine | E2E tok/s | Min–max | Streaming tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [BF16 CUDA Graph](results/flagship/dense_1.json) | 58.83 | 58.47–59.45 | 80.78 | 603.6 | 603.6 | 12.38 | 2175.8 | 14.4 |
 | [K8/V8 Offline](results/flagship/k_off_1.json) | 60.45 | 60.28–61.35 | 84.00 | 605.9 | 605.9 | 11.90 | 2117.4 | 12.8 |
@@ -60,7 +62,7 @@ Each engine uses the same 512 positions in a separate batch-one pass. KL is in n
 
 ## Batch 4
 
-| Engine | E2E tok/s | Min–max | Decode tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
+| Engine | E2E tok/s | Min–max | Streaming tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [BF16 CUDA Graph](results/flagship/dense_4.json) | 112.80 | 112.11–113.39 | 129.14 | 1513.8 | 2331.4 | 23.82 | 4539.1 | 1836.1 |
 | [K8/V8 Offline](results/flagship/k_off_4.json) | 120.40 | 118.93–120.92 | 139.36 | 1520.5 | 2342.6 | 21.51 | 4252.4 | 1843.5 |
@@ -98,7 +100,7 @@ Each engine uses the same 512 positions in a separate batch-one pass. KL is in n
 
 ## Batch 8
 
-| Engine | E2E tok/s | Min–max | Decode tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
+| Engine | E2E tok/s | Min–max | Streaming tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [BF16 CUDA Graph](results/flagship/dense_8.json) | 128.08 | 126.43–128.76 | 137.96 | 2878.5 | 4905.0 | 40.31 | 7994.9 | 4555.6 |
 | [K8/V8 Offline](results/flagship/k_off_8.json) | 141.58 | 140.33–144.84 | 153.49 | 2797.7 | 4769.5 | 35.04 | 7232.8 | 4429.9 |
@@ -136,7 +138,7 @@ Each engine uses the same 512 positions in a separate batch-one pass. KL is in n
 
 ## Batch 12
 
-| Engine | E2E tok/s | Min–max | Decode tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
+| Engine | E2E tok/s | Min–max | Streaming tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [BF16 CUDA Graph](results/flagship/dense_12.json) | OOM | — | — | — | — | — | — | — |
 | [K8/V8 Offline](results/flagship/k_off_12.json) | 150.28 | 148.75–151.11 | 158.71 | 4081.9 | 7201.0 | 48.37 | 10220.9 | 7042.6 |

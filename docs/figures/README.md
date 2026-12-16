@@ -6,6 +6,7 @@ KVPareto uses the committed benchmark files. Rendering needs no GPU or model wei
 
 | Figure | Source | What to check |
 |---|---|---|
+| [Steady decode](../../assets/research/live-residency.svg) | [Python SVG](../../experiments/recoverable_kv/residency_figures.py) | Run `python experiments/recoverable_kv/residency_figures.py` using [64-step windows and worker counters](../../experiments/recoverable_kv/results/residency). |
 | [Throughput](../../assets/research/live-flagship.svg) · [Latency](../../assets/research/live-flagship-latency.svg) · [Architecture](../../assets/research/live-flagship-architecture.svg) | [Python SVG](../../experiments/recoverable_kv/flagship_figure.py) | Run `python experiments/recoverable_kv/flagship_figure.py` using the [nine-arm measurements](../../experiments/recoverable_kv/results/flagship) and [Llama MILP](../../experiments/recoverable_kv/results/llama_qc/decision.json). |
 | [Llama decode profile](../../assets/research/live-llama-profile.svg) | [Python SVG](../../experiments/recoverable_kv/llama_profile_figure.py) | Run `python experiments/recoverable_kv/llama_profile_figure.py` using the [Nsight Systems summary](../../experiments/recoverable_kv/results/llama_profile/summary.json). |
 | [Llama QC7](../../assets/research/live-llama-qc7.svg) | [Python SVG](../../experiments/recoverable_kv/llama_report.py) | Run `python experiments/recoverable_kv/llama_report.py` using [calibration and native runs](../../experiments/recoverable_kv/results/llama_qc). |

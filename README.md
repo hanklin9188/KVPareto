@@ -14,6 +14,8 @@ Two warmups and five timed cohorts per configuration. Each request has 8,064 inp
 
 [Per-trial timings and quality](experiments/recoverable_kv/results/flagship) · [Timing, memory, SLO and GPU tables](experiments/recoverable_kv/FLAGSHIP_TABLES.md) · [Benchmark scripts](experiments/recoverable_kv/flagship.sh)
 
+**After prefill**, batch 8 QC7 Offline delivered 469.65 tok/s versus 354.44 for BF16 (+32.5%) and 475.91 for vLLM FP8. QC7 reserved 3,617 MiB of KV versus 7,168 MiB for BF16. [64-step decode chart and worker memory measurements](experiments/recoverable_kv/RESIDENCY.md)
+
 ## Three design decisions
 
 ![Calibration, packing and graph execution with the 28-layer Llama layout](assets/research/live-flagship-architecture.svg)

@@ -10,6 +10,8 @@ KVPareto 壓縮長文本推論的歷史 KV，並在 CUDA Graph 的 attention 核
 
 ![九組架構在四種批次下的端到端吞吐](assets/research/live-flagship.svg)
 
+**排除 Prefill 後**，Batch 8 的 QC7 Offline 達 469.65 tok/s，比 BF16 的 354.44 提高 32.5%。vLLM FP8 為 475.91 tok/s。QC7 的 KV 池從 BF16 的 7,168 MiB 降至 3,617 MiB。[64 步純 Decode 圖與記憶體實測](experiments/recoverable_kv/RESIDENCY.md)
+
 每組先暖機兩輪，再取五輪中位數。每條請求輸入 8,064 tokens，貪婪解碼 128 tokens。計時包含 Prefill、KV 打包和生成。Batch 12 僅原版 BF16 容量不足。vLLM BF16 和 TensorRT-LLM 各有 4 條、SGLang 有 5 條請求在其他請求完成後才收到首 token。vLLM FP8 和 KVPareto 四組壓縮配置都沒有這種延後開始的情形。
 
 [逐輪時間與品質](experiments/recoverable_kv/results/flagship) · [延遲、顯存、SLO 與 GPU 數據](experiments/recoverable_kv/FLAGSHIP_TABLES.md) · [測試腳本](experiments/recoverable_kv/flagship.sh)

@@ -13,6 +13,8 @@ def tables(data):
         "",
         "Each cell uses the median of five trial statistics after two warmups unless marked otherwise. Rates count output tokens only. TTFT and TPOT are request means within a run. Completion P95 and TTFT P95 use linear interpolation within each run. The worst gap and memory peak are maxima across the five trials. Small batches give unstable tail estimates.",
         "",
+        "Streaming includes competing prefill and waits. For decode without prefill, GPU worker peaks and direct KV pool measurements, see the [separate measurements](RESIDENCY_TABLES.md). The original device readings below use 20 ms polling and some KV figures use estimates.",
+        "",
         "## Teacher-forced quality",
         "",
         "Each engine uses the same 512 positions in a separate batch-one pass. KL is in nats. Top-1 is agreement with the original BF16 CUDA Graph.",
@@ -30,7 +32,7 @@ def tables(data):
             "",
             f"## Batch {b}",
             "",
-            "| Engine | E2E tok/s | Min–max | Decode tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |",
+            "| Engine | E2E tok/s | Min–max | Streaming tok/s | TTFT ms | TTFT P95 ms | TPOT ms | Completion P95 ms | Worst gap ms |",
             "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
         for a in ARMS:

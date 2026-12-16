@@ -4,6 +4,8 @@
 
 ## Llama 3.2-3B serving
 
+[Steady decode and memory](RESIDENCY.md) · [All configurations](RESIDENCY_TABLES.md) · [Memory trials](results/residency)
+
 [Fixed-batch benchmark](FLAGSHIP.md) · [Nine configurations](FLAGSHIP_TABLES.md) · [Trial records](results/flagship) · [Reproduce](flagship.sh)
 
 [QC7 calibration and MILP](LLAMA_QC.md) · [Decision and measurements](results/llama_qc) · [Reproduce QC7](llama_qc_runs.sh) · [Nsight Systems profile](LLAMA_PROFILE.md)
