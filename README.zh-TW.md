@@ -21,6 +21,14 @@
 
 **品質限制。** 原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，未能同時滿足兩者的 0.5% 上限。128 題檢索中，Compact 答對 78 題，QC 31 流失其中 3 題，GPU Tight 流失 41 題。QC 31 流失率的單側 95% 上界 9.64% 高於 5% 目標。本輪未測 BF16 檢索。
 
+### K8/V4 能跨模型保留品質嗎？
+
+同樣 KV 容量下，K4/V8 的驗證 KL 是 K8/V4 的 **5.6–9.3 倍**。相對各自的 BF16 CUDA Graph，K8/V4 節省 **56.7–57.5%** KV，吞吐量提升 **3.1–5.3%**。Llama 和 Qwen 通過語言品質檢查，SmolLM2 的兩項壓力測試都超標。段落檢索的 BF16 答對樣本太少，三者都未通過檢索風險門檻。
+
+[三模型實驗與限制](experiments/recoverable_kv/PORTABLE.md) · [原始數據](experiments/recoverable_kv/results/portable) · [自適應搜尋](experiments/recoverable_kv/portable_lazy.py)
+
+<img src="assets/research/portable.svg" width="100%" alt="三模型的原生吞吐量、同容量驗證 KL 與最差測試批次 PPL 變化。">
+
 ### 原生批次驗證改變了什麼？
 
 [原生 CUDA Graph 搜尋](experiments/recoverable_kv/LOOP.md)發現，QC 31 的平均 KL 合格，但其中一批超標。收緊驗證門檻後選出 **QC 7**。相對各自同輪的 BF16，QC 7 在探索性測試與追加文本的端到端吞吐分別提高 **16.06%** 和 **19.49%**，常駐 KV 減少 **47.41%**。重用檢索樣本中，Compact 原本答對的 78 題均保留。此處與頁首為不同輪測試。
@@ -30,7 +38,7 @@
 
 <img src="assets/research/loop.svg" width="100%" alt="一階模型的未見配置誤判率最低，QC 7 追加兩批均通過 KL 目標，三模型在 2K 下 K8/V4 都通過。">
 
-V、T、C 分別代表驗證、測試與追加確認批次。8K 原生核心只在 Qwen3 上執行，2K 比較涵蓋 Qwen3、Llama 3.2、SmolLM2 的重建 KV 語言品質。
+V、T、C 分別代表驗證、測試與追加確認批次。這組早期 8K 交互作用實驗只測 Qwen3，2K 比較涵蓋 Qwen3、Llama 3.2、SmolLM2 的重建 KV 語言品質。
 
 </details>
 

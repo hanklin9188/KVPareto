@@ -1,0 +1,23 @@
+{
+  "architecture": "Qwen3ForCausalLM",
+  "source": "Qwen3-0.6B",
+  "hash": "ff85ec452d1318cd66a56abe46e0595a79e4556f53e98166ba89d0c34bcfdbbb",
+  "blocks": [
+    {
+      "hf_to_native_kl": 0.0016000126488506794,
+      "agreement": 0.9765625
+    },
+    {
+      "hf_to_native_kl": 0.001407157746143639,
+      "agreement": 1.0
+    },
+    {
+      "hf_to_native_kl": 0.0013296670513227582,
+      "agreement": 0.9921875
+    },
+    {
+      "hf_to_native_kl": 0.0015615762677043676,
+      "agreement": 0.9765625
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Allocate dense layers and streaming, full-width KV layers for Qwen3."""
+"""Allocate dense layers and streaming, full-width KV layers for supported grouped-query models."""
 
 import json
 from pathlib import Path
@@ -9,19 +9,19 @@ from .packing import PAGE
 from .stream import StreamWindow
 
 
-def read_plan(folder):
+def read_plan(folder, layers=28):
     spec = json.loads((Path(folder) / "allocation.json").read_text())
     result = list(
         zip(
             spec["plan"],
             spec["key_bits"],
             spec["value_bits"],
-            spec.get("delay_pages", [0] * 28),
+            spec.get("delay_pages", [0] * layers),
             strict=True,
         )
     )
-    if len(result) != 28:
-        raise ValueError("Expected 28 Qwen3 layers")
+    if len(result) != layers:
+        raise ValueError(f"Expected {layers} layers")
     for row in result:
         opt, k, v, delay = row
         if (
@@ -39,7 +39,7 @@ def read_plan(folder):
 
 def allocate(runner):
     cfg = runner.config
-    plan = read_plan(cfg.metric_cache)
+    plan = read_plan(cfg.metric_cache, cfg.hf_config.num_hidden_layers)
     if any(delay + 2 >= cfg.max_model_len // PAGE for _, _, _, delay in plan):
         raise ValueError("Leave at least one page for packed history")
     cfg.num_kvcache_blocks = cfg.max_num_seqs * (cfg.max_model_len // PAGE)
@@ -55,8 +55,8 @@ def allocate(runner):
                 2,
                 cfg.num_kvcache_blocks,
                 PAGE,
-                8,
-                128,
+                cfg.hf_config.num_key_value_heads,
+                cfg.hf_config.head_dim,
                 device="cuda",
                 dtype=torch.bfloat16,
             )

@@ -73,10 +73,12 @@ def _seal(
     P: tl.constexpr,
     E: tl.constexpr,
     BITS: tl.constexpr,
+    H: tl.constexpr,
+    D: tl.constexpr,
 ):
     # Prefill loads from packed QKV. On rollover load only the previous tail.
     b, h = tl.program_id(0), tl.program_id(1)
-    t, d = tl.arange(0, 256), tl.arange(0, 128)
+    t, d = tl.arange(0, 256), tl.arange(0, D)
     if Cu is not None:
         slot = tl.load(Slots + b)
         page = tl.program_id(2)
@@ -87,12 +89,12 @@ def _seal(
         token = page * 256 + t
         valid = token < length
         k = tl.load(
-            K + (begin + token[:, None]) * KS + h * 128 + d[None, :], valid[:, None], 0
+            K + (begin + token[:, None]) * KS + h * D + d[None, :], valid[:, None], 0
         )
         edge_page = (page == 0) | ((page + E - 1) * 256 >= length)
         if KB == 16:
             tl.store(
-                Keys + ((slot * P * 256 + token[:, None]) * 8 + h) * 128 + d[None, :],
+                Keys + ((slot * P * 256 + token[:, None]) * H + h) * D + d[None, :],
                 k,
                 valid[:, None],
             )
@@ -101,16 +103,16 @@ def _seal(
                 edge_token = (
                     slot * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
                 ) * 256 + t
-                tl.store(Keys + (edge_token[:, None] * 8 + h) * 128 + d[None, :], k)
+                tl.store(Keys + (edge_token[:, None] * H + h) * D + d[None, :], k)
         v = tl.load(
-            V + (begin + token[:, None]) * VS + h * 128 + d[None, :], valid[:, None], 0
+            V + (begin + token[:, None]) * VS + h * D + d[None, :], valid[:, None], 0
         )
         if (page == 0) | ((page + E - 1) * 256 >= length):
             edge = (
-                (slot * 8 + h) * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
-            ) * 32768
-            tl.store(Edges + edge + t[:, None] * 128 + d[None, :], v)
-            idx = (slot * 8 + h) * P + page
+                (slot * H + h) * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
+            ) * (256 * D)
+            tl.store(Edges + edge + t[:, None] * D + d[None, :], v)
+            idx = (slot * H + h) * P + page
             tl.store(Packed + idx, 0)
             tl.store(Offsets + idx, edge)
             return
@@ -123,19 +125,20 @@ def _seal(
         ring = 1 + (page - 1) % (E - 1)
         if KB != 16:
             k = tl.load(
-                Keys
-                + (((slot * E + ring) * 256 + t[:, None]) * 8 + h) * 128
-                + d[None, :]
+                Keys + (((slot * E + ring) * 256 + t[:, None]) * H + h) * D + d[None, :]
             )
         v = tl.load(
-            Edges + ((slot * 8 + h) * E + ring) * 32768 + t[:, None] * 128 + d[None, :]
+            Edges
+            + ((slot * H + h) * E + ring) * (256 * D)
+            + t[:, None] * D
+            + d[None, :]
         )
-    idx = (slot * 8 + h) * P + page
-    ci = (slot * 8 + h) * (P - E) + page - 1
+    idx = (slot * H + h) * P + page
+    ci = (slot * H + h) * (P - E) + page - 1
     if KB != 16:
-        _pack(k, KeyCodes, KeyScales, ci, t, d, 128, KB)
-    _pack(v, Codes, Scales, ci, t, d, 128, BITS, True)
-    tl.store(Offsets + idx, ci * 32768)
+        _pack(k, KeyCodes, KeyScales, ci, t, d, D, KB)
+    _pack(v, Codes, Scales, ci, t, d, D, BITS, True)
+    tl.store(Offsets + idx, ci * (256 * D))
     tl.store(Packed + idx, 1)
 
 
@@ -153,34 +156,50 @@ def _write(
     VS: tl.constexpr,
     P: tl.constexpr,
     E: tl.constexpr,
+    H: tl.constexpr,
+    D: tl.constexpr,
+    BLOCK: tl.constexpr,
+    BH: tl.constexpr,
 ):
     b = tl.program_id(0)
     pos = tl.load(Lengths + b) - 1
     if pos < 0:
         return
     page = pos // 256
-    x = tl.arange(0, 1024)
+    x = tl.arange(0, BLOCK)
+    valid = x < H * D
     if KB == 16:
         physical = b * P * 256 + pos
     else:
         physical = (
             b * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
         ) * 256 + pos % 256
-    tl.store(Keys + physical * 1024 + x, tl.load(K + b * KS + x))
-    edge = (
-        (b * 8 + x // 128) * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
-    ) * 32768
-    tl.store(Edges + edge + pos % 256 * 128 + x % 128, tl.load(V + b * VS + x))
+    tl.store(Keys + physical * H * D + x, tl.load(K + b * KS + x, valid, 0), valid)
+    edge = ((b * H + x // D) * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))) * (
+        256 * D
+    )
+    tl.store(
+        Edges + edge + pos % 256 * D + x % D, tl.load(V + b * VS + x, valid, 0), valid
+    )
     if pos % 256 == 0:
         ring = tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
-        h = tl.arange(0, 8)
-        tl.store(Offsets + (b * 8 + h) * P + page, ((b * 8 + h) * E + ring) * 32768)
-        tl.store(Packed + (b * 8 + h) * P + page, 0)
+        h = tl.arange(0, BH)
+        tl.store(
+            Offsets + (b * H + h) * P + page,
+            ((b * H + h) * E + ring) * (256 * D),
+            h < H,
+        )
+        tl.store(Packed + (b * H + h) * P + page, 0, h < H)
 
 
 class StreamWindow:
     def __init__(self, cfg, slots, key_bits, value_bits, delay_pages=0):
         b, p = cfg.max_num_seqs, cfg.max_model_len // 256
+        hf = getattr(cfg, "hf_config", None)
+        h = getattr(hf, "num_key_value_heads", 8)
+        d = getattr(hf, "head_dim", 128)
+        qh = getattr(hf, "num_attention_heads", 16)
+        self.h, self.d = h, d
         edges = 2 + delay_pages
         if not 2 <= edges < p:
             raise ValueError("Unsupported history window")
@@ -192,10 +211,10 @@ class StreamWindow:
 
         bf = torch.bfloat16
         c = PackedCache(
-            zeros(b, p if key_bits == 16 else edges, 256, 8, 128, dtype=bf),
-            zeros(b, 8, edges, 256, 128, dtype=bf),
-            zeros(b, 8, p, dtype=torch.int64),
-            zeros(b, 8, p, dtype=torch.int32),
+            zeros(b, p if key_bits == 16 else edges, 256, h, d, dtype=bf),
+            zeros(b, h, edges, 256, d, dtype=bf),
+            zeros(b, h, p, dtype=torch.int64),
+            zeros(b, h, p, dtype=torch.int32),
             pages=p,
             edges=edges,
             key_bits=key_bits,
@@ -204,32 +223,33 @@ class StreamWindow:
         if key_bits != 16:
             c.key_codes = zeros(
                 b,
-                8,
+                h,
                 p - edges,
                 256,
-                128 if key_bits == 8 else 64,
+                d if key_bits == 8 else d // 2,
                 dtype={8: torch.int8, 4: torch.uint8}[key_bits],
             )
-            c.key_scales = zeros(b, 8, p - edges, 128)
+            c.key_scales = zeros(b, h, p - edges, d)
         c.codes = zeros(
             b,
-            8,
+            h,
             p - edges,
             256,
-            64 if bits == 4 else 128,
+            d // 2 if bits == 4 else d,
             dtype={16: bf, 8: torch.int8, 4: torch.uint8}[bits],
         )
-        c.scales = zeros(b, 8, p - edges, 256) if bits < 16 else None
+        c.scales = zeros(b, h, p - edges, 256) if bits < 16 else None
         self.reader = Reader(
             c,
-            zeros(b, 16, 128, dtype=bf),
+            zeros(b, qh, d, dtype=bf),
             torch.full((b,), p * 256, device="cuda", dtype=torch.int32),
         )
 
     def seal(self, k, v, cu, lengths):
         reader = self.reader
         c = reader.cache
-        grid = (cu.numel() - 1, 8, c.pages) if cu is not None else (len(lengths), 8, 1)
+        h = self.h
+        grid = (cu.numel() - 1, h, c.pages) if cu is not None else (len(lengths), h, 1)
         _seal[grid](
             c.key_codes,
             c.key_scales,
@@ -250,6 +270,8 @@ class StreamWindow:
             c.pages,
             c.edges,
             c.bits,
+            self.h,
+            self.d,
             num_warps=8,
         )
 
@@ -273,6 +295,10 @@ class StreamWindow:
             v.stride(0),
             c.pages,
             c.edges,
+            self.h,
+            self.d,
+            triton.next_power_of_2(self.h * self.d),
+            triton.next_power_of_2(self.h),
         )
         r.q = q.contiguous()
         r.lengths = lengths

@@ -21,6 +21,14 @@
 
 **Quality limits.** Native PPL rose 0.462% vs BF16 and 0.694% vs Compact. The stricter 0.5% limit applies to both. On 128 retrieval prompts, QC 31 lost 3 of Compact’s 78 correct answers and GPU Tight lost 41. The one-sided 95% upper bound for QC 31 was 9.64%, above the 5% target. BF16 retrieval was not measured in this run.
 
+### Does K8/V4 transfer across native kernels?
+
+At equal KV storage, K8/V4 reduced validation KL by **5.6–9.3×** versus K4/V8. Against each model’s BF16 CUDA Graph, K8/V4 saved **56.7–57.5%** of KV and raised throughput **3.1–5.3%**. Llama and Qwen passed the language checks. SmolLM2 failed both stress limits. The paragraph probe had too few BF16 hits to clear the retrieval gate on any model.
+
+[Three-model experiment](experiments/recoverable_kv/PORTABLE.md) · [Raw runs](experiments/recoverable_kv/results/portable) · [Adaptive search](experiments/recoverable_kv/portable_lazy.py)
+
+<img src="assets/research/portable.svg" width="100%" alt="Native throughput, equal-storage validation KL and worst test PPL across three models.">
+
 ### What changed after testing native batches?
 
 [Native CUDA Graph search](experiments/recoverable_kv/LOOP.md) found that QC 31 exceeded the KL limit in one batch despite a passing mean. A stricter validation run selected **QC 7**. Relative to matched BF16 runs, it gained **16.06%** end-to-end in the exploratory test and **19.49%** on additional text, using **47.41% less KV**. It retained all 78 Compact hits on the reused retrieval sample. These measurements are separate from the headline run.
@@ -30,7 +38,7 @@
 
 <img src="assets/research/loop.svg" width="100%" alt="Linear models predicted unseen layouts best. QC 7 met the KL target in both extra batches. K8/V4 met the KL target on three models in a separate 2K test.">
 
-V, T and C denote validation, test and confirmation batches. Only Qwen3 ran the native 8K engine. The 2K comparison measures reconstructed KV quality for Qwen3, Llama 3.2 and SmolLM2.
+V, T and C denote validation, test and confirmation batches. The earlier 8K interaction study used Qwen3 alone. The 2K comparison measures reconstructed KV quality for Qwen3, Llama 3.2 and SmolLM2.
 
 </details>
 

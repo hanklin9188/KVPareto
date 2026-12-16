@@ -18,6 +18,7 @@ from snapshot import tokens_from_file
 
 SELECTIVE = ("select1", "select3", "select6")
 QC = ("qc", "qc_add")
+PORTABLE = ("k8v4", "k8v8", "k4v8", "k4v4")
 
 
 def main():
@@ -25,18 +26,34 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=MODES + SELECTIVE + FUSED + QC)
+    parser.add_argument("mode", choices=MODES + SELECTIVE + FUSED + QC + PORTABLE)
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--quality", action="store_true")
     parser.add_argument("--native-split", choices=("validation", "test", "confirm"))
+    parser.add_argument("--portable-audit", action="store_true")
     args = parser.parse_args()
+    if args.portable_audit and args.native_split != "test":
+        parser.error("portable audit needs test split")
     if args.native_split and (not args.quality or args.length != 8192):
         parser.error("native split requires 8K quality mode")
     if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
-    if args.mode in FUSED + QC:
+    if args.mode in PORTABLE:
+        from transformers import AutoConfig
+
+        count = AutoConfig.from_pretrained(args.model).num_hidden_layers
+        folder, stream = args.out / args.mode, True
+        folder.mkdir(exist_ok=True)
+        spec = {
+            "plan": [7] * count,
+            "key_bits": [int(args.mode[1])] * count,
+            "value_bits": [int(args.mode[3])] * count,
+            "delay_pages": [0] * count,
+        }
+        (folder / "allocation.json").write_text(json.dumps(spec))
+    elif args.mode in FUSED + QC:
         if (n, b) != (8192, 4):
             parser.error("Fused benchmark requires batch 4 at 8192")
         from fused_layout import install
@@ -94,6 +111,8 @@ def main():
         offsets = {"validation": (12, 16), "test": (0, 4), "confirm": (8, 20)}[
             args.native_split
         ]
+        if args.portable_audit:
+            offsets = (0, 4, 8, 20)
         skip = offsets[0] * (n + 1)
     ids = tokens_from_file(
         args.data / f"wikitext-{split}.arrow",
@@ -143,7 +162,7 @@ def main():
         if not hasattr(m, "window"):
             continue
         if m.window is None:
-            kv += b * n * 8 * 128 * 4
+            kv += b * n * m.num_kv_heads * m.head_dim * 4
         else:
             r = m.window.reader
             workspace += r.workspace_bytes()
@@ -173,7 +192,7 @@ def main():
         if args.native_split:
             from copy import copy
 
-            for j in range(2):
+            for j in range(len(offsets)):
                 run = copy(args)
                 run.out = args.out / f"block{j}"
                 run.out.mkdir(exist_ok=True)
@@ -181,6 +200,10 @@ def main():
                 measure_quality(run, engine, split, offsets[j] * (n + 1))
         else:
             measure_quality(args, engine)
+    if args.portable_audit:
+        from portable_probe import measure
+
+        measure(args, engine)
 
 
 if __name__ == "__main__":

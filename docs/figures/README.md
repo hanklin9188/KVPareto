@@ -74,3 +74,7 @@ OPENBLAS_NUM_THREADS=1 python sparse_interactions.py
 python loop_report.py
 MPLBACKEND=Agg python loop_plot.py
 ```
+
+### Native K/V comparison
+
+Run `python portable_report.py && python portable_plot.py` in `experiments/recoverable_kv` with NumPy, SciPy and Matplotlib. [The chart](../../assets/research/portable.svg) separates validation KL from test throughput and worst-batch PPL.

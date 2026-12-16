@@ -93,15 +93,19 @@ def _mma_base(
     BITS: tl.constexpr,
     P: tl.constexpr,
     E: tl.constexpr,
+    H: tl.constexpr,
+    D: tl.constexpr,
+    G: tl.constexpr,
+    SCALE: tl.constexpr,
 ):
-    # One KV head and its two query heads. Pad only the register tile for MMA.
+    # One KV head and its query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
-    batch, kv = group // 8, group % 8
-    i, d = tl.arange(0, 16), tl.arange(0, 128)
+    batch, kv = group // H, group % H
+    i, d = tl.arange(0, 16), tl.arange(0, D)
     t = tl.arange(0, 256)
-    row = group * 2 + i
+    row = group * G + i
     valid = page * 256 + t < tl.load(Lengths + batch)
-    q = tl.load(Q + row[:, None] * 128 + d[None, :], i[:, None] < 2, 0)
+    q = tl.load(Q + row[:, None] * D + d[None, :], i[:, None] < G, 0)
     k = _key_page(
         K,
         KeyCodes,
@@ -114,13 +118,13 @@ def _mma_base(
         t,
         d,
         P,
-        8,
+        H,
         256,
-        128,
+        D,
         KB,
         E,
     )
-    scores = tl.dot(q, tl.trans(k)) * 0.08838834764831845
+    scores = tl.dot(q, tl.trans(k)) * SCALE
     scores = tl.where(valid[None, :], scores, -1.0e30)
     m = tl.max(scores, 1)
     w = tl.where(valid[None, :], tl.exp(scores - m[:, None]), 0.0)
@@ -129,22 +133,24 @@ def _mma_base(
     idx = group * P + page
     off, packed = tl.load(Offsets + idx), tl.load(Packed + idx)
     if packed == 0:
-        v = tl.load(Payload + off + t[:, None] * 128 + d[None, :], valid[:, None], 0)
+        v = tl.load(Payload + off + t[:, None] * D + d[None, :], valid[:, None], 0)
     else:
-        v = _load_codes(Codes, Scales, off, t, d, valid, 128, BITS, True)
+        v = _load_codes(Codes, Scales, off, t, d, valid, D, BITS, True)
     out = tl.dot(w.to(tl.bfloat16), v)
     dst = row * P + page
-    tl.store(O + dst[:, None] * 128 + d[None, :], out * inv[:, None], i[:, None] < 2)
-    tl.store(M + dst, m, i < 2)
-    tl.store(L + dst, l, i < 2)
+    tl.store(O + dst[:, None] * D + d[None, :], out * inv[:, None], i[:, None] < G)
+    tl.store(M + dst, m, i < G)
+    tl.store(L + dst, l, i < G)
 
 
 class Reader:
     def __init__(self, cache, q, lengths):
         self.cache, self.q, self.lengths = cache, q, lengths
-        self.rows = q.size(0) * 16
+        self.rows = q.size(0) * q.size(1)
+        self.h, self.d = cache.k.shape[-2:]
+        self.group = q.size(1) // self.h
         self.o = torch.empty(
-            self.rows, cache.pages, 128, device=q.device, dtype=torch.float32
+            self.rows, cache.pages, self.d, device=q.device, dtype=torch.float32
         )
         self.m = torch.empty_like(
             self.o[:, :, 0], memory_format=torch.contiguous_format
@@ -154,7 +160,7 @@ class Reader:
 
     def run(self):
         c = self.cache
-        _mma_base[(self.rows // 2, c.pages)](
+        _mma_base[(self.rows // self.group, c.pages)](
             c.key_codes,
             c.key_scales,
             c.key_bits,
@@ -172,6 +178,10 @@ class Reader:
             c.bits,
             c.pages,
             c.edges,
+            self.h,
+            self.d,
+            self.group,
+            self.d**-0.5,
             num_warps=8,
         )
         _finish[(self.rows,)](
@@ -180,7 +190,7 @@ class Reader:
             self.l,
             self.output,
             c.pages,
-            128,
+            self.d,
             tr.next_power_of_2(c.pages),
             num_warps=8,
         )

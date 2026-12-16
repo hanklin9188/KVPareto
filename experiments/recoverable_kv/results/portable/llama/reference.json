@@ -1,0 +1,23 @@
+{
+  "architecture": "LlamaForCausalLM",
+  "source": "4e20de362430cd3b72f300e6b0f18e50e7166e08",
+  "hash": "1360e00db669f3afa5ba7f90ee464ef06d8b50107fcb794324f03132234fc009",
+  "blocks": [
+    {
+      "hf_to_native_kl": 0.001015566405840218,
+      "agreement": 0.9921875
+    },
+    {
+      "hf_to_native_kl": 0.0012244231766089797,
+      "agreement": 0.9609375
+    },
+    {
+      "hf_to_native_kl": 0.001084579387679696,
+      "agreement": 0.984375
+    },
+    {
+      "hf_to_native_kl": 0.000881307409144938,
+      "agreement": 0.984375
+    }
+  ]
+}

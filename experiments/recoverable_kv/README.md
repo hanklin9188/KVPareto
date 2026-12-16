@@ -2,6 +2,12 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Three-model native CUDA Graph calibration
+
+[Study and limitations](PORTABLE.md) · [Native runs](results/portable) · [Reproduce](portable_runs.sh) · [Lazy MILP](portable_lazy.py)
+
+![Throughput, equal-storage validation KL and worst test PPL](../../assets/research/portable.svg)
+
 ## Native quality checks and model transfer
 
 [Native search and cross-model study](LOOP.md) · [Measurements](results/loop) · [Runner](loop_runs.sh)

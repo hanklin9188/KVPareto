@@ -22,11 +22,20 @@ class RotaryEmbedding(nn.Module):
         rotary_dim: int,
         max_position_embeddings: int,
         base: float,
+        scaling: tuple = (),
     ) -> None:
         super().__init__()
         self.head_size = head_size
         assert rotary_dim == head_size
         inv_freq = 1.0 / (base**(torch.arange(0, rotary_dim, 2, dtype=torch.float) / rotary_dim))
+        if scaling:
+            spec = dict(scaling)
+            # Llama 3.1/3.2 interpolate in frequency space between the two cutoffs.
+            wavelength = 2 * torch.pi / inv_freq
+            low, high = spec["low_freq_factor"], spec["high_freq_factor"]
+            ratio = spec["original_max_position_embeddings"] / wavelength
+            blend = ((ratio - low) / (high - low)).clamp(0, 1)
+            inv_freq = (1 - blend) * inv_freq / spec["factor"] + blend * inv_freq
         t = torch.arange(max_position_embeddings, dtype=torch.float)
         freqs = torch.einsum("i,j -> ij", t, inv_freq)
         cos = freqs.cos()
@@ -54,6 +63,7 @@ def get_rope(
     rotary_dim: int,
     max_position: int,
     base: float,
+    scaling: tuple = (),
 ):
-    rotary_emb = RotaryEmbedding(head_size, rotary_dim, max_position, base)
+    rotary_emb = RotaryEmbedding(head_size, rotary_dim, max_position, base, scaling)
     return rotary_emb
