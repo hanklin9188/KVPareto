@@ -40,7 +40,7 @@ class Config:
                      h.num_key_value_heads, h.head_dim)
             if h.dtype != torch.bfloat16 or shape not in {
                     ("qwen3", 28, 16, 8, 128), ("llama", 16, 32, 8, 64),
-                    ("llama", 32, 15, 5, 64)}:
+                    ("llama", 32, 15, 5, 64), ("llama", 28, 24, 8, 128)}:
                 raise ValueError(f"Unsupported packed BF16 geometry {shape}")
             if (self.tensor_parallel_size != 1 or self.kvcache_block_size != 256
                     or not 1 <= self.max_num_seqs <= 512 or self.max_model_len < 768

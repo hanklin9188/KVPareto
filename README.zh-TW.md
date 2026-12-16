@@ -21,6 +21,19 @@
 
 **品質限制。** 原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，未能同時滿足兩者的 0.5% 上限。128 題檢索中，Compact 答對 78 題，QC 31 流失其中 3 題，GPU Tight 流失 41 題。QC 31 流失率的單側 95% 上界 9.64% 高於 5% 目標。本輪未測 BF16 檢索。
 
+### 逐層配置能超越固定 K8/V4 嗎？
+
+**Llama 3.2 3B、4K** 下，逐層方案節省 **53.65%** 常駐 KV，吞吐量從 BF16 CUDA Graph 的 184.74 提升至 **188.66 tok/s**。相同容量下，固定 K8/V4 達到 187.93 tok/s 且 KL 更低。兩者的 0.39% 速度差距不足以證明逐層搜尋有獨立優勢。四個模型在同容量下，都是固定 K8/V4 的平均測試 KL 較低。
+
+[四模型研究](experiments/recoverable_kv/LAYER.md) · [原始數據](experiments/recoverable_kv/results/layer) · [MILP](experiments/recoverable_kv/layer_solver.py)
+
+<details>
+<summary>展開實際逐層配置與同容量 KL 比較</summary>
+
+<img src="assets/research/layer.svg" width="100%" alt="四模型逐層位元分配與固定 K8/V4 的測試 KL。">
+
+</details>
+
 ### K8/V4 能跨模型保留品質嗎？
 
 同樣 KV 容量下，K4/V8 的驗證 KL 是 K8/V4 的 **5.6–9.3 倍**。相對各自的 BF16 CUDA Graph，K8/V4 節省 **56.7–57.5%** KV，吞吐量提升 **3.1–5.3%**。Llama 和 Qwen 通過語言品質檢查，SmolLM2 的兩項壓力測試都超標。段落檢索的 BF16 答對樣本太少，三者都未通過檢索風險門檻。

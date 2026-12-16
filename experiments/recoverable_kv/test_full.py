@@ -68,7 +68,7 @@ def check(kb, vb, delay, h=8, d=128, group=2):
 if __name__ == "__main__":
     torch.manual_seed(99)
     with torch.cuda.stream(torch.cuda.Stream()):
-        for h, d, g in [(8, 128, 2), (8, 64, 4), (5, 64, 3)]:
+        for h, d, g in [(8, 128, 2), (8, 64, 4), (5, 64, 3), (8, 128, 3)]:
             for kb in (16, 8, 4):
                 for vb in (4, 8, 16):
                     check(kb, vb, 0, h, d, g)

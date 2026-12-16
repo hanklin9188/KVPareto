@@ -41,12 +41,12 @@ def timing(folder, mode):
     }
 
 
-def quality(folder, mode, count):
+def quality(folder, mode, count, length=8192):
     rows = []
     for j in range(count):
 
         def load(key, idx=j):
-            return read(folder / f"block{idx}/native_8192_{key}.json")
+            return read(folder / f"block{idx}/native_{length}_{key}.json")
 
         a, b = load(mode), load("dense")
         assert a["hash"] == b["hash"] and a["mode"] == mode and b["kl"] == 0

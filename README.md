@@ -21,6 +21,19 @@
 
 **Quality limits.** Native PPL rose 0.462% vs BF16 and 0.694% vs Compact. The stricter 0.5% limit applies to both. On 128 retrieval prompts, QC 31 lost 3 of Compact’s 78 correct answers and GPU Tight lost 41. The one-sided 95% upper bound for QC 31 was 9.64%, above the 5% target. BF16 retrieval was not measured in this run.
 
+### Can layer-wise precision beat a fixed split?
+
+On **Llama 3.2 3B at 4K**, the selected layout saved **53.65%** of resident KV and reached **188.66 tok/s** versus **184.74** for BF16 CUDA Graph. Fixed K8/V4 reached 187.93 tok/s at the same KV size and had lower KL. The 0.39% throughput gap is too small to establish a search advantage. At equal storage, fixed K8/V4 had lower mean test KL on all four models.
+
+[Four-model study](experiments/recoverable_kv/LAYER.md) · [Native measurements](experiments/recoverable_kv/results/layer) · [MILP](experiments/recoverable_kv/layer_solver.py)
+
+<details>
+<summary>Layer assignments and equal-storage KL</summary>
+
+<img src="assets/research/layer.svg" width="100%" alt="Layer-wise K and V bit assignments and mean test KL versus fixed K8/V4.">
+
+</details>
+
 ### Does K8/V4 transfer across native kernels?
 
 At equal KV storage, K8/V4 reduced validation KL by **5.6–9.3×** versus K4/V8. Against each model’s BF16 CUDA Graph, K8/V4 saved **56.7–57.5%** of KV and raised throughput **3.1–5.3%**. Llama and Qwen passed the language checks. SmolLM2 failed both stress limits. The paragraph probe had too few BF16 hits to clear the retrieval gate on any model.

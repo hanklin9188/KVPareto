@@ -78,3 +78,7 @@ MPLBACKEND=Agg python loop_plot.py
 ### Native K/V comparison
 
 Run `python portable_report.py && python portable_plot.py` in `experiments/recoverable_kv` with NumPy, SciPy and Matplotlib. [The chart](../../assets/research/portable.svg) separates validation KL from test throughput and worst-batch PPL.
+
+### Layer-wise allocations
+
+Run `python layer_report.py && python layer_plot.py` in `experiments/recoverable_kv` to rebuild the [matched-capacity comparison](../../assets/research/layer.svg). Each colored cell comes from the corresponding mix12 allocation file.

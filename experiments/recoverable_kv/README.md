@@ -2,6 +2,12 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Layer-wise precision at 4K
+
+[Four models including Llama 3.2 3B](LAYER.md) · [Measurements](results/layer) · [Runner](layer_runs.sh)
+
+![Layer allocation and matched-storage KL](../../assets/research/layer.svg)
+
 ## Three-model native CUDA Graph calibration
 
 [Study and limitations](PORTABLE.md) · [Native runs](results/portable) · [Reproduce](portable_runs.sh) · [Lazy MILP](portable_lazy.py)
