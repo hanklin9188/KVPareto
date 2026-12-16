@@ -63,96 +63,192 @@ class Drawing:
 
 
 def overview():
-    g = Drawing("overview", 318, "Compact vs BF16 CUDA Graph, 16K, batch 4", INK)
+    data = json.loads((EXP / "results/qc/summary.json").read_text())
+    compact, qc = (data["native"][k] for k in ("compact", "qc"))
+    g = Drawing("overview", 337, "KVPareto / QC 31 vs Compact", INK)
     g.text(
-        42,
-        46,
-        "Qwen3-0.6B    /    RTX 4080 SUPER    /    16K context    /    Batch 4    /    Compact vs BF16",
-        20,
+        40,
+        45,
+        "Qwen3-0.6B    /    RTX 4080 SUPER    /    8K context    /    Batch 4",
+        21,
         MINT,
         700,
     )
-    g.text(42, 114, "Recoverable KV Graph", 58, "white", 700)
-    g.text(44, 159, "Full-width KV quantization with CUDA Graph replay", 27, "#CAD9EE")
-    for i in range(6):
-        x = 855 + i * 32
-        y = 114 - i * 14
-        color = ("#395BB5", "#4975DB", "#7FA2FF", "#1EA897", "#42D4AA", MINT)[i]
-        for j in range(4):
-            left = x + 32 * j
-            g.parts.append(f'<path d="M{left} {y}l28 0 22 28h-28z" fill="{color}"/>')
-    g.rect(0, 196, 1200, 122, "#EAF1F9")
-    for i, (label, k) in enumerate(
+    g.text(39, 111, "KVPareto", 57, "white", 700)
+    g.text(
+        42,
+        157,
+        "Quality-constrained GPU-aware MILP for KV cache layouts",
+        26,
+        "#CAD9EE",
+    )
+    for i in range(64):
+        ok = all(i & m != v for m, v in data["cuts"])
+        color = MINT if i == 31 else ("#39A99B" if ok else "#415574")
+        g.rect(975 + 21 * (i % 8), 14 + 21 * (i // 8), 17, 17, color, 3)
+    g.rect(0, 195, 1200, 142, "#EAF1F9")
+    g.text(
+        42,
+        226,
+        "QC 31 vs Compact    /    Experimental layout    /    Native PPL exceeds the 0.5% limit",
+        20,
+        MUTED,
+        700,
+    )
+    for i, (title, key) in enumerate(
         [
             ("End-to-end throughput", "tps"),
-            ("Decode throughput", "decode_tps"),
-            ("KV cache footprint", "kv_bytes"),
+            ("Resident KV memory", "MiB"),
+            ("Native perplexity", "ppl"),
         ]
     ):
         x = 42 + 397 * i
-        a, b = [value(16384, m, k) for m in ("dense", "compact")]
+        delta = qc[key] / compact[key] - 1
         if i:
-            g.rect(x - 28, 219, 2, 76, "#CBD8E7")
-        g.text(x, 254, f"{(b / a - 1):+.2%}".replace("-", "−"), 44, TEAL, 700)
-        g.text(x, 291, label, 23, INK, 700)
+            g.rect(x - 28, 245, 2, 74, "#CBD8E7")
+        g.text(
+            x,
+            283,
+            format(delta, "+.3%" if i == 2 else "+.2%").replace("-", "−"),
+            43,
+            TEAL if i < 2 else "#AC422B",
+            700,
+        )
+        g.text(x, 316, title, 22, INK, 700)
+    g.save()
+
+
+def qc_pipeline():
+    root = EXP / "results/qc"
+    decision = json.loads((root / "decision.json").read_text())
+    summary = json.loads((root / "summary.json").read_text())
+    assert decision["robust"] == "31" and not summary["release_gate"]
+    g = Drawing(
+        "qc_pipeline",
+        338,
+        "Joint calibration, GPU cost optimization and independent audit",
+    )
+    g.text(32, 44, "Quality-constrained layout selection", 29, INK, 700)
+    g.text(1166, 43, "OFFLINE SEARCH     /     NATIVE AUDIT", 18, MUTED, 700, "end")
+    for j, (title, lines) in enumerate(
+        [
+            ("Measure", ["6 layer groups", "64 combinations", "+ GPU Tight control"]),
+            (
+                "Constrain",
+                [
+                    "PPL, KL, retrieval",
+                    f"{len(summary['cuts'])} exclusion rules",
+                    f"{len(decision['stable'])} layouts remain",
+                ],
+            ),
+            ("Optimize", ["KV ≤ 60% of BF16", "Pack + 127 reads", "Select QC 31"]),
+            ("Verify", ["CUDA Graph replay", "Held-out retrieval", "Keep Compact"]),
+        ]
+    ):
+        x = 32 + 292 * j
+        g.rect(x, 77, 255, 189, INK if j == 2 else "white", 11)
+        g.rect(x + 18, 98, 34, 34, [BLUE, BLUE, TEAL, "#AC422B"][j], 7)
+        g.text(x + 35, 122, str(j + 1), 21, "white", 700, "middle")
+        g.text(x + 64, 123, title, 25, "white" if j == 2 else INK, 700)
+        for k, label in enumerate(lines):
+            color = (
+                (MINT if k == 2 else "white") if j == 2 else (INK if k == 2 else MUTED)
+            )
+            g.text(x + 18, 170 + 34 * k, label, 20, color, 700 if k == 2 else 400)
+        if j < 3:
+            g.arrow(x + 260, 171, 26)
+    g.text(
+        32,
+        311,
+        "Measured GPU costs rank the candidates. Separate tests check whether the selected layout meets the limits.",
+        20,
+        MUTED,
+    )
     g.save()
 
 
 def architecture():
     g = Drawing(
-        "architecture", 520, "From validation queries to a fixed streaming cache"
+        "architecture", 575, "Offline layout selection and streaming KV attention"
     )
-    g.text(34, 46, "01    OFFLINE     /     Choose one format per layer", 25, BLUE, 700)
-    for i, (a, b, c) in enumerate(
+    g.text(34, 46, "01    Offline selection", 28, BLUE, 700)
+    g.text(
+        1160,
+        45,
+        "One layout per layer, fixed before graph capture",
+        21,
+        MUTED,
+        400,
+        "end",
+    )
+    for i, (title, sub) in enumerate(
         [
-            ("Calibration", "Validation queries", "17 options × 28 layers"),
-            (
-                "Score candidates",
-                "Output error or Fisher",
-                "Bytes + GPU reader time",
-            ),
-            ("Solve budgets", "MILP selects K bits, V bits,", "and recent pages"),
+            ("Measure candidates", "17 formats × 28 layers"),
+            ("Solve the MILP", "Error, KV bytes, reader time"),
+            ("Freeze the layout", "K bits, V bits, recent pages"),
         ]
     ):
-        x = 34 + i * 391
-        g.rect(x, 69, 348, 123, "#E4EBFE", 13)
-        g.text(x + 20, 106, a, 25, INK, 700)
-        g.text(x + 20, 141, b, 21)
-        g.text(x + 20, 170, c, 21)
+        x = 34 + i * 390
+        g.rect(x, 71, 348, 117, "white", 12)
+        g.text(x + 90, 116, title, 23, INK, 700)
+        g.text(x + 18, 163, sub, 21, MUTED)
         if i < 2:
-            g.arrow(x + 353, 131, 32)
-    g.path_line("M990 192v63m-8 -9l8 9 8 -9", BLUE)
-    g.text(
-        34, 245, "02    ONLINE     /     Stream into fixed GPU buffers", 25, TEAL, 700
-    )
-    g.rect(34, 268, 255, 181, "white", 12)
-    g.text(54, 308, "Prefill", 26, INK, 700)
-    g.text(54, 343, "Fused packing", 22, MUTED)
-    g.rect(54, 362, 212, 2, "#DBE4EF")
-    g.text(54, 399, "Decode", 26, INK, 700)
-    g.text(54, 430, "Seal on rollover", 22, MUTED)
-    g.arrow(295, 358, 32)
-    g.rect(336, 268, 440, 181, "#DCF5EC", 12)
-    g.text(356, 308, "Paged KV cache", 26, INK, 700)
-    for i in range(12):
-        color = INK if i == 0 or i >= 8 else TEAL
-        g.rect(356 + 34 * i, 334, 28, 54, color, 4)
-        if color == TEAL:
-            g.rect(356 + 34 * i, 359, 28, 4, "#DCF5EC")
-    g.text(356, 426, "BF16", 20, INK, 700)
-    g.text(449, 426, "Packed history", 20, TEAL, 700)
-    g.text(637, 426, "BF16 tail", 20, INK, 700)
-    g.arrow(782, 358, 32)
-    g.rect(822, 268, 344, 181, INK, 12)
-    g.text(842, 309, "CUDA Graph replay", 25, MINT, 700)
-    for i, t in enumerate(
-        ["Unpack inside attention", "BF16 Tensor Core MMA", "Merge page outputs"]
+            g.arrow(x + 353, 130, 30)
+    for j, h in enumerate((18, 36, 26, 44, 22)):
+        g.rect(54 + 11 * j, 129 - h, 8, h, BLUE if j in (1, 3) else "#93AFE9", 2)
+    g.path_line("M443 87v42h52", "#8CA0B6", 2)
+    g.path_line("M448 92v11h12v13h14v8h18", BLUE, 3)
+    g.rect(455, 98, 10, 10, TEAL, 2)
+    for i in range(3):
+        for j in range(4):
+            g.rect(
+                832 + j * 14,
+                88 + i * 15,
+                11,
+                11,
+                (BLUE, TEAL, INK)[(i + j // 2) % 3],
+                2,
+            )
+    g.path_line("M998 188v69m-8 -9l8 9 8 -9", BLUE)
+    g.text(34, 239, "02    Runtime", 28, TEAL, 700)
+    g.text(241, 239, "Stable GPU buffers across decode steps", 21, MUTED)
+    g.rect(34, 268, 218, 215, "white", 12)
+    for i, (name, sub) in enumerate(
+        [("Prefill", "Pack history"), ("Decode", "Seal full pages")]
     ):
-        g.text(842, 348 + 33 * i, t, 21, "white")
+        g.text(55, 313 + i * 97, name, 25, INK, 700)
+        g.text(55, 347 + i * 97, sub, 20, MUTED)
+    g.rect(55, 370, 176, 2, "#DCE6F1")
+    g.arrow(259, 376, 31)
+    g.rect(299, 268, 493, 215, "#DCF5EC", 12)
+    g.text(320, 312, "Paged KV cache", 26, INK, 700)
+    g.text(320, 343, "256 tokens per page", 20, MUTED)
+    for i in range(12):
+        x = 320 + 38 * i
+        if 1 <= i < 8:
+            for y in (375, 391):
+                g.rect(x, y, 31, 13, TEAL, 3)
+        else:
+            g.rect(x, 360, 31, 59, INK, 4)
+    for x, s, c in [
+        (320, "BF16", INK),
+        (425, "Packed history", TEAL),
+        (638, "BF16 tail", INK),
+    ]:
+        g.text(x, 456, s, 21, c, 700)
+    g.arrow(800, 376, 29)
+    g.rect(838, 268, 328, 215, INK, 12)
+    g.text(858, 313, "CUDA Graph replay", 25, MINT, 700)
+    for i, t in enumerate(
+        ("Unpack in attention", "BF16 Tensor Core MMA", "Merge page outputs")
+    ):
+        g.text(858, 356 + 39 * i, t, 21, "white")
+    g.rect(34, 506, 1132, 2, "#DBE4EF")
+    g.text(34, 546, "Example layer", 20, INK, 700)
     g.text(
-        34,
-        492,
-        "256 tokens per page    /    Example with three extra recent pages    /    Stable slots per request",
+        210,
+        546,
+        "First page and rolling tail stay in BF16. Packed pages retain all 128 channels.",
         21,
         MUTED,
     )
@@ -237,6 +333,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, EXP / "report_full.py", DATA], check=True)
     overview()
+    qc_pipeline()
     architecture()
     chart()
     typst.compile(
@@ -245,5 +342,7 @@ def main():
         format="svg",
         root=str(ROOT),
     )
+
+
 if __name__ == "__main__":
     main()

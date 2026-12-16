@@ -1,5 +1,7 @@
 # Quality-Constrained GPU-aware MILP
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 [理論與證明](QC_THEORY.md) · [配置](qc_design.py) · [求解器](qc_solve.py) · [校準](results/qc/cal.json) · [決策](results/qc/decision.json) · [留出測試](results/qc/test.json) · [結果摘要](results/qc/summary.json)
 
 **維持 Compact 作為預設。** 配置 31 減少 14.02% 常駐 KV，端到端吞吐增加 4.25%。它只取得 GPU Tight 相對 Compact 額外吞吐的 21.63%，原生 PPL 也超過預算。這次最有用的發現是如何辨認單層成本加總會錯過的品質交互作用。
@@ -10,10 +12,14 @@
 
 ## 選擇流程
 
+![聯合校準、品質限制、GPU 成本最佳化與原生驗證](../../assets/research/qc_pipeline.svg)
+
 1. 以 Compact 為起點，開關六組互不重疊的層。先測 32 種配置，全部通過校準 KL，再加入第六組，於測試前固定 64 種組合及獨立的 GPU Tight。編號是開關的二進位值，31 開啟第 0 至 4 組，保留第 5 組的原始設定。
 2. 以 BF16 常駐 KV 的 60% 即 2,150.4 MiB 為上限。PPL 相對 BF16 與 Compact 中較低者最多增加 0.5%，平均 KL 由 BF16 指向候選，上限 0.002 nats。檢索流失上限本輪設為 5%，只計 Compact 原本答對的題目。
 3. 以六段校準平均及逐一移除一段的結果檢查品質。兩者都留下 35 個組合。把 29 個違規組合編成 9 條線性排除式，保留原始可行集合。採用[實測 GPU 分層成本](results/fused/fused_grid.json)最小的解，並以枚舉核對。35% 的 Tight 預算下，已測候選無可行解。
 4. 凍結配置再做兩種測試。完整組合量測選出 31，一階近似選出 55。後者的校準 KL 預測為 0.001973，實測為 0.002136。這項偏差在留出尾段仍足以影響是否放行。
+
+![64 種配置的可行集合與排除式](../../assets/research/search.svg)
 
 ## 原生 CUDA Graph
 

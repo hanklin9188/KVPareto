@@ -1,5 +1,7 @@
 # Fused KV Aggregation · GPU-aware Tight MILP
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 [融合核心](fused_page.py) · [解碼核心](selective_kernel.py) · [GPU 校準](fused_calibrate.py) · [MILP](fused_plan.py) · [原始數據](results/fused) · [重現腳本](fused_runs.sh)
 
 **GPU Tight 比 Compact 少用 49.31% 常駐 KV，端到端吞吐提高 15.74%。** 代價是原生 Top-1 與 BF16 的一致率從 99.41% 降至 85.35%。品質敏感的服務建議維持 Compact。優先延伸 Fused 3 的封頁核心，暫不把 Tight 設為服務預設。

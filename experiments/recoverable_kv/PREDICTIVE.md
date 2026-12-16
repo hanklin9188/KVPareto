@@ -1,5 +1,7 @@
 # Predictive Recoverability of KV Cache Compression
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 [原始數據](results/predictive) · [自動求解](predictive_plan.py) · [重現腳本](run_predictive.sh)
 
 本輪研究兩件事。給定 KV 容量和 GPU 讀取預算，能否在部署前估計壓縮會改變多少輸出？若再限制檢索風險，是否真的能保住 BF16 原本答對的題目？

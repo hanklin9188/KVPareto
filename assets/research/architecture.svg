@@ -1,58 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520"><title>From validation queries to a fixed streaming cache</title>
-<rect x="0" y="0" width="1200" height="520" rx="0" fill="#F5F8FC"/>
-<text x="34" y="46" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#395BB5">01    OFFLINE     /     Choose one format per layer</text>
-<rect x="34" y="69" width="348" height="123" rx="13" fill="#E4EBFE"/>
-<text x="54" y="106" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Calibration</text>
-<text x="54" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Validation queries</text>
-<text x="54" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">17 options × 28 layers</text>
-<path d="M387 131h32m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="425" y="69" width="348" height="123" rx="13" fill="#E4EBFE"/>
-<text x="445" y="106" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Score candidates</text>
-<text x="445" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Output error or Fisher</text>
-<text x="445" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Bytes + GPU reader time</text>
-<path d="M778 131h32m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="816" y="69" width="348" height="123" rx="13" fill="#E4EBFE"/>
-<text x="836" y="106" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Solve budgets</text>
-<text x="836" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">MILP selects K bits, V bits,</text>
-<text x="836" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">and recent pages</text>
-<path d="M990 192v63m-8 -9l8 9 8 -9" stroke="#395BB5" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="34" y="245" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#007967">02    ONLINE     /     Stream into fixed GPU buffers</text>
-<rect x="34" y="268" width="255" height="181" rx="12" fill="white"/>
-<text x="54" y="308" text-anchor="start" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#10253D">Prefill</text>
-<text x="54" y="343" text-anchor="start" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#445F77">Fused packing</text>
-<rect x="54" y="362" width="212" height="2" rx="0" fill="#DBE4EF"/>
-<text x="54" y="399" text-anchor="start" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#10253D">Decode</text>
-<text x="54" y="430" text-anchor="start" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#445F77">Seal on rollover</text>
-<path d="M295 358h32m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="336" y="268" width="440" height="181" rx="12" fill="#DCF5EC"/>
-<text x="356" y="308" text-anchor="start" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#10253D">Paged KV cache</text>
-<rect x="356" y="334" width="28" height="54" rx="4" fill="#10253D"/>
-<rect x="390" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="390" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="424" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="424" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="458" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="458" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="492" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="492" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="526" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="526" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="560" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="560" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="594" y="334" width="28" height="54" rx="4" fill="#007967"/>
-<rect x="594" y="359" width="28" height="4" rx="0" fill="#DCF5EC"/>
-<rect x="628" y="334" width="28" height="54" rx="4" fill="#10253D"/>
-<rect x="662" y="334" width="28" height="54" rx="4" fill="#10253D"/>
-<rect x="696" y="334" width="28" height="54" rx="4" fill="#10253D"/>
-<rect x="730" y="334" width="28" height="54" rx="4" fill="#10253D"/>
-<text x="356" y="426" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#10253D">BF16</text>
-<text x="449" y="426" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#007967">Packed history</text>
-<text x="637" y="426" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#10253D">BF16 tail</text>
-<path d="M782 358h32m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="822" y="268" width="344" height="181" rx="12" fill="#10253D"/>
-<text x="842" y="309" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#70F3C2">CUDA Graph replay</text>
-<text x="842" y="348" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">Unpack inside attention</text>
-<text x="842" y="381" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">BF16 Tensor Core MMA</text>
-<text x="842" y="414" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">Merge page outputs</text>
-<text x="34" y="492" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">256 tokens per page    /    Example with three extra recent pages    /    Stable slots per request</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="575" viewBox="0 0 1200 575"><title>Offline layout selection and streaming KV attention</title>
+<rect x="0" y="0" width="1200" height="575" rx="0" fill="#F5F8FC"/>
+<text x="34" y="46" text-anchor="start" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#395BB5">01    Offline selection</text>
+<text x="1160" y="45" text-anchor="end" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">One layout per layer, fixed before graph capture</text>
+<rect x="34" y="71" width="348" height="117" rx="12" fill="white"/>
+<text x="124" y="116" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#10253D">Measure candidates</text>
+<text x="52" y="163" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">17 formats × 28 layers</text>
+<path d="M387 130h30m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="424" y="71" width="348" height="117" rx="12" fill="white"/>
+<text x="514" y="116" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#10253D">Solve the MILP</text>
+<text x="442" y="163" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">Error, KV bytes, reader time</text>
+<path d="M777 130h30m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="814" y="71" width="348" height="117" rx="12" fill="white"/>
+<text x="904" y="116" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#10253D">Freeze the layout</text>
+<text x="832" y="163" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">K bits, V bits, recent pages</text>
+<rect x="54" y="111" width="8" height="18" rx="2" fill="#93AFE9"/>
+<rect x="65" y="93" width="8" height="36" rx="2" fill="#395BB5"/>
+<rect x="76" y="103" width="8" height="26" rx="2" fill="#93AFE9"/>
+<rect x="87" y="85" width="8" height="44" rx="2" fill="#395BB5"/>
+<rect x="98" y="107" width="8" height="22" rx="2" fill="#93AFE9"/>
+<path d="M443 87v42h52" stroke="#8CA0B6" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M448 92v11h12v13h14v8h18" stroke="#395BB5" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="455" y="98" width="10" height="10" rx="2" fill="#007967"/>
+<rect x="832" y="88" width="11" height="11" rx="2" fill="#395BB5"/>
+<rect x="846" y="88" width="11" height="11" rx="2" fill="#395BB5"/>
+<rect x="860" y="88" width="11" height="11" rx="2" fill="#007967"/>
+<rect x="874" y="88" width="11" height="11" rx="2" fill="#007967"/>
+<rect x="832" y="103" width="11" height="11" rx="2" fill="#007967"/>
+<rect x="846" y="103" width="11" height="11" rx="2" fill="#007967"/>
+<rect x="860" y="103" width="11" height="11" rx="2" fill="#10253D"/>
+<rect x="874" y="103" width="11" height="11" rx="2" fill="#10253D"/>
+<rect x="832" y="118" width="11" height="11" rx="2" fill="#10253D"/>
+<rect x="846" y="118" width="11" height="11" rx="2" fill="#10253D"/>
+<rect x="860" y="118" width="11" height="11" rx="2" fill="#395BB5"/>
+<rect x="874" y="118" width="11" height="11" rx="2" fill="#395BB5"/>
+<path d="M998 188v69m-8 -9l8 9 8 -9" stroke="#395BB5" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<text x="34" y="239" text-anchor="start" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#007967">02    Runtime</text>
+<text x="241" y="239" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">Stable GPU buffers across decode steps</text>
+<rect x="34" y="268" width="218" height="215" rx="12" fill="white"/>
+<text x="55" y="313" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Prefill</text>
+<text x="55" y="347" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">Pack history</text>
+<text x="55" y="410" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Decode</text>
+<text x="55" y="444" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">Seal full pages</text>
+<rect x="55" y="370" width="176" height="2" rx="0" fill="#DCE6F1"/>
+<path d="M259 376h31m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="299" y="268" width="493" height="215" rx="12" fill="#DCF5EC"/>
+<text x="320" y="312" text-anchor="start" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#10253D">Paged KV cache</text>
+<text x="320" y="343" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">256 tokens per page</text>
+<rect x="320" y="360" width="31" height="59" rx="4" fill="#10253D"/>
+<rect x="358" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="358" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="396" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="396" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="434" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="434" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="472" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="472" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="510" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="510" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="548" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="548" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="586" y="375" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="586" y="391" width="31" height="13" rx="3" fill="#007967"/>
+<rect x="624" y="360" width="31" height="59" rx="4" fill="#10253D"/>
+<rect x="662" y="360" width="31" height="59" rx="4" fill="#10253D"/>
+<rect x="700" y="360" width="31" height="59" rx="4" fill="#10253D"/>
+<rect x="738" y="360" width="31" height="59" rx="4" fill="#10253D"/>
+<text x="320" y="456" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#10253D">BF16</text>
+<text x="425" y="456" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#007967">Packed history</text>
+<text x="638" y="456" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#10253D">BF16 tail</text>
+<path d="M800 376h29m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="838" y="268" width="328" height="215" rx="12" fill="#10253D"/>
+<text x="858" y="313" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#70F3C2">CUDA Graph replay</text>
+<text x="858" y="356" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">Unpack in attention</text>
+<text x="858" y="395" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">BF16 Tensor Core MMA</text>
+<text x="858" y="434" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">Merge page outputs</text>
+<rect x="34" y="506" width="1132" height="2" rx="0" fill="#DBE4EF"/>
+<text x="34" y="546" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#10253D">Example layer</text>
+<text x="210" y="546" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#445F77">First page and rolling tail stay in BF16. Packed pages retain all 128 channels.</text>
 </svg>

@@ -1,71 +1,94 @@
-<img src="assets/research/overview.svg" width="100%" alt="Recoverable KV Graph. Compact versus BF16 at 16K and batch 4 on RTX 4080 SUPER. End-to-end throughput up 13.70%, decode up 37.91%, KV memory down 42.63%.">
+<img src="assets/research/overview.svg" width="100%" alt="KVPareto. QC 31 vs Compact at 8K. Throughput +4.25%, resident KV −14.02%, native perplexity +0.694%.">
 
-[繁體中文](README.zh-TW.md) · [Full results](experiments/recoverable_kv/FULL.md) · [Raw measurements](experiments/recoverable_kv/results/full) · [Run locally](#run-locally) · [Figure sources](docs/figures)
+[繁體中文](README.zh-TW.md) · [Run locally](#run-locally) · [Research index](experiments/recoverable_kv) · [Raw data](experiments/recoverable_kv/results) · [Figure sources](docs/figures)
 
-**How much faster can a fixed CUDA Graph run if attention reads fewer KV bytes?** This [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) research fork selects a cache format for each Qwen3-0.6B layer offline. During inference, Triton kernels pack completed pages and unpack them inside attention. Both the BF16 baseline and the compressed runs use CUDA Graph replay.
+## KVPareto · Quality-constrained GPU search
 
-## Results at a glance
+**Can we choose a faster KV layout while preserving Compact quality?** This [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) fork measures how groups of layers interact, converts failed combinations into linear constraints and minimizes estimated GPU time under a memory budget.
 
-At 16K, **Compact increased throughput from 131.63 to 149.65 generated tokens/s** including prefill. Decode alone rose from 270.46 to 372.98 tokens/s. Time to first token increased from 2.014 to 2.039 seconds.
+| 8K · batch 4 | End-to-end ↑ | KV MiB ↓ | Native KL ↓ | Retrieval losses ↓ |
+|---|---:|---:|---:|---:|
+| Compact · reference | 319.5 tok/s | 2,121 | 0.00130 | 0/78 |
+| **QC 31 · joint search** | **333.1 tok/s** | **1,824** | **0.00159** | **3/78** |
+| GPU Tight · fastest | 382.3 tok/s | 1,075 | 0.08272 | 41/78 |
 
-<img src="assets/research/performance.svg" width="100%" alt="BF16, Adaptive and Compact performance at 8K and 16K. Compact leads on throughput and uses the least KV memory at both lengths.">
+<img src="assets/research/frontier.svg" width="100%" alt="At 8K Compact achieves 319.5 tokens/s, QC 31 reaches 333.1 and GPU Tight reaches 382.3. GPU Tight ends at KL 0.08272, above the 0.002 target.">
 
-| Compact vs BF16 | End-to-end | Decode | KV footprint | P95 decode step |
+Bars show the median of three process medians (dots). The line chart tracks cumulative mean KL across four fixed sequences, sampled every eight predictions. The dashed target applies at the final position. Retrieval losses count previously correct answers on 128 LongBench prompts.
+
+**GPU Tight was fastest**, but lost 41 of the 78 retrieval answers Compact got right. **QC 31** gained 4.25% throughput and saved 14.02% KV over Compact. Its native PPL rose 0.694% against a 0.5% limit. Observed retrieval loss was 3/78 with a one-sided 95% upper bound of 9.64%, above the 5% target. Compact remains the recommended starting point.
+
+## Why layer interactions matter
+
+<img src="assets/research/qc_pipeline.svg" width="100%" alt="Measure 64 combinations and GPU Tight, constrain quality, minimize GPU cost and verify the chosen layout.">
+
+Adding single-group errors misclassified **21 of 64** layouts. Including pairwise interactions still missed 15. Measuring all six groups jointly allowed the solver to encode 29 failures with **nine linear constraints**.
+
+<details>
+<summary>Inspect all 64 layouts and one exclusion rule</summary>
+
+<img src="assets/research/search.svg" width="100%" alt="All 64 combinations of six layer groups. One constraint excludes the eight outlined combinations while retaining layout 9.">
+
+Layout 8 failed calibration. Turning on another group made layout 9 pass. A rule rejecting every superset would discard it. Nine constraints preserve all 35 passing layouts in the measured grid. QC 31 minimized estimated GPU cost among them. The native audit above tests whether that choice generalizes.
+
+</details>
+
+[Proof](experiments/recoverable_kv/QC_THEORY.md) · [Solver](experiments/recoverable_kv/qc_solve.py) · [Audit and ablations](experiments/recoverable_kv/QC.md) · [Raw runs](experiments/recoverable_kv/results/qc)
+
+## Compact at 8K and 16K
+
+A separate benchmark compares the full-width Compact cache with BF16. Both use CUDA Graph replay. At 16K, **throughput rose from 131.63 to 149.65 tokens/s** including prefill. Resident KV fell from 7,168 to 4,112 MiB. The trade-off was a 25 ms increase in time to first token.
+
+<img src="assets/research/performance.svg" width="100%" alt="Throughput and resident KV for BF16, Adaptive and Compact at batch 4. Compact leads at both context lengths.">
+
+| Compact vs BF16 | End-to-end | Decode | Resident KV | P95 decode step |
 |---|---:|---:|---:|---:|
 | 8K | +11.16% | +19.98% | −40.81% | 8.94 → 7.50 ms |
-| 16K | **+13.70%** | **+37.91%** | **−42.63%** | **15.10 → 11.08 ms** |
+| 16K | **+13.70%** | **+37.91%** | **−42.63%** | 15.10 → 11.08 ms |
 
-One RTX 4080 SUPER, BF16 model weights, four requests, 128 output tokens each. Each input fills the window minus 128 tokens. Medians cover three runs after warm-up. End-to-end timing includes scheduling, prefill, packing and decode. It excludes model loading, compilation and graph capture. KV figures exclude reader scratch and model weights. [Timing code](experiments/recoverable_kv/serve_bench.py) · [16K baseline](experiments/recoverable_kv/results/full/serving_16384_4_dense.json) · [16K Compact](experiments/recoverable_kv/results/full/serving_16384_4_compact.json)
+One RTX 4080 SUPER, Qwen3-0.6B BF16 weights, four requests, 128 output tokens each. Median of three runs after warm-up. Timing includes scheduling, prefill, packing and decode. Loading, compilation and graph capture are excluded. KV excludes reader scratch. [Benchmark protocol](experiments/recoverable_kv/FULL.md) · [16K BF16](experiments/recoverable_kv/results/full/serving_16384_4_dense.json) · [16K Compact](experiments/recoverable_kv/results/full/serving_16384_4_compact.json)
 
-**Capacity at 8K.** A 3,584 MiB budget for KV and reader scratch fit four BF16 requests. [Compact served six](experiments/recoverable_kv/results/full/serving_8192_6_compact.json) in 3,224.86 MiB at 350.14 tokens/s. This comparison changes batch size and excludes prefill workspace.
+## From layer selection to attention
 
-## How the cache works
+The diagram shows the Compact runtime. QC 31 adds [fused aggregation](experiments/recoverable_kv/FUSED.md) on selected layers and evaluates whole layouts before replay.
 
-<img src="assets/research/architecture.svg" width="100%" alt="Offline calibration scores 476 layer candidates. The solver fixes the cache layout. At runtime prefill and decode write BF16 edges and packed history for the CUDA Graph attention reader.">
+<img src="assets/research/architecture.svg" width="100%" alt="Offline calibration and MILP fix a per-layer layout. Prefill and decode write a paged cache with a BF16 first page and tail, and attention unpacks history during graph replay.">
 
-1. **Choose the layout offline.** [Calibration](experiments/recoverable_kv/mixed_calibrate.py) evaluates 17 options for each of 28 layers and estimates GPU costs using timings from one representative layer. A [constrained solver](experiments/recoverable_kv/mixed_plan.py) chooses key and value precision, and recent-page protection under memory and GPU reader-time limits.
-2. **Pack once per page.** [Streaming kernels](nanovllm/recoverable/stream.py) keep the first page and a rolling tail in BF16. When a 256-token page leaves the tail, the kernel quantizes keys per channel and full-width values per token, separately for each KV head.
-3. **Read directly during replay.** The [attention kernel](nanovllm/recoverable/kernels.py) unpacks codes into BF16 for Tensor Core multiplication and combines page outputs. Requests keep stable buffer addresses through continuous batching.
+1. **Allocate precision.** [Calibration](experiments/recoverable_kv/mixed_calibrate.py) scores 17 formats for each of 28 layers. A [mixed-integer solver](experiments/recoverable_kv/mixed_plan.py) selects key bits, value bits and protected pages under memory and reader-time limits.
+2. **Pack once.** [Streaming kernels](nanovllm/recoverable/stream.py) quantize keys per channel and values per token as each page leaves the BF16 tail. Both retain all 128 channels.
+3. **Read in place.** [Triton attention](nanovllm/recoverable/kernels.py) unpacks codes for BF16 Tensor Core multiplication. Buffer addresses stay fixed during replay.
 
-The published benchmarks use revision `87070b0`. Compact and Adaptive replay those saved layer layouts. New searches use output projection error or [Fisher estimates with a retrieval constraint](experiments/recoverable_kv/PREDICTIVE.md).
+<details>
+<summary>Inspect the 28-layer Compact layout and capacity test</summary>
 
-<img src="assets/research/layers.svg" width="100%" alt="Compact allocation across 28 layers. Only layers 5 and 27 use INT4 values. Five layers protect three extra BF16 pages.">
+<img src="assets/research/layers.svg" width="100%" alt="INT4 values in layers 5 and 27. Five layers protect three extra recent pages.">
 
-[Compact](experiments/recoverable_kv/results/full/compact.json) uses INT8 values in 25 layers, INT4 in layers 5 and 27, and BF16 in layer 21. Five layers protect 768 additional recent tokens. [Adaptive](experiments/recoverable_kv/results/full/adaptive.json) allows more memory and keeps 12 layers entirely in BF16. Simply changing eight layers to full-width INT4 values reached [280.95 tokens/s at 8K](experiments/recoverable_kv/results/full/serving_8192_4_direct.json), below BF16 at 283.39.
+[Compact](experiments/recoverable_kv/results/full/compact.json) uses INT4 values in just two layers. Five layers protect an extra 768 recent tokens. At 8K, a 3,584 MiB budget for KV and reader scratch fit four BF16 requests or [six Compact requests](experiments/recoverable_kv/results/full/serving_8192_6_compact.json). This separate test changes batch size and excludes prefill workspace.
 
-## Quality and trade-offs
+</details>
+
+## What quality survives compression?
+
+Compact kept full WikiText-2 perplexity close to BF16. It lost points on two of 24 LongBench passage-retrieval prompts. **Use BF16 for retrieval-sensitive workloads** until you validate on representative documents.
 
 | Evaluation | BF16 | Adaptive | Compact |
 |---|---:|---:|---:|
 | WikiText-2 raw · full test PPL ↓ | 19.1674 | 19.1679 | 19.1698 |
 | C4 · 65,536 predictions PPL ↓ | 30.3585 | 30.3537 | 30.3519 |
 | PG-19 · 16 additional excerpts PPL ↓ | 26.3513 | 26.3527 | 26.3565 |
-| LongBench · passage retrieval ↑ | **71.53** | 66.67 | 64.58 |
+| LongBench · passage retrieval score ↑ | 71.53 | 66.67 | 64.58 |
 | Needle · exact matches ↑ | 6/45 | 6/45 | 6/45 |
 
-**Retrieval is the main caveat.** Compact lost points on two of 24 passage-retrieval prompts. All three plans solved the same six needle prompts. Prefer BF16 for retrieval-sensitive workloads until you validate on representative documents. Corpus PPL uses blocked teacher forcing with reconstructed pages. Generation and throughput use the native engine. [All tasks, sample sizes and limitations](experiments/recoverable_kv/FULL.md)
-
-## Retrieval risk
-
-The new Guarded plan adds a retrieval constraint to a Fisher-based search. Compared with the unconstrained predictive objective, average margin drift fell 10.5% on 64 separate questions, with the same 37 correct answers. The interval for the drift difference includes zero. [Measurements and audit](experiments/recoverable_kv/results/predictive)
-
-<img src="assets/research/predictive.svg" width="100%" alt="Calibration risk and observed margin drift">
-
-[Offline hash aggregation](experiments/recoverable_kv/HASH.md) reduced the number of KV vectors by 35.16% under a 55% storage budget. Plain INT8 had lower output KL on all eight test blocks.
-
-[Selective aggregation with Triton and CUDA Graph](experiments/recoverable_kv/SELECTIVE.md) passed the offline quality checks. At 8K and batch 4, grouping four layers saved 49.31 MiB of KV but reduced end-to-end throughput by 3.41% versus Compact. Packing took 58.18 ms versus 9.40 ms.
-
-[Fused aggregation and GPU-aware Tight MILP](experiments/recoverable_kv/FUSED.md) reached **372.38 tok/s** at batch 4 and 8K, up 15.74% over Compact with 49.31% fewer resident KV bytes. Native Top-1 agreement with BF16 fell from 99.41% to 85.35%. Compact remains the quality-sensitive baseline.
-
-## Quality-constrained GPU search
-
-[Joint calibration and native measurements](experiments/recoverable_kv/QC.md) · [Derivation and proof](experiments/recoverable_kv/QC_THEORY.md) · [Figure](assets/research/qc.svg)
-
-In a new 8K comparison, nine linear constraints exclude all 29 failing combinations among 64 measured layouts. Layout 31 improved throughput by **4.25%** over Compact (319.5 → 333.1 tok/s) and reduced resident KV by **14.02%**. Compact remains the default. Native PPL rose 0.694% against a 0.5% limit, and the upper bound on retrieval loss exceeded 5%.
+Corpus PPL uses reconstructed pages with teacher forcing. Generation and timing use the native engine. [Methods and limitations](experiments/recoverable_kv/FULL.md)
 
 ## Run locally
 
-Use Python 3.10–3.12, a compatible NVIDIA GPU, FlashAttention and local Qwen3-0.6B BF16 weights. From the repository root, install with `pip install -e .`. Streaming uses one GPU, 256-token pages and no prefix sharing.
+```bash
+git clone https://github.com/hanklin9188/KVPareto.git
+cd KVPareto
+```
+
+Use a clean environment with Python 3.10–3.12, a compatible NVIDIA GPU, FlashAttention and local Qwen3-0.6B BF16 weights. From the repository root, install with `pip install -e .`. The package retains the upstream `nanovllm` import. Streaming uses one GPU, 256-token pages and no prefix sharing.
 
 ```python
 from nanovllm import LLM, SamplingParams
@@ -82,10 +105,12 @@ prompt = "Summarize this document.\n" + "Example text. " * 500
 print(llm.generate([prompt], SamplingParams(max_tokens=128))[0]["text"])
 ```
 
-To verify published numbers on CPU with Python alone, run the following from the repository root.
+With NumPy and SciPy installed, verify the QC decision and Compact measurements on CPU from the repository root.
 
 ```bash
 cd experiments/recoverable_kv
+python report_qc.py results/qc > /tmp/kvpareto-qc.json
+diff results/qc/summary.json /tmp/kvpareto-qc.json
 python report_full.py results/full
 python book_intervals.py results/full/full_pg.json
 ```

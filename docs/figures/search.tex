@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage[paperwidth=600bp,paperheight=265bp,margin=0bp]{geometry}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{10253D}
+\definecolor{sea}{HTML}{007967}
+\definecolor{rust}{HTML}{AC422B}
+\definecolor{paper}{HTML}{F5F8FC}
+\definecolor{ice}{HTML}{D6F2E9}
+\definecolor{rose}{HTML}{FBE1D8}
+\pagestyle{empty}
+\begin{document}
+\sffamily
+\noindent\begin{tikzpicture}[remember picture,overlay,x=1bp,y=1bp]
+\begin{scope}[shift={(current page.south west)},every node/.style={text=ink,inner sep=0pt}]
+\fill[paper] (0,0) rectangle (600,265);
+\node[anchor=west,font=\Large\bfseries] at (18,242) {Which layer groups can change together?};
+\node[anchor=west,text=sea,font=\bfseries] at (18,218) {35 pass};
+\node[anchor=west,text=rust,font=\bfseries] at (83,218) {29 fail};
+\node[anchor=west] at (145,218) {Calibration / layout ID};
+\input{cells.tex}
+\draw[ink!18] (256,20) -- (256,202);
+\node[anchor=west,font=\large\bfseries] at (278,194) {One constraint excludes eight layouts};
+\node[anchor=west] at (278,167) {Group 3 is on. Groups 0 and 2 are off.};
+\node[anchor=west] at (278,149) {All eight settings of the other groups fail.};
+\fill[white,rounded corners=5pt] (278,90) rectangle (574,133);
+\node[font=\Large] at (426,112) {$(1-x_3)+x_0+x_2\ \geq\ 1$};
+\node[anchor=west,text=rust,font=\bfseries] at (278,69) {08};
+\node[anchor=west] at (303,69) {Excluded by this constraint};
+\node[anchor=west,text=sea,font=\bfseries] at (278,50) {09};
+\node[anchor=west] at (303,50) {Turning on group 0 restores feasibility};
+\node[anchor=west,text=sea,font=\bfseries] at (278,31) {31};
+\node[anchor=west] at (303,31) {Lowest estimated GPU cost among survivors};
+\end{scope}
+\end{tikzpicture}
+\end{document}

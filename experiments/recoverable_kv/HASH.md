@@ -1,5 +1,7 @@
 # Recoverability-Guided Hash Aggregation
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 [分組與實體打包](hash_groups.py) · [GPU 實驗](hash_study.py) · [MILP](hash_plan.py) · [原始量測](results/hash) · [完整比較表](results/hash/comparison.md)
 
 **結論是保留純量化作為部署基準。** 在 8K、batch 1 的離線比較中，Joint 比純 INT8 少存 35.16% 的 attention 向量，兩者的 KV 資料量只差 2.55 MiB。Joint 在 8 個區塊的輸出 KL 都較高。這組資料支持繼續研究選擇性聚合，尚未證明可以提高服務吞吐。

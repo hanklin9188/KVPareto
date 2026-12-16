@@ -1,5 +1,7 @@
 # 完整維度混合精度 KV 與 CUDA Graph
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 完整維度 V 已接入 nano-vLLM 的原生串流推論。使用單卡 RTX 4080 SUPER，Qwen3-0.6B、BF16 權重、TP=1、每頁 256 tokens。BF16 對照同樣開啟 CUDA Graph。所有設定與紀錄在 [results/full](results/full)，[核對程式](report_full.py) 只需 Python 標準函式庫。
 
 ## 如何使用

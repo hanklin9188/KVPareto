@@ -1,39 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318"><title>Compact vs BF16 CUDA Graph, 16K, batch 4</title>
-<rect x="0" y="0" width="1200" height="318" rx="0" fill="#10253D"/>
-<text x="42" y="46" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#70F3C2">Qwen3-0.6B    /    RTX 4080 SUPER    /    16K context    /    Batch 4    /    Compact vs BF16</text>
-<text x="42" y="114" text-anchor="start" font-family="Arial, sans-serif" font-size="58" font-weight="700" fill="white">Recoverable KV Graph</text>
-<text x="44" y="159" text-anchor="start" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#CAD9EE">Full-width KV quantization with CUDA Graph replay</text>
-<path d="M855 114l28 0 22 28h-28z" fill="#395BB5"/>
-<path d="M887 114l28 0 22 28h-28z" fill="#395BB5"/>
-<path d="M919 114l28 0 22 28h-28z" fill="#395BB5"/>
-<path d="M951 114l28 0 22 28h-28z" fill="#395BB5"/>
-<path d="M887 100l28 0 22 28h-28z" fill="#4975DB"/>
-<path d="M919 100l28 0 22 28h-28z" fill="#4975DB"/>
-<path d="M951 100l28 0 22 28h-28z" fill="#4975DB"/>
-<path d="M983 100l28 0 22 28h-28z" fill="#4975DB"/>
-<path d="M919 86l28 0 22 28h-28z" fill="#7FA2FF"/>
-<path d="M951 86l28 0 22 28h-28z" fill="#7FA2FF"/>
-<path d="M983 86l28 0 22 28h-28z" fill="#7FA2FF"/>
-<path d="M1015 86l28 0 22 28h-28z" fill="#7FA2FF"/>
-<path d="M951 72l28 0 22 28h-28z" fill="#1EA897"/>
-<path d="M983 72l28 0 22 28h-28z" fill="#1EA897"/>
-<path d="M1015 72l28 0 22 28h-28z" fill="#1EA897"/>
-<path d="M1047 72l28 0 22 28h-28z" fill="#1EA897"/>
-<path d="M983 58l28 0 22 28h-28z" fill="#42D4AA"/>
-<path d="M1015 58l28 0 22 28h-28z" fill="#42D4AA"/>
-<path d="M1047 58l28 0 22 28h-28z" fill="#42D4AA"/>
-<path d="M1079 58l28 0 22 28h-28z" fill="#42D4AA"/>
-<path d="M1015 44l28 0 22 28h-28z" fill="#70F3C2"/>
-<path d="M1047 44l28 0 22 28h-28z" fill="#70F3C2"/>
-<path d="M1079 44l28 0 22 28h-28z" fill="#70F3C2"/>
-<path d="M1111 44l28 0 22 28h-28z" fill="#70F3C2"/>
-<rect x="0" y="196" width="1200" height="122" rx="0" fill="#EAF1F9"/>
-<text x="42" y="254" text-anchor="start" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#007967">+13.70%</text>
-<text x="42" y="291" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#10253D">End-to-end throughput</text>
-<rect x="411" y="219" width="2" height="76" rx="0" fill="#CBD8E7"/>
-<text x="439" y="254" text-anchor="start" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#007967">+37.91%</text>
-<text x="439" y="291" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#10253D">Decode throughput</text>
-<rect x="808" y="219" width="2" height="76" rx="0" fill="#CBD8E7"/>
-<text x="836" y="254" text-anchor="start" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#007967">−42.63%</text>
-<text x="836" y="291" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#10253D">KV cache footprint</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="337" viewBox="0 0 1200 337"><title>KVPareto / QC 31 vs Compact</title>
+<rect x="0" y="0" width="1200" height="337" rx="0" fill="#10253D"/>
+<text x="40" y="45" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#70F3C2">Qwen3-0.6B    /    RTX 4080 SUPER    /    8K context    /    Batch 4</text>
+<text x="39" y="111" text-anchor="start" font-family="Arial, sans-serif" font-size="57" font-weight="700" fill="white">KVPareto</text>
+<text x="42" y="157" text-anchor="start" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#CAD9EE">Quality-constrained GPU-aware MILP for KV cache layouts</text>
+<rect x="975" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="996" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1017" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1038" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1059" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1080" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1101" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1122" y="14" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="975" y="35" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="996" y="35" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1017" y="35" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1038" y="35" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1059" y="35" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1080" y="35" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1101" y="35" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1122" y="35" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="975" y="56" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="996" y="56" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1017" y="56" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1038" y="56" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1059" y="56" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1080" y="56" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1101" y="56" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1122" y="56" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="975" y="77" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="996" y="77" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1017" y="77" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1038" y="77" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1059" y="77" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1080" y="77" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1101" y="77" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1122" y="77" width="17" height="17" rx="3" fill="#70F3C2"/>
+<rect x="975" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="996" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1017" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1038" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1059" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1080" y="98" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1101" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1122" y="98" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="975" y="119" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="996" y="119" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1017" y="119" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1038" y="119" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1059" y="119" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1080" y="119" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1101" y="119" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1122" y="119" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="975" y="140" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="996" y="140" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1017" y="140" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1038" y="140" width="17" height="17" rx="3" fill="#39A99B"/>
+<rect x="1059" y="140" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1080" y="140" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1101" y="140" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1122" y="140" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="975" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="996" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1017" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1038" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1059" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1080" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1101" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="1122" y="161" width="17" height="17" rx="3" fill="#415574"/>
+<rect x="0" y="195" width="1200" height="142" rx="0" fill="#EAF1F9"/>
+<text x="42" y="226" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#445F77">QC 31 vs Compact    /    Experimental layout    /    Native PPL exceeds the 0.5% limit</text>
+<text x="42" y="283" text-anchor="start" font-family="Arial, sans-serif" font-size="43" font-weight="700" fill="#007967">+4.25%</text>
+<text x="42" y="316" text-anchor="start" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#10253D">End-to-end throughput</text>
+<rect x="411" y="245" width="2" height="74" rx="0" fill="#CBD8E7"/>
+<text x="439" y="283" text-anchor="start" font-family="Arial, sans-serif" font-size="43" font-weight="700" fill="#007967">−14.02%</text>
+<text x="439" y="316" text-anchor="start" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#10253D">Resident KV memory</text>
+<rect x="808" y="245" width="2" height="74" rx="0" fill="#CBD8E7"/>
+<text x="836" y="283" text-anchor="start" font-family="Arial, sans-serif" font-size="43" font-weight="700" fill="#AC422B">+0.694%</text>
+<text x="836" y="316" text-anchor="start" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#10253D">Native perplexity</text>
 </svg>

@@ -1,3 +1,5 @@
+> This is the original nano-vLLM guide. For KVPareto installation and benchmarks, see the [project README](README.md#run-locally).
+
 <p align="center">
 <img width="300" src="assets/logo.png">
 </p>

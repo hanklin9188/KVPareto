@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="338" viewBox="0 0 1200 338"><title>Joint calibration, GPU cost optimization and independent audit</title>
+<rect x="0" y="0" width="1200" height="338" rx="0" fill="#F5F8FC"/>
+<text x="32" y="44" text-anchor="start" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#10253D">Quality-constrained layout selection</text>
+<text x="1166" y="43" text-anchor="end" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#445F77">OFFLINE SEARCH     /     NATIVE AUDIT</text>
+<rect x="32" y="77" width="255" height="189" rx="11" fill="white"/>
+<rect x="50" y="98" width="34" height="34" rx="7" fill="#395BB5"/>
+<text x="67" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="white">1</text>
+<text x="96" y="123" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Measure</text>
+<text x="50" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">6 layer groups</text>
+<text x="50" y="204" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">64 combinations</text>
+<text x="50" y="238" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#10253D">+ GPU Tight control</text>
+<path d="M292 171h26m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="324" y="77" width="255" height="189" rx="11" fill="white"/>
+<rect x="342" y="98" width="34" height="34" rx="7" fill="#395BB5"/>
+<text x="359" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="white">2</text>
+<text x="388" y="123" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Constrain</text>
+<text x="342" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">PPL, KL, retrieval</text>
+<text x="342" y="204" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">9 exclusion rules</text>
+<text x="342" y="238" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#10253D">35 layouts remain</text>
+<path d="M584 171h26m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="616" y="77" width="255" height="189" rx="11" fill="#10253D"/>
+<rect x="634" y="98" width="34" height="34" rx="7" fill="#007967"/>
+<text x="651" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="white">3</text>
+<text x="680" y="123" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="white">Optimize</text>
+<text x="634" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="white">KV ≤ 60% of BF16</text>
+<text x="634" y="204" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="white">Pack + 127 reads</text>
+<text x="634" y="238" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#70F3C2">Select QC 31</text>
+<path d="M876 171h26m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<rect x="908" y="77" width="255" height="189" rx="11" fill="white"/>
+<rect x="926" y="98" width="34" height="34" rx="7" fill="#AC422B"/>
+<text x="943" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="white">4</text>
+<text x="972" y="123" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Verify</text>
+<text x="926" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">CUDA Graph replay</text>
+<text x="926" y="204" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">Held-out retrieval</text>
+<text x="926" y="238" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#10253D">Keep Compact</text>
+<text x="32" y="311" text-anchor="start" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#445F77">Measured GPU costs rank the candidates. Separate tests check whether the selected layout meets the limits.</text>
+</svg>

@@ -1,5 +1,7 @@
 # Selective Recoverability-Guided KV Aggregation
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 [逐層求解](selective_plan.py) · [品質審核](report_selective.py) · [Triton 核心](selective_kernel.py) · [原始數據](results/selective) · [重跑腳本](run_selective.sh)
 
 **部署建議維持 Compact。** 只對四層聚合，能減少 3.18% KV 向量，且通過本輪品質門檻。原生 CUDA Graph 測試卻顯示打包多花 48.78 ms，端到端吞吐下降 3.41%。三輪的 decode 差異方向不一致。

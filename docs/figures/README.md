@@ -2,29 +2,33 @@
 
 [English overview](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Published run](../../experiments/recoverable_kv/results/full)
 
-The two READMEs share five self-contained SVGs. The main builder generates four, and the predictive study has a separate script. Regeneration uses the committed results and runs the CPU report checks first. No model weights or GPU are needed.
+KVPareto uses the committed benchmark files. Rendering needs no GPU or model weights. The [8K search](../../experiments/recoverable_kv/QC.md) and [Compact benchmark](../../experiments/recoverable_kv/FULL.md) are separate runs.
 
 | Figure | Source | What to check |
 |---|---|---|
-| [Headline comparison](../../assets/research/overview.svg) | [Python SVG](build.py) | Relative changes from unrounded Compact and dense 16K medians, batch 4. KV excludes reader scratch. |
+| [KVPareto headline](../../assets/research/overview.svg) | [Python SVG](build.py) | QC 31 vs Compact, native PPL, throughput and KV. The 64 cells encode the calibration decisions. |
+| [Throughput and KL](../../assets/research/frontier.svg) | [Matplotlib](frontier.py) | Process medians and cumulative KL from four sequences, sampled every eight positions. |
+| [Search workflow](../../assets/research/qc_pipeline.svg) | [Python SVG](build.py) | Candidate count, constraints, decision and native audit. |
+| [Feasibility map](../../assets/research/search.svg) | [LaTeX TikZ](search.tex) · [data and export](frontier.py) | Check every cell against all nine constraints. Highlight mask 13 and value 8. |
 | [Architecture](../../assets/research/architecture.svg) | [Python SVG](build.py) | Illustrative 256-token pages, with an extra three pages of recent context. |
 | [Performance](../../assets/research/performance.svg) | [Matplotlib](build.py) | All bars start at zero. The two context lengths share a scale within each metric. |
 | [Layer map](../../assets/research/layers.svg) | [Typst + CeTZ](layers.typ) | Zero-based layer IDs and the exact widths and page counts from [compact.json](../../experiments/recoverable_kv/results/full/compact.json). |
 
-Typst downloads CeTZ 0.4.2 and its dependencies on the first build. Run from the repository root with Python 3.13.
+Install pdfLaTeX with TikZ and geometry for the feasibility map. Typst downloads CeTZ 0.4.2 and its dependencies on the first build. Run from the repository root with Python 3.13.
 
 ```bash
 python -m venv .venv-figures
 source .venv-figures/bin/activate
 python -m pip install -r docs/figures/requirements.txt
 MPLBACKEND=Agg python docs/figures/build.py
+MPLBACKEND=Agg python docs/figures/frontier.py
 ```
 
 The builder writes to [assets/research](../../assets/research). Check both READMEs when the benchmark changes. Their prose and comparison tables are edited separately from the generated figures.
 
 ## Predictive study
 
-The [fifth figure](../../assets/research/predictive.svg) uses the [retrieval study](../../experiments/recoverable_kv/PREDICTIVE.md). From the repository root, run the following with SciPy and Matplotlib installed.
+The [predictive figure](../../assets/research/predictive.svg) uses the [retrieval study](../../experiments/recoverable_kv/PREDICTIVE.md). From the repository root, run the following with SciPy and Matplotlib installed.
 
 ```bash
 MPLBACKEND=Agg python experiments/recoverable_kv/predictive_plot.py experiments/recoverable_kv/results/predictive assets/research/predictive.svg

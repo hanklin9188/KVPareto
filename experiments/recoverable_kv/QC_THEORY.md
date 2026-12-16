@@ -1,5 +1,7 @@
 # 從逐層誤差到組合可行性
 
+[KVPareto](../../README.md) · [繁體中文首頁](../../README.zh-TW.md) · [研究索引](README.md)
+
 [實驗與限制](QC.md) · [配置空間](qc_design.py) · [求解器](qc_solve.py) · [驗證程式](report_qc.py)
 
 ## 1　為什麼 PPL 和 KL 可以指向不同結論？
