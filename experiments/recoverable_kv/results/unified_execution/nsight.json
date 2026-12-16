@@ -1,0 +1,800 @@
+[
+  {
+    "mma_by_active_slots": {
+      "1": {
+        "replays": 8,
+        "mean_ms": 13.34084675
+      },
+      "2": {
+        "replays": 8,
+        "mean_ms": 13.467216875
+      },
+      "3": {
+        "replays": 8,
+        "mean_ms": 13.60988075
+      },
+      "4": {
+        "replays": 8,
+        "mean_ms": 13.761559375
+      },
+      "5": {
+        "replays": 8,
+        "mean_ms": 13.912758375
+      },
+      "6": {
+        "replays": 8,
+        "mean_ms": 14.10648975
+      },
+      "7": {
+        "replays": 8,
+        "mean_ms": 14.296120125
+      },
+      "8": {
+        "replays": 8,
+        "mean_ms": 14.537952
+      },
+      "9": {
+        "replays": 8,
+        "mean_ms": 14.734828375
+      },
+      "10": {
+        "replays": 8,
+        "mean_ms": 15.049411375
+      },
+      "11": {
+        "replays": 8,
+        "mean_ms": 15.235444375
+      },
+      "12": {
+        "replays": 8,
+        "mean_ms": 15.381289375
+      },
+      "13": {
+        "replays": 8,
+        "mean_ms": 15.535231625
+      },
+      "14": {
+        "replays": 8,
+        "mean_ms": 15.725813875
+      },
+      "15": {
+        "replays": 8,
+        "mean_ms": 15.94630825
+      },
+      "16": {
+        "replays": 8,
+        "mean_ms": 16.188564
+      },
+      "17": {
+        "replays": 8,
+        "mean_ms": 16.32619825
+      },
+      "18": {
+        "replays": 8,
+        "mean_ms": 16.43436925
+      },
+      "19": {
+        "replays": 8,
+        "mean_ms": 16.588622625
+      },
+      "20": {
+        "replays": 8,
+        "mean_ms": 16.86019
+      },
+      "21": {
+        "replays": 8,
+        "mean_ms": 17.058014375
+      },
+      "22": {
+        "replays": 8,
+        "mean_ms": 17.235953375
+      },
+      "23": {
+        "replays": 8,
+        "mean_ms": 17.380869625
+      },
+      "24": {
+        "replays": 35,
+        "mean_ms": 17.5972242
+      }
+    },
+    "plan": "tile",
+    "ranges": {
+      "tile": 1,
+      "prefill": 48,
+      "decode": 222,
+      "pack": 672,
+      "output": 243
+    },
+    "graph_correlations": 219,
+    "kernel_ms": 8647.99021,
+    "phases_ms": {
+      "decode": 1.109275,
+      "graph": 4226.437239,
+      "other": 0.001892,
+      "output": 147.358649,
+      "pack": 65.433881,
+      "prefill": 4207.649274
+    },
+    "kernels": [
+      {
+        "phase": "graph",
+        "name": "_mma_base",
+        "calls": 5475,
+        "ms": 3437.614309
+      },
+      {
+        "phase": "prefill",
+        "name": "flash_fwd_kernel",
+        "calls": 1344,
+        "ms": 1953.825884
+      },
+      {
+        "phase": "prefill",
+        "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn",
+        "calls": 2688,
+        "ms": 1139.735376
+      },
+      {
+        "phase": "prefill",
+        "name": "Kernel2",
+        "calls": 2688,
+        "ms": 695.576793
+      },
+      {
+        "phase": "graph",
+        "name": "Kernel2",
+        "calls": 24528,
+        "ms": 345.153242
+      },
+      {
+        "phase": "graph",
+        "name": "_attention",
+        "calls": 657,
+        "ms": 288.096651
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_poi_fused_mul_silu_0",
+        "calls": 1344,
+        "ms": 151.778735
+      },
+      {
+        "phase": "output",
+        "name": "Kernel2",
+        "calls": 211,
+        "ms": 105.323601
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 2688,
+        "ms": 82.13661
+      },
+      {
+        "phase": "pack",
+        "name": "_seal",
+        "calls": 672,
+        "ms": 65.433881
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_poi_fused__to_copy_cat_0",
+        "calls": 1344,
+        "ms": 65.103728
+      },
+      {
+        "phase": "graph",
+        "name": "_finish",
+        "calls": 6132,
+        "ms": 56.735596
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 2712,
+        "ms": 55.160065
+      },
+      {
+        "phase": "prefill",
+        "name": "elementwise_kernel",
+        "calls": 1344,
+        "ms": 39.875782
+      },
+      {
+        "phase": "graph",
+        "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 12264,
+        "ms": 25.926778
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_poi_fused__to_copy_cat_1",
+        "calls": 1344,
+        "ms": 24.150924
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax__to_copy_argmax_clamp_min_div_exponential_4",
+        "calls": 211,
+        "ms": 17.276993
+      },
+      {
+        "phase": "output",
+        "name": "kernel",
+        "calls": 32,
+        "ms": 14.99502
+      },
+      {
+        "phase": "graph",
+        "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 12483,
+        "ms": 14.980782
+      },
+      {
+        "phase": "graph",
+        "name": "splitKreduce_kernel",
+        "calls": 12264,
+        "ms": 14.453458
+      },
+      {
+        "phase": "graph",
+        "name": "triton_poi_fused__to_copy_cat_0",
+        "calls": 6132,
+        "ms": 7.862225
+      },
+      {
+        "phase": "graph",
+        "name": "_seal",
+        "calls": 5475,
+        "ms": 7.839309
+      },
+      {
+        "phase": "graph",
+        "name": "triton_poi_fused__to_copy_cat_1",
+        "calls": 6132,
+        "ms": 7.483043
+      },
+      {
+        "phase": "graph",
+        "name": "triton_poi_fused_mul_silu_0",
+        "calls": 6132,
+        "ms": 7.133678
+      },
+      {
+        "phase": "graph",
+        "name": "_write",
+        "calls": 5475,
+        "ms": 6.388561
+      },
+      {
+        "phase": "graph",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 6132,
+        "ms": 5.731916
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax_argmax_clamp_min_div_exponential_5",
+        "calls": 32,
+        "ms": 2.286583
+      },
+      {
+        "phase": "output",
+        "name": "index_elementwise_kernel",
+        "calls": 996,
+        "ms": 2.114756
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__to_copy_0",
+        "calls": 243,
+        "ms": 1.695508
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax__to_copy_2",
+        "calls": 211,
+        "ms": 1.648083
+      },
+      {
+        "phase": "graph",
+        "name": "_append",
+        "calls": 657,
+        "ms": 0.769776
+      },
+      {
+        "phase": "output",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 761,
+        "ms": 0.753186
+      },
+      {
+        "phase": "decode",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 438,
+        "ms": 0.472539
+      },
+      {
+        "phase": "output",
+        "name": "distribution_elementwise_grid_stride_kernel",
+        "calls": 243,
+        "ms": 0.338794
+      },
+      {
+        "phase": "decode",
+        "name": "unrolled_elementwise_kernel",
+        "calls": 219,
+        "ms": 0.310891
+      },
+      {
+        "phase": "prefill",
+        "name": "vectorized_gather_kernel",
+        "calls": 48,
+        "ms": 0.305377
+      },
+      {
+        "phase": "decode",
+        "name": "vectorized_gather_kernel",
+        "calls": 211,
+        "ms": 0.299268
+      },
+      {
+        "phase": "output",
+        "name": "elementwise_kernel",
+        "calls": 211,
+        "ms": 0.271967
+      },
+      {
+        "phase": "graph",
+        "name": "vectorized_gather_kernel",
+        "calls": 219,
+        "ms": 0.267915
+      },
+      {
+        "phase": "output",
+        "name": "triton_per_fused__to_copy_1",
+        "calls": 243,
+        "ms": 0.266362
+      },
+      {
+        "phase": "output",
+        "name": "triton_per_fused__softmax__to_copy_3",
+        "calls": 211,
+        "ms": 0.211214
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax_3",
+        "calls": 32,
+        "ms": 0.087296
+      },
+      {
+        "phase": "output",
+        "name": "triton_poi_fused__softmax__to_copy_2",
+        "calls": 32,
+        "ms": 0.057134
+      },
+      {
+        "phase": "output",
+        "name": "triton_per_fused__softmax_4",
+        "calls": 32,
+        "ms": 0.032152
+      },
+      {
+        "phase": "decode",
+        "name": "index_elementwise_kernel",
+        "calls": 8,
+        "ms": 0.026577
+      },
+      {
+        "phase": "other",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 2,
+        "ms": 0.001892
+      }
+    ]
+  },
+  {
+    "mma_by_active_slots": {
+      "1": {
+        "replays": 8,
+        "mean_ms": 13.36245075
+      },
+      "2": {
+        "replays": 8,
+        "mean_ms": 13.48288175
+      },
+      "3": {
+        "replays": 8,
+        "mean_ms": 13.628889625
+      },
+      "4": {
+        "replays": 8,
+        "mean_ms": 13.776690625
+      },
+      "5": {
+        "replays": 8,
+        "mean_ms": 13.925329875
+      },
+      "6": {
+        "replays": 8,
+        "mean_ms": 14.119733625
+      },
+      "7": {
+        "replays": 8,
+        "mean_ms": 14.314320375
+      },
+      "8": {
+        "replays": 8,
+        "mean_ms": 14.554023125
+      },
+      "9": {
+        "replays": 8,
+        "mean_ms": 14.749962374999999
+      },
+      "10": {
+        "replays": 8,
+        "mean_ms": 15.063584875
+      },
+      "11": {
+        "replays": 8,
+        "mean_ms": 15.24937325
+      },
+      "12": {
+        "replays": 8,
+        "mean_ms": 15.398658625
+      },
+      "13": {
+        "replays": 8,
+        "mean_ms": 15.56962575
+      },
+      "14": {
+        "replays": 8,
+        "mean_ms": 15.759375125
+      },
+      "15": {
+        "replays": 8,
+        "mean_ms": 15.98101175
+      },
+      "16": {
+        "replays": 8,
+        "mean_ms": 16.23864475
+      },
+      "17": {
+        "replays": 8,
+        "mean_ms": 16.37959375
+      },
+      "18": {
+        "replays": 8,
+        "mean_ms": 16.488160125
+      },
+      "19": {
+        "replays": 8,
+        "mean_ms": 16.639739625
+      },
+      "20": {
+        "replays": 8,
+        "mean_ms": 16.904476125
+      },
+      "21": {
+        "replays": 8,
+        "mean_ms": 17.107616750000002
+      },
+      "22": {
+        "replays": 8,
+        "mean_ms": 17.2795275
+      },
+      "23": {
+        "replays": 8,
+        "mean_ms": 17.42929625
+      },
+      "24": {
+        "replays": 35,
+        "mean_ms": 17.635058314285715
+      }
+    },
+    "plan": "split",
+    "ranges": {
+      "split": 1,
+      "prefill": 96,
+      "decode": 222,
+      "pack": 672,
+      "output": 243
+    },
+    "graph_correlations": 219,
+    "kernel_ms": 8759.567113,
+    "phases_ms": {
+      "decode": 1.109242,
+      "graph": 4234.746397,
+      "other": 0.001858,
+      "output": 147.704525,
+      "pack": 70.462806,
+      "prefill": 4305.542285
+    },
+    "kernels": [
+      {
+        "phase": "graph",
+        "name": "_mma_base",
+        "calls": 5475,
+        "ms": 3444.450772
+      },
+      {
+        "phase": "prefill",
+        "name": "flash_fwd_kernel",
+        "calls": 2688,
+        "ms": 2091.309799
+      },
+      {
+        "phase": "prefill",
+        "name": "Kernel2",
+        "calls": 2688,
+        "ms": 731.586056
+      },
+      {
+        "phase": "prefill",
+        "name": "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn",
+        "calls": 5376,
+        "ms": 697.635099
+      },
+      {
+        "phase": "prefill",
+        "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn",
+        "calls": 2688,
+        "ms": 491.696044
+      },
+      {
+        "phase": "graph",
+        "name": "Kernel2",
+        "calls": 24528,
+        "ms": 345.69638
+      },
+      {
+        "phase": "graph",
+        "name": "_attention",
+        "calls": 657,
+        "ms": 288.761561
+      },
+      {
+        "phase": "output",
+        "name": "Kernel2",
+        "calls": 211,
+        "ms": 105.412342
+      },
+      {
+        "phase": "pack",
+        "name": "_seal",
+        "calls": 672,
+        "ms": 70.462806
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_poi_fused_mul_silu_0",
+        "calls": 2688,
+        "ms": 66.758898
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_poi_fused__to_copy_cat_0",
+        "calls": 2688,
+        "ms": 61.43745
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 5400,
+        "ms": 57.735092
+      },
+      {
+        "phase": "graph",
+        "name": "_finish",
+        "calls": 6132,
+        "ms": 56.800862
+      },
+      {
+        "phase": "prefill",
+        "name": "elementwise_kernel",
+        "calls": 2688,
+        "ms": 41.407303
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 5376,
+        "ms": 39.838213
+      },
+      {
+        "phase": "graph",
+        "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 12264,
+        "ms": 25.994112
+      },
+      {
+        "phase": "prefill",
+        "name": "triton_poi_fused__to_copy_cat_1",
+        "calls": 2688,
+        "ms": 25.743927
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax__to_copy_argmax_clamp_min_div_exponential_4",
+        "calls": 211,
+        "ms": 17.326074
+      },
+      {
+        "phase": "output",
+        "name": "kernel",
+        "calls": 32,
+        "ms": 15.190051
+      },
+      {
+        "phase": "graph",
+        "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+        "calls": 12483,
+        "ms": 15.00068
+      },
+      {
+        "phase": "graph",
+        "name": "splitKreduce_kernel",
+        "calls": 12264,
+        "ms": 14.472777
+      },
+      {
+        "phase": "graph",
+        "name": "triton_poi_fused__to_copy_cat_0",
+        "calls": 6132,
+        "ms": 7.88207
+      },
+      {
+        "phase": "graph",
+        "name": "_seal",
+        "calls": 5475,
+        "ms": 7.858587
+      },
+      {
+        "phase": "graph",
+        "name": "triton_poi_fused__to_copy_cat_1",
+        "calls": 6132,
+        "ms": 7.501357
+      },
+      {
+        "phase": "graph",
+        "name": "triton_poi_fused_mul_silu_0",
+        "calls": 6132,
+        "ms": 7.151302
+      },
+      {
+        "phase": "graph",
+        "name": "_write",
+        "calls": 5475,
+        "ms": 6.401466
+      },
+      {
+        "phase": "graph",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 6132,
+        "ms": 5.732849
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax_argmax_clamp_min_div_exponential_5",
+        "calls": 32,
+        "ms": 2.291007
+      },
+      {
+        "phase": "output",
+        "name": "index_elementwise_kernel",
+        "calls": 996,
+        "ms": 2.120827
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__to_copy_0",
+        "calls": 243,
+        "ms": 1.693636
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax__to_copy_2",
+        "calls": 211,
+        "ms": 1.648603
+      },
+      {
+        "phase": "graph",
+        "name": "_append",
+        "calls": 657,
+        "ms": 0.769777
+      },
+      {
+        "phase": "output",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 761,
+        "ms": 0.756109
+      },
+      {
+        "phase": "decode",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 438,
+        "ms": 0.474127
+      },
+      {
+        "phase": "prefill",
+        "name": "vectorized_gather_kernel",
+        "calls": 96,
+        "ms": 0.394404
+      },
+      {
+        "phase": "output",
+        "name": "distribution_elementwise_grid_stride_kernel",
+        "calls": 243,
+        "ms": 0.339404
+      },
+      {
+        "phase": "decode",
+        "name": "unrolled_elementwise_kernel",
+        "calls": 219,
+        "ms": 0.308678
+      },
+      {
+        "phase": "decode",
+        "name": "vectorized_gather_kernel",
+        "calls": 211,
+        "ms": 0.299918
+      },
+      {
+        "phase": "graph",
+        "name": "vectorized_gather_kernel",
+        "calls": 219,
+        "ms": 0.271845
+      },
+      {
+        "phase": "output",
+        "name": "elementwise_kernel",
+        "calls": 211,
+        "ms": 0.271678
+      },
+      {
+        "phase": "output",
+        "name": "triton_per_fused__to_copy_1",
+        "calls": 243,
+        "ms": 0.266331
+      },
+      {
+        "phase": "output",
+        "name": "triton_per_fused__softmax__to_copy_3",
+        "calls": 211,
+        "ms": 0.212077
+      },
+      {
+        "phase": "output",
+        "name": "triton_red_fused__softmax_3",
+        "calls": 32,
+        "ms": 0.087183
+      },
+      {
+        "phase": "output",
+        "name": "triton_poi_fused__softmax__to_copy_2",
+        "calls": 32,
+        "ms": 0.056846
+      },
+      {
+        "phase": "output",
+        "name": "triton_per_fused__softmax_4",
+        "calls": 32,
+        "ms": 0.032357
+      },
+      {
+        "phase": "decode",
+        "name": "index_elementwise_kernel",
+        "calls": 8,
+        "ms": 0.026519
+      },
+      {
+        "phase": "other",
+        "name": "vectorized_elementwise_kernel",
+        "calls": 2,
+        "ms": 0.001858
+      }
+    ]
+  }
+]

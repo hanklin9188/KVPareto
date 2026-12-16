@@ -1,6 +1,6 @@
 # QC7 逐層排程
 
-[逐 token 時間戳](results/unified_execution) · [完整摘要](results/unified_execution/summary.json) · [品質實驗](results/unified_execution/unified_quality.json) · [重現腳本](unified_runs.sh) · [上一輪排程](INTERLEAVE.md)
+[Nsight GPU 時間分析](NSIGHT.md) · [逐 token 時間戳](results/unified_execution) · [完整摘要](results/unified_execution/summary.json) · [品質實驗](results/unified_execution/unified_quality.json) · [重現腳本](unified_runs.sh) · [上一輪排程](INTERLEAVE.md)
 
 **需要把停頓控制在 100 ms 內時，選 4,032 tokens × 14 層。** 每輪 24 條中有 6 條同時通過首 token 與間隔限制，吞吐 345.80 tok/s。對照上一輪 2,016-token 排程，吞吐增加 2.89%，達標速率從 0.547 提升至 0.675 請求/s。對照原版 QC7，吞吐下降 19.91%，首 token P95 增加約 1.78 秒。
 

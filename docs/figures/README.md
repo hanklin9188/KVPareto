@@ -98,3 +98,5 @@ Run `python interleave_report.py && python interleave_plot.py` in `experiments/r
 ## QC7 layer scheduling
 
 Run `python unified_report.py && python unified_plot.py` in `experiments/recoverable_kv` to rebuild the [layer scheduling diagram and comparison](../../assets/research/unified.svg) from both scheduling studies.
+
+Run `python unified_trace_plot.py` in `experiments/recoverable_kv` to render the [Nsight Systems profile](../../assets/research/nsight.svg) from the published kernel timings.

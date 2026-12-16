@@ -6,6 +6,8 @@
 
 [Decode every 14 layers during prefill](UNIFIED.md) · [Reproduce](unified_runs.sh) · [Timelines](results/unified_execution) · [Streaming API](unified_serve.py)
 
+[Nsight Systems profile](NSIGHT.md) · [Kernel timings](results/unified_execution/nsight.json)
+
 ![QC7 schedule comparison](../../assets/research/unified.svg)
 
 ## QC7 prefill and decode interleaving
