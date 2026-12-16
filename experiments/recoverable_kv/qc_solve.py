@@ -112,8 +112,12 @@ def minimum_cover(bad, faces):
 
 def optimize(table, values, tight, capacity):
     bad = (values > LIMITS).any(axis=1)
+    return solve_allowed(table, bad, bool(np.all(tight <= LIMITS)), capacity)
+
+
+def solve_allowed(table, bad, allow_tight, capacity):
+    """Exclude only certified failures. Unknown points remain eligible."""
     cuts = forbidden(bad)
-    allow_tight = bool(np.all(tight <= LIMITS))
 
     def linear(key):
         z = table["0"][key]

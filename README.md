@@ -38,6 +38,21 @@ Layout 8 failed calibration. Turning on another group made layout 9 pass. A rule
 
 [Proof](experiments/recoverable_kv/QC_THEORY.md) · [Solver](experiments/recoverable_kv/qc_solve.py) · [Audit and ablations](experiments/recoverable_kv/QC.md) · [Raw runs](experiments/recoverable_kv/results/qc)
 
+### Adaptive MILP search
+
+**Calibration time fell from 110.30 to 23.60 seconds** across two GPU runs in opposite order. The solver queried GPU Tight, 63 and 31, plus the required Compact and BF16 references. It found the same QC 31 layout as exhaustive calibration. These savings apply to offline selection only.
+
+<details>
+<summary>Why a monotone rule must misclassify at least 15 of the 64 measured layouts</summary>
+
+<img src="assets/research/adaptive.svg" width="100%" alt="Interaction orders, query counts across KL limits and error on withheld layouts.">
+
+Fifteen disjoint failure-to-pass pairs force at least 15 mistakes under a monotone assumption. A matching repair attains that bound. Active sampling did not consistently outperform random sampling on unseen layouts, so predictions never exclude unmeasured candidates.
+
+</details>
+
+[Proof and experiments](experiments/recoverable_kv/ADAPTIVE.md) · [GPU search](experiments/recoverable_kv/adaptive_search.py) · [Timing records](experiments/recoverable_kv/results/adaptive/timing.json)
+
 ## Compact at 8K and 16K
 
 A separate benchmark compares the full-width Compact cache with BF16. Both use CUDA Graph replay. At 16K, **throughput rose from 131.63 to 149.65 tokens/s** including prefill. Resident KV fell from 7,168 to 4,112 MiB. The trade-off was a 25 ms increase in time to first token.

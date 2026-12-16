@@ -38,6 +38,21 @@
 
 [理論與證明](experiments/recoverable_kv/QC_THEORY.md) · [求解器](experiments/recoverable_kv/qc_solve.py) · [消融與驗證](experiments/recoverable_kv/QC.md) · [原始紀錄](experiments/recoverable_kv/results/qc)
 
+### 自適應 MILP 搜尋
+
+**離線校準平均耗時從 110.30 秒降到 23.60 秒**。兩輪 GPU 實驗反轉執行順序，除了必要的 Compact、BF16 基準，只查詢 GPU Tight、63、31 三個候選，就找回完整校準選出的 QC 31。這項節省只適用於離線搜尋。
+
+<details>
+<summary>為何單調模型在 64 種配置中至少會誤判 15 種？</summary>
+
+<img src="assets/research/adaptive.svg" width="100%" alt="跨層交互作用階數、不同 KL 門檻的查詢次數與未見配置誤判率。">
+
+有 15 對互不重疊的配置在新增開關後由失敗變成通過，單調模型每對至少錯一個。另有剛好修改 15 個標籤就能符合單調性的構造。主動選樣未能穩定勝過隨機選樣，搜尋因此只排除已證實違規的候選。
+
+</details>
+
+[證明與實驗](experiments/recoverable_kv/ADAPTIVE.md) · [GPU 搜尋](experiments/recoverable_kv/adaptive_search.py) · [計時紀錄](experiments/recoverable_kv/results/adaptive/timing.json)
+
 ## Compact 在 8K 與 16K 的效能
 
 以下是另一輪 Compact 與 BF16 的測試，兩者都使用 CUDA Graph。16K 下，**端到端吞吐由 131.63 增至 149.65 tok/s**，常駐 KV 從 7,168 降至 4,112 MiB，首個 token 的等待時間增加約 25 ms。

@@ -8,6 +8,14 @@
 
 ![Native performance and cumulative KL](../../assets/research/frontier.svg)
 
+## Adaptive MILP search
+
+[Calibration study](ADAPTIVE.md) · [GPU measurements](results/adaptive) · [Solver](adaptive_search.py) · [Interaction analysis](adaptive_study.py)
+
+The same QC 31 layout was recovered in three queries plus Compact calibration. Average calibration time fell from 110.30 to 23.60 seconds over two runs in opposite order. A monotone classifier must mislabel at least 15 of the 64 measured combinations.
+
+![Interaction order, query budget and prediction error](../../assets/research/adaptive.svg)
+
 ## Experiment history
 
 Each row uses its own controls. Compare timings within a study.

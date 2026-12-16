@@ -53,3 +53,13 @@ cd experiments/recoverable_kv
 MPLBACKEND=Agg python report_qc.py results/qc ../../assets/research/qc.svg > /tmp/qc.json
 diff results/qc/summary.json /tmp/qc.json
 ```
+
+## Adaptive MILP
+
+The [interaction and calibration comparison](../../assets/research/adaptive.svg) uses [65 measured candidates](../../experiments/recoverable_kv/ADAPTIVE.md). From the repository root, run the following with NumPy, SciPy and Matplotlib installed.
+
+```bash
+cd experiments/recoverable_kv
+OPENBLAS_NUM_THREADS=1 python adaptive_study.py results
+MPLBACKEND=Agg python adaptive_plot.py
+```

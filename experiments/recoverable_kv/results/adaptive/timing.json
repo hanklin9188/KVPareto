@@ -1,0 +1,31 @@
+{
+  "gpu": "RTX 4080 SUPER",
+  "model": "Qwen3-0.6B",
+  "timer": "bash time, fresh Python process, geometry and cost table reused",
+  "runs_in_order": [
+    {
+      "method": "full",
+      "real_s": 110.718,
+      "user_s": 82.35,
+      "sys_s": 26.187
+    },
+    {
+      "method": "adaptive",
+      "real_s": 23.769,
+      "user_s": 17.762,
+      "sys_s": 9.328
+    },
+    {
+      "method": "adaptive",
+      "real_s": 23.428,
+      "user_s": 17.68,
+      "sys_s": 9.602
+    },
+    {
+      "method": "full",
+      "real_s": 109.88,
+      "user_s": 81.919,
+      "sys_s": 28.144
+    }
+  ]
+}
