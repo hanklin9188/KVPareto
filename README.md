@@ -21,6 +21,14 @@
 
 **Quality limits.** Native PPL rose 0.462% vs BF16 and 0.694% vs Compact. The stricter 0.5% limit applies to both. On 128 retrieval prompts, QC 31 lost 3 of Compact’s 78 correct answers and GPU Tight lost 41. The one-sided 95% upper bound for QC 31 was 9.64%, above the 5% target. BF16 retrieval was not measured in this run.
 
+### Skipping empty slots in a 24-request CUDA Graph
+
+**[Active-request study](experiments/recoverable_kv/ACTIVE.md)** · [Kernel timings](experiments/recoverable_kv/results/active_graph/attention.json) · [Streaming API](experiments/recoverable_kv/active_serve.py)
+
+At 4,032 tokens × 14 layers, skipping attention for empty slots raised median throughput from **335.86 to 389.38 tokens/s (+15.94%)** against a same-run QC7 baseline. All 3,072 forced top-1 predictions matched the original QC7. Seven of 24 requests met both latency limits in each trial. P95 first-token time was still 5.51 s.
+
+<img src="assets/research/active.svg" width="100%" alt="Single-request graph replay time and decode attention cost by active request count.">
+
 ### How much throughput buys smoother generation?
 
 Holding QC7 and batch 24 fixed, decoding once after each two-prompt wave reduced the median longest pause from **3,867 to 372 ms** for **2.22%** less throughput. With 2,016-token chunks all 24 requests stayed below 100 ms between tokens. Only 5 also received the first token within 1.5 seconds.

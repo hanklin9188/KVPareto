@@ -21,6 +21,14 @@
 
 **品質限制。** 原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，未能同時滿足兩者的 0.5% 上限。128 題檢索中，Compact 答對 78 題，QC 31 流失其中 3 題，GPU Tight 流失 41 題。QC 31 流失率的單側 95% 上界 9.64% 高於 5% 目標。本輪未測 BF16 檢索。
 
+### 讓 24 槽 CUDA Graph 跳過空槽的 attention
+
+**[活躍請求實驗](experiments/recoverable_kv/ACTIVE.md)** · [核心計時](experiments/recoverable_kv/results/active_graph/attention.json) · [串流介面](experiments/recoverable_kv/active_serve.py)
+
+在 4,032 tokens × 14 層的排程中，空槽提前退出讓同輪 QC7 吞吐中位數從 **335.86 提升至 389.38 tok/s（+15.94%）**。3,072 個位置的 Top-1 全部與原版 QC7 一致。三輪各有 7/24 條請求同時達到兩項延遲要求，首 token P95 仍需 5.51 秒。
+
+<img src="assets/research/active.svg" width="100%" alt="單請求 graph replay 與不同活躍數的 decode attention 成本。">
+
 ### 生成更平順，要付出多少吞吐量？
 
 固定 QC7 與 batch 24，每完成兩條 prompt 就執行一次 decode，最長停頓的中位數從 **3,867 降到 372 ms**，吞吐降低 **2.22%**。改用 2,016-token 分段，24 條請求的 token 間隔都在 100 ms 內，但只有 5 條也在 1.5 秒內收到第一個 token。

@@ -77,6 +77,7 @@ def _seal(
     D: tl.constexpr,
     Rope=None,
     Positions=None,
+    DecodeSlots=None,
 ):
     # Prefill loads from packed QKV. On rollover load only the previous tail.
     b, h = tl.program_id(0), tl.program_id(1)
@@ -142,7 +143,7 @@ def _seal(
             tl.store(Offsets + idx, edge)
             return
     else:
-        slot = b
+        slot = b if DecodeSlots is None else tl.load(DecodeSlots + b)
         pos = tl.load(Lengths + b) - 1
         if (pos < E * 256) | (pos % 256 != 0):
             return
@@ -185,24 +186,26 @@ def _write(
     D: tl.constexpr,
     BLOCK: tl.constexpr,
     BH: tl.constexpr,
+    Slots=None,
 ):
     b = tl.program_id(0)
     pos = tl.load(Lengths + b) - 1
     if pos < 0:
         return
+    slot = b if Slots is None else tl.load(Slots + b)
     page = pos // 256
     x = tl.arange(0, BLOCK)
     valid = x < H * D
     if KB == 16:
-        physical = b * P * 256 + pos
+        physical = slot * P * 256 + pos
     else:
         physical = (
-            b * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
+            slot * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
         ) * 256 + pos % 256
     tl.store(Keys + physical * H * D + x, tl.load(K + b * KS + x, valid, 0), valid)
-    edge = ((b * H + x // D) * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))) * (
-        256 * D
-    )
+    edge = (
+        (slot * H + x // D) * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
+    ) * (256 * D)
     tl.store(
         Edges + edge + pos % 256 * D + x % D, tl.load(V + b * VS + x, valid, 0), valid
     )
@@ -210,11 +213,11 @@ def _write(
         ring = tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
         h = tl.arange(0, BH)
         tl.store(
-            Offsets + (b * H + h) * P + page,
-            ((b * H + h) * E + ring) * (256 * D),
+            Offsets + (slot * H + h) * P + page,
+            ((slot * H + h) * E + ring) * (256 * D),
             h < H,
         )
-        tl.store(Packed + (b * H + h) * P + page, 0, h < H)
+        tl.store(Packed + (slot * H + h) * P + page, 0, h < H)
 
 
 class StreamWindow:
@@ -299,6 +302,7 @@ class StreamWindow:
             self.d,
             rope,
             positions,
+            getattr(self, "decode_slots", None) if cu is None else None,
             num_warps=8,
         )
 
@@ -308,6 +312,7 @@ class StreamWindow:
     def decode(self, q, k, v, lengths):
         r = self.reader
         c = r.cache
+        slots = getattr(self, "decode_slots", None)
         self.seal(k, v, None, lengths)
         _write[(len(q),)](
             c.key_bits,
@@ -326,7 +331,8 @@ class StreamWindow:
             self.d,
             triton.next_power_of_2(self.h * self.d),
             triton.next_power_of_2(self.h),
+            slots,
         )
         r.q = q.contiguous()
         r.lengths = lengths
-        return r.run().to(q.dtype)
+        return r.run(slots, getattr(self, "skip_empty", False)).to(q.dtype)

@@ -2,6 +2,10 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Active requests and CUDA Graphs
+
+[Graph buckets and empty slots](ACTIVE.md) · [Ablations](results/active_graph) · [Reproduce](active_runs.sh) · [Streaming API](active_serve.py)
+
 ## QC7 layer scheduling
 
 [Decode every 14 layers during prefill](UNIFIED.md) · [Reproduce](unified_runs.sh) · [Timelines](results/unified_execution) · [Streaming API](unified_serve.py)

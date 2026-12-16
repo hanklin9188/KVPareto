@@ -109,6 +109,8 @@ def _mma_base(
     G: tl.constexpr,
     SCALE: tl.constexpr,
     MODE: tl.constexpr = 0,
+    Slots=None,
+    Skip: tl.constexpr = False,
 ):
     # One KV head and its query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
@@ -116,7 +118,14 @@ def _mma_base(
     i, d = tl.arange(0, 16), tl.arange(0, D)
     t = tl.arange(0, 256)
     row = group * G + i
-    valid = page * 256 + t < tl.load(Lengths + batch)
+    length = tl.load(Lengths + batch)
+    if Skip:  # noqa: SIM102 - specialize before branching on a device scalar
+        if length == 0:
+            return
+    valid = page * 256 + t < length
+    if Slots is not None:
+        batch = tl.load(Slots + batch)
+        group = batch * H + kv
     q = tl.load(Q + row[:, None] * D + d[None, :], i[:, None] < G, 0)
     idx = group * P + page
     off, packed = tl.load(Offsets + idx), tl.load(Packed + idx)
@@ -198,9 +207,10 @@ class Reader:
         self.l = torch.empty_like(self.m)
         self.output = torch.empty_like(q, dtype=torch.float32)
 
-    def run(self):
+    def run(self, slots=None, skip=False):
+        rows = self.q.size(0) * self.q.size(1)
         c = self.cache
-        _mma_base[(self.rows // self.group, c.pages)](
+        _mma_base[(rows // self.group, c.pages)](
             c.key_codes,
             c.key_scales,
             c.key_bits,
@@ -223,9 +233,11 @@ class Reader:
             self.group,
             self.d**-0.5,
             getattr(self, "compute_mode", 0),
+            slots,
+            skip,
             num_warps=8,
         )
-        _finish[(self.rows,)](
+        _finish[(rows,)](
             self.o,
             self.m,
             self.l,
@@ -233,17 +245,34 @@ class Reader:
             c.pages,
             self.d,
             tr.next_power_of_2(c.pages),
+            self.lengths if skip else None,
+            self.h * self.group,
             num_warps=8,
         )
-        return self.output
+        return self.output[: len(self.q)]
 
     def workspace_bytes(self):
         return sum(x.nbytes for x in (self.o, self.m, self.l, self.output))
 
 
 @tr.jit
-def _finish(O, M, L, Output, PAGES: tl.constexpr, D: tl.constexpr, BLOCK: tl.constexpr):
+def _finish(
+    O,
+    M,
+    L,
+    Output,
+    PAGES: tl.constexpr,
+    D: tl.constexpr,
+    BLOCK: tl.constexpr,
+    Lengths=None,
+    Heads: tl.constexpr = 16,
+):
     row = tl.program_id(0)
+    if Lengths is not None:  # noqa: SIM102 - omit the load for the legacy reader
+        if tl.load(Lengths + row // Heads) == 0:
+            # An inactive row has no partials. Never reduce stale workspace.
+            tl.store(Output + row * D + tl.arange(0, D), 0.0)
+            return
     p, d = tl.arange(0, BLOCK), tl.arange(0, D)
     idx = row * PAGES + p
     m = tl.load(M + idx, p < PAGES, -1.0e30)

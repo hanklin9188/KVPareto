@@ -11,14 +11,23 @@ from hash_groups import centers, labels_for, pack
 
 @tr.jit
 def _append(
-    K, V, EdgeK, EdgeV, Lengths, KS: tl.constexpr, VS: tl.constexpr, E: tl.constexpr
+    K,
+    V,
+    EdgeK,
+    EdgeV,
+    Lengths,
+    KS: tl.constexpr,
+    VS: tl.constexpr,
+    E: tl.constexpr,
+    Slots=None,
 ):
     b = tl.program_id(0)
     pos = tl.load(Lengths + b) - 1
     if pos < 0:
         return
     i = tl.arange(0, 1024)
-    offset = (((b * 8 + i // 128) * E + E - 1) * 256 + pos % 256) * 128 + i % 128
+    slot = b if Slots is None else tl.load(Slots + b)
+    offset = (((slot * 8 + i // 128) * E + E - 1) * 256 + pos % 256) * 128 + i % 128
     tl.store(EdgeK + offset, tl.load(K + b * KS + i))
     tl.store(EdgeV + offset, tl.load(V + b * VS + i))
 
@@ -42,14 +51,21 @@ def _attention(
     KB: tl.constexpr,
     VB: tl.constexpr,
     TILES: tl.constexpr,
+    Slots=None,
+    Skip: tl.constexpr = False,
 ):
     group, tile = tl.program_id(0), tl.program_id(1)
     row = group * 2 + tl.arange(0, 16)
     active = tl.arange(0, 16) < 2
     d = tl.arange(0, 128)
     t = tl.arange(0, 256)
-    q = tl.load(Q + row[:, None] * 128 + d[None, :], active[:, None], 0)
     length = tl.load(Lengths + group // 8)
+    if Skip:  # noqa: SIM102 - specialize before branching on a device scalar
+        if length == 0:
+            return
+    if Slots is not None:
+        group = tl.load(Slots + group // 8) * 8 + group % 8
+    q = tl.load(Q + row[:, None] * 128 + d[None, :], active[:, None], 0)
     if tile < TILES - E:
         i = tile * 256 + t
         valid = (i < H * N) & (length > 0)
@@ -218,7 +234,11 @@ class GroupedWindow(StreamWindow):
 
     def decode(self, q, k, v, lengths):
         b = len(q)
-        _append[(b,)](k, v, *self.edges, lengths, k.stride(0), v.stride(0), self.e)
+        slots = getattr(self, "decode_slots", None)
+        skip = getattr(self, "skip_empty", False)
+        _append[(b,)](
+            k, v, *self.edges, lengths, k.stride(0), v.stride(0), self.e, slots
+        )
         _attention[(b * 8, self.tiles)](
             q.contiguous(),
             self.k,
@@ -236,6 +256,8 @@ class GroupedWindow(StreamWindow):
             self.kb,
             self.vb,
             self.tiles,
+            slots,
+            skip,
             num_warps=8,
         )
         _finish[(b * 16,)](
@@ -246,9 +268,10 @@ class GroupedWindow(StreamWindow):
             self.tiles,
             128,
             tr.next_power_of_2(self.tiles),
+            lengths if skip else None,
             num_warps=8,
         )
-        return self.out.to(q.dtype)
+        return self.out[:b].to(q.dtype)
 
 
 def install(folder, mode):
