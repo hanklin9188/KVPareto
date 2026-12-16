@@ -1,0 +1,16 @@
+{
+  "lookup": {
+    "ppl": 20.188663482666016,
+    "kl": 0.0,
+    "max_kl": 0.0,
+    "agreement": 1.0,
+    "exact": true
+  },
+  "direct": {
+    "ppl": 20.188663482666016,
+    "kl": 0.0,
+    "max_kl": 0.0,
+    "agreement": 1.0,
+    "exact": true
+  }
+}

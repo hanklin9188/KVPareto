@@ -38,6 +38,8 @@ def read_plan(folder, layers=28):
 
 
 def allocate(runner):
+    if runner.config.kv_policy == "qc7":
+        return allocate_qc7(runner)
     cfg = runner.config
     plan = read_plan(cfg.metric_cache, cfg.hf_config.num_hidden_layers)
     if any(delay + 2 >= cfg.max_model_len // PAGE for _, _, _, delay in plan):
@@ -60,3 +62,29 @@ def allocate(runner):
                 device="cuda",
                 dtype=torch.bfloat16,
             )
+
+
+def allocate_qc7(runner):
+    """Qwen3-0.6B QC7, using only the three calibrated BF16 query sketches."""
+    from .grouped import FusedWindow
+
+    cfg = runner.config
+    cfg.num_kvcache_blocks = cfg.max_num_seqs * (cfg.max_model_len // PAGE)
+    slots = runner.metric_slots = torch.arange(cfg.max_num_seqs, device="cuda")
+    spec = {0: (192, 8, 8, 0), 5: (128, 8, 4, 3), 27: (192, 8, 8, 0)}
+    raw = Path(__file__).with_name("qc7.bf16").read_bytes()
+    sketch = torch.frombuffer(bytearray(raw), dtype=torch.bfloat16).view(3, 8, 128, 16)
+    sketches = dict(zip(spec, sketch, strict=True))
+    layers = [m for m in runner.model.modules() if hasattr(m, "k_cache")]
+    if len(layers) != 28:
+        raise ValueError("QC7 expects 28 Qwen3 attention layers")
+    for i, layer in enumerate(layers):
+        if i in spec:
+            w = FusedWindow(slots, spec[i], {"query_hash": sketches[i]})
+            w.rolling = True
+        else:
+            w = StreamWindow(cfg, slots, 8, 8)
+            w.reader.direct = True
+            w.reader.linear = True
+        w.skip_empty = True
+        layer.window = w

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="496" viewBox="0 0 1200 496" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="496" rx="18" fill="white"/>
+<text x="34" y="49" text-anchor="start" font-size="30" font-weight="700" fill="#10283f">From a KV page to a generated token</text>
+<text x="35" y="86" text-anchor="start" font-size="19" font-weight="400" fill="#50667c">QC7   /   28 layers   /   256 tokens per page   /   stable physical slots</text>
+<rect x="34" y="118" width="224.0" height="98" rx="12" fill="#f3f7fb"/>
+<text x="51" y="155" text-anchor="start" font-size="20" font-weight="700" fill="#10283f">1   Prefill</text>
+<text x="51" y="190" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">BF16 attention</text>
+<rect x="302" y="118" width="562.0" height="98" rx="12" fill="#f3f7fb"/>
+<text x="319" y="155" text-anchor="start" font-size="20" font-weight="700" fill="#10283f">2   Store layer-specific KV</text>
+<text x="319" y="190" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">25 layers   K8 / V8     ·     3 layers   grouped KV</text>
+<rect x="908" y="118" width="258.0" height="98" rx="12" fill="#f3f7fb"/>
+<text x="925" y="155" text-anchor="start" font-size="20" font-weight="700" fill="#10283f">3   Graph replay</text>
+<text x="925" y="190" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">Skip empty slots</text>
+<path d="M265 167 H293 m-8 -6 l8 6 -8 6" fill="none" stroke="#50667c" stroke-width="2.5"/>
+<path d="M871 167 H899 m-8 -6 l8 6 -8 6" fill="none" stroke="#50667c" stroke-width="2.5"/>
+<text x="35" y="267" text-anchor="start" font-size="22" font-weight="700" fill="#007667">Direct addressing    /    25 K8 / V8 layers</text>
+<rect x="35" y="292" width="140.0" height="62" rx="7" fill="#265bb3"/>
+<text x="105.0" y="331" text-anchor="middle" font-size="20" font-weight="700" fill="white">BF16</text>
+<rect x="181" y="292" width="430.0" height="62" rx="7" fill="#007667"/>
+<text x="396.0" y="331" text-anchor="middle" font-size="20" font-weight="700" fill="white">Packed history</text>
+<rect x="617" y="292" width="140.0" height="62" rx="7" fill="#265bb3"/>
+<text x="687.0" y="331" text-anchor="middle" font-size="20" font-weight="700" fill="white">BF16</text>
+<text x="105" y="384" text-anchor="middle" font-size="17" font-weight="400" fill="#50667c">First page</text>
+<text x="396" y="384" text-anchor="middle" font-size="17" font-weight="400" fill="#50667c">Index by head and page</text>
+<text x="687" y="384" text-anchor="middle" font-size="17" font-weight="400" fill="#50667c">Latest page</text>
+<path d="M773 323 H813 m-8 -6 l8 6 -8 6" fill="none" stroke="#50667c" stroke-width="2.5"/>
+<rect x="827" y="260" width="339.0" height="137" rx="14" fill="#e4f6f0"/>
+<text x="850" y="300" text-anchor="start" font-size="19" font-weight="700" fill="#007667">Full batch   /   24 active</text>
+<text x="850" y="343" text-anchor="start" font-size="26" font-weight="700" fill="#10283f">18.01 → 16.59 ms</text>
+<text x="850" y="376" text-anchor="start" font-size="17" font-weight="400" fill="#50667c">25 attention kernels per step</text>
+<rect x="35" y="420" width="1131.0" height="2" rx="0" fill="#dfebf1"/>
+<text x="35" y="465" text-anchor="start" font-size="20" font-weight="700" fill="#007667">Offline</text>
+<text x="127" y="465" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Prefill the cohort first</text>
+<text x="510" y="465" text-anchor="start" font-size="20" font-weight="700" fill="#265bb3">Interactive</text>
+<text x="656" y="465" text-anchor="start" font-size="17" font-weight="400" fill="#10283f">Decode every 14 layers within each 4,032-token chunk</text>
+</svg>

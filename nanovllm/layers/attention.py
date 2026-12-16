@@ -64,7 +64,15 @@ class Attention(nn.Module):
         if self.window is not None:
             if not context.is_prefill:
                 return self.window.decode(q, k, v, context.context_lens)
-            if not sealed:
+            if hasattr(self.window, "prefix"):
+                end = context.max_seqlen_k
+                keys, values = self.window.prefix[:, :end]
+                keys[end-len(q):].copy_(k)
+                values[end-len(q):].copy_(v)
+                if self.window.final_chunk:
+                    self.window.seal(keys, values, context.cu_seqlens_k, None)
+                k, v = keys, values
+            elif not sealed:
                 self.window.prefill(k, v)
         k_cache, v_cache = self.k_cache, self.v_cache
         if k_cache.numel() and v_cache.numel():

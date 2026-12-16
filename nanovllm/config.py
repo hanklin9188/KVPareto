@@ -19,6 +19,8 @@ class Config:
     exact_batch_cache: bool = False
     metric_cache: str | None = None
     metric_stream: bool = False
+    kv_policy: str | None = None
+    kv_schedule: str = "offline"
 
     def __post_init__(self):
         assert os.path.isdir(self.model)
@@ -27,6 +29,16 @@ class Config:
         self.hf_config = AutoConfig.from_pretrained(self.model)
         self.max_model_len = min(self.max_model_len, self.hf_config.max_position_embeddings)
         h = self.hf_config
+        if self.kv_schedule != "offline" and (self.kv_schedule != "interactive" or self.kv_policy != "qc7"):
+            raise ValueError("Use offline or interactive (QC7 only)")
+        if self.kv_policy is not None:
+            if self.kv_policy != "qc7" or self.metric_cache:
+                raise ValueError("Use kv_policy='qc7' without a custom metric_cache")
+            if (h.model_type != "qwen3" or h.hidden_size != 1024
+                    or not 1536 <= self.max_model_len <= 8192):
+                raise ValueError("QC7 requires Qwen3-0.6B and context capacity 1536..8192")
+            self.metric_cache = "builtin:qc7"
+            self.metric_stream = True
         if h.model_type == "llama":
             rope = getattr(h, "rope_scaling", None) or {}
             if (rope.get("rope_type", "default") not in ("default", "llama3")

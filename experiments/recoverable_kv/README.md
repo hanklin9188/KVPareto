@@ -2,6 +2,10 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## QC7 serving API
+
+[Full-load results](LIVE.md) · [Matched BF16 baseline](results/live) · [Reproduce](live_runs.sh) · [Previous studies](../../RESEARCH.md)
+
 ## Active requests and CUDA Graphs
 
 [Graph buckets and empty slots](ACTIVE.md) · [Ablations](results/active_graph) · [Reproduce](active_runs.sh) · [Streaming API](active_serve.py)

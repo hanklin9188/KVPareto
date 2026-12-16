@@ -23,7 +23,7 @@ class Scheduler:
     def add(self, seq: Sequence):
         self.waiting.append(seq)
 
-    def schedule(self, *, prefer_decode: bool = False) -> tuple[list[Sequence], bool]:
+    def schedule(self, *, prefer_decode: bool = False, single_prefill: bool = False) -> tuple[list[Sequence], bool]:
         scheduled_seqs = []
         num_batched_tokens = 0
 
@@ -58,6 +58,8 @@ class Scheduler:
                 self.waiting.popleft()
                 self.running.append(seq)
             scheduled_seqs.append(seq)
+            if single_prefill:
+                break
 
         if scheduled_seqs:
             return scheduled_seqs, True

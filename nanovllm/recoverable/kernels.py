@@ -111,9 +111,13 @@ def _mma_base(
     MODE: tl.constexpr = 0,
     Slots=None,
     Skip: tl.constexpr = False,
+    Linear: tl.constexpr = False,
+    Direct: tl.constexpr = False,
 ):
     # One KV head and its query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
+    if Linear:
+        group, page = page, group
     batch, kv = group // H, group % H
     i, d = tl.arange(0, 16), tl.arange(0, D)
     t = tl.arange(0, 256)
@@ -128,8 +132,34 @@ def _mma_base(
         group = batch * H + kv
     q = tl.load(Q + row[:, None] * D + d[None, :], i[:, None] < G, 0)
     idx = group * P + page
-    off, packed = tl.load(Offsets + idx), tl.load(Packed + idx)
-    if MODE != 0:
+    if Direct:
+        tl.static_assert(KB == 8 and BITS == 8 and E == 2 and MODE == 0)
+        if page * 256 >= length:
+            dst = row * P + page
+            tl.store(O + dst[:, None] * D + d[None, :], 0.0, i[:, None] < G)
+            tl.store(M + dst, -1.0e30, i < G)
+            tl.store(L + dst, 0.0, i < G)
+            return
+        packed = (page > 0) & ((page + 1) * 256 < length)
+        off = tl.where(
+            packed, group * (P - 2) + page - 1, group * E + (page > 0).to(tl.int32)
+        ) * (256 * D)
+    else:
+        off, packed = tl.load(Offsets + idx), tl.load(Packed + idx)
+    if Direct:
+        if packed:
+            ks = tl.load(KeyScales + off // 256 + d)
+            kc = tl.load(KeyCodes + off + t[:, None] * D + d[None, :])
+            k = (kc.to(tl.float32) * ks[None, :]).to(tl.bfloat16)
+        else:
+            phys = batch * E + (page > 0).to(tl.int32)
+            k = tl.load(
+                K + ((phys * 256 + t[:, None]) * H + kv) * D + d[None, :],
+                valid[:, None],
+                0,
+            )
+        scores = tl.dot(q, tl.trans(k)) * SCALE
+    elif MODE != 0:
         tl.static_assert(KB == 8 and BITS == 8)
         if packed != 0:
             # Channel scales are shared by all 256 keys of the page.
@@ -178,7 +208,12 @@ def _mma_base(
         v = tl.load(Payload + off + t[:, None] * D + d[None, :], valid[:, None], 0)
         out = tl.dot(w.to(tl.bfloat16), v)
     else:
-        if MODE != 0:
+        if Direct:
+            vs = tl.load(Scales + off // D + t)
+            vc = tl.load(Codes + off + t[:, None] * D + d[None, :])
+            v = (vc.to(tl.float32) * vs[:, None]).to(tl.bfloat16)
+            out = tl.dot(w.to(tl.bfloat16), v)
+        elif MODE != 0:
             # Keep the softmax denominator unscaled.
             vs = tl.load(Scales + off // D + t)
             vc = tl.load(Codes + off + t[:, None] * D + d[None, :], valid[:, None], 0)
@@ -210,7 +245,9 @@ class Reader:
     def run(self, slots=None, skip=False):
         rows = self.q.size(0) * self.q.size(1)
         c = self.cache
-        _mma_base[(rows // self.group, c.pages)](
+        linear = getattr(self, "linear", False)
+        grid = (rows // self.group, c.pages)
+        _mma_base[grid[::-1] if linear else grid](
             c.key_codes,
             c.key_scales,
             c.key_bits,
@@ -235,7 +272,9 @@ class Reader:
             getattr(self, "compute_mode", 0),
             slots,
             skip,
-            num_warps=8,
+            linear,
+            getattr(self, "direct", False),
+            num_warps=getattr(self, "warps", 8),
         )
         _finish[(rows,)](
             self.o,

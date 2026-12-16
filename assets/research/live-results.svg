@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="455" viewBox="0 0 1200 455" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="455" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="108" rx="16" fill="#10283f"/>
+<rect x="0" y="86" width="1200.0" height="22" rx="0" fill="#10283f"/>
+<text x="35" y="50" text-anchor="start" font-size="38" font-weight="700" fill="white">KVPareto</text>
+<text x="36" y="84" text-anchor="start" font-size="19" font-weight="400" fill="#c8d7ea">Qwen3-0.6B   /   RTX 4080 SUPER   /   8,064 in + 128 out</text>
+<text x="1162" y="48" text-anchor="end" font-size="24" font-weight="700" fill="white">Output tokens per second</text>
+<text x="1162" y="83" text-anchor="end" font-size="18" font-weight="400" fill="#c8d7ea">End to end    ·    Median of three warm runs</text>
+<rect x="32" y="134" width="548.0" height="247" rx="16" fill="#f3f7fb"/>
+<text x="56" y="176" text-anchor="start" font-size="23" font-weight="700" fill="#10283f">Batch 8    /    BF16 vs QC7</text>
+<text x="56" y="224" text-anchor="start" font-size="35" font-weight="700" fill="#265bb3">+26.54%</text>
+<text x="56" y="274" text-anchor="start" font-size="18" font-weight="400" fill="#10283f">BF16 graph</text>
+<rect x="186" y="252" width="270.0" height="29" rx="4" fill="#e0e9f3"/>
+<rect x="186" y="252" width="181.7" height="29" rx="4" fill="#50667c"/>
+<text x="556" y="274" text-anchor="end" font-size="21" font-weight="700" fill="#10283f">309.54</text>
+<text x="56" y="328" text-anchor="start" font-size="18" font-weight="400" fill="#10283f">QC7</text>
+<rect x="186" y="306" width="270.0" height="29" rx="4" fill="#e0e9f3"/>
+<rect x="186" y="306" width="229.9" height="29" rx="4" fill="#265bb3"/>
+<text x="556" y="328" text-anchor="end" font-size="21" font-weight="700" fill="#10283f">391.70</text>
+<rect x="620" y="134" width="548.0" height="247" rx="16" fill="#f3f7fb"/>
+<text x="644" y="176" text-anchor="start" font-size="23" font-weight="700" fill="#10283f">Batch 24    /    QC7 reader</text>
+<text x="644" y="224" text-anchor="start" font-size="35" font-weight="700" fill="#007667">+2.16%</text>
+<text x="644" y="274" text-anchor="start" font-size="18" font-weight="400" fill="#10283f">Page table</text>
+<rect x="774" y="252" width="270.0" height="29" rx="4" fill="#e0e9f3"/>
+<rect x="774" y="252" width="253.2" height="29" rx="4" fill="#50667c"/>
+<text x="1144" y="274" text-anchor="end" font-size="21" font-weight="700" fill="#10283f">431.41</text>
+<text x="644" y="328" text-anchor="start" font-size="18" font-weight="400" fill="#10283f">Direct</text>
+<rect x="774" y="306" width="270.0" height="29" rx="4" fill="#e0e9f3"/>
+<rect x="774" y="306" width="258.7" height="29" rx="4" fill="#007667"/>
+<text x="1144" y="328" text-anchor="end" font-size="21" font-weight="700" fill="#10283f">440.75</text>
+<text x="36" y="426" text-anchor="start" font-size="20" font-weight="400" fill="#50667c">Same batch size within each comparison. BF16 KV alone would require 21 GiB at batch 24.</text>
+</svg>

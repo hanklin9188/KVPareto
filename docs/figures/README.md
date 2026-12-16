@@ -102,3 +102,7 @@ Run `python unified_report.py && python unified_plot.py` in `experiments/recover
 Run `python unified_trace_plot.py` in `experiments/recoverable_kv` to render the [Nsight Systems profile](../../assets/research/nsight.svg) from the published kernel timings.
 
 Run `python active_plot.py` in `experiments/recoverable_kv` to render the [active-request comparison](../../assets/research/active.svg) from CUDA events and Nsight Systems.
+
+## QC7 serving API
+
+Run `python live_report.py && python live_figures.py` in `experiments/recoverable_kv` to rebuild the [matched comparisons](../../assets/research/live-results.svg) and [reader architecture](../../assets/research/live-architecture.svg) from the published JSON.

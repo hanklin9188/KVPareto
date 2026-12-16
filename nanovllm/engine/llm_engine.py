@@ -17,6 +17,9 @@ class LLMEngine:
     def __init__(self, model, **kwargs):
         config_fields = {field.name for field in fields(Config)}
         config_kwargs = {k: v for k, v in kwargs.items() if k in config_fields}
+        if config_kwargs.get("kv_policy") == "qc7":
+            config_kwargs.setdefault("max_num_seqs", 4)
+            config_kwargs.setdefault("max_model_len", 8192)
         config = Config(model, **config_kwargs)
         Sequence.block_size = config.kvcache_block_size
         self.ps = []
@@ -34,6 +37,10 @@ class LLMEngine:
         self.scheduler = Scheduler(config)
         self.metric_config = config if config.metric_cache else None
         atexit.register(self.exit)
+        self.interactive = None
+        if config.kv_schedule == "interactive":
+            from nanovllm.recoverable.interactive import Interactive
+            self.interactive = Interactive(self.model_runner)
 
     def exit(self):
         self.model_runner.call("exit")
@@ -53,6 +60,8 @@ class LLMEngine:
         self.scheduler.add(seq)
 
     def step(self):
+        if self.interactive is not None:
+            return self.interactive.step(self.scheduler)
         seqs, is_prefill = self.scheduler.schedule()
         num_tokens = sum(seq.num_scheduled_tokens for seq in seqs) if is_prefill else -len(seqs)
         token_ids = self.model_runner.call("run", seqs, is_prefill)
