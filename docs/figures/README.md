@@ -94,3 +94,7 @@ Run `python execution_select.py && python execution_plot.py` from `experiments/r
 ### Prefill interleaving
 
 Run `python interleave_report.py && python interleave_plot.py` in `experiments/recoverable_kv` to rebuild the [seven-schedule comparison](../../assets/research/interleave.svg) from the per-request timestamps.
+
+## QC7 unified execution
+
+Run `python unified_report.py && python unified_plot.py` in `experiments/recoverable_kv` to rebuild the [mixed execution diagram and comparison](../../assets/research/unified.svg) from both scheduling studies.

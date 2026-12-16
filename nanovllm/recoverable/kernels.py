@@ -225,6 +225,10 @@ class Reader:
             getattr(self, "compute_mode", 0),
             num_warps=8,
         )
+        return self.finish()
+
+    def finish(self):
+        c = self.cache
         _finish[(self.rows,)](
             self.o,
             self.m,

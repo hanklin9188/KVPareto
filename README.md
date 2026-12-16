@@ -29,6 +29,8 @@ Holding QC7 and batch 24 fixed, decoding once after each two-prompt wave reduced
 
 <img src="assets/research/interleave.svg" width="100%" alt="Throughput and token gaps across seven QC7 schedules.">
 
+**[Layer scheduling](experiments/recoverable_kv/UNIFIED.md)** with 4,032-token chunks and a decode step every 14 layers reached **345.80 tok/s**. The worst gap in three runs was 83.63 ms. Six of 24 requests met both latency limits, up from five with the previous 2,016-token schedule. All 3,072 forced positions matched QC7 top-1. P95 first-token time remained 5.92 s.
+
 ### Which configuration survives a larger batch?
 
 At batch 8, **QC7 delivered 392.22 tok/s vs 322.07 for BF16 CUDA Graph (+21.78%)**. QC31 was faster but missed the stress KL limit. At batch 24, QC7 reached 431.37 tok/s with a 3.95 second maximum gap between tokens. Use this configuration for offline work.

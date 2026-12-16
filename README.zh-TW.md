@@ -29,6 +29,8 @@
 
 <img src="assets/research/interleave.svg" width="100%" alt="七種 QC7 排程的吞吐與停頓時間。">
 
+**[逐層排程實驗](experiments/recoverable_kv/UNIFIED.md)** 將 prompt 分成兩段，每 14 層執行一次 decode，達 **345.80 tok/s**，三輪最差停頓為 83.63 ms。24 條中同時達標的請求從上一輪的 5 條增至 6 條，3,072 個位置的 Top-1 全部與 QC7 一致。首 token P95 仍達 5.92 秒。
+
 ### 放大 batch 後，哪些配置能通過品質門檻？
 
 相同 batch 8，**QC7 達 392.22 tok/s，較 BF16 CUDA Graph 的 322.07 提升 21.78%**。QC31 更快，但壓力 KL 超標。QC7 在 batch 24 達 431.37 tok/s，觀測最大 token 間隔達 3.95 秒，適合離線處理。
