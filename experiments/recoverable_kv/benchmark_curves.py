@@ -18,33 +18,17 @@ GRAY = "#47617a"
 GRID = "#dbe4ed"
 COLORS = {
     "dense": "#50657f",
-    "k_off": "#285bc9",
     "q_off": "#008474",
-    "exit": "#285bc9",
-    "qc7": "#008474",
+    "qc7": "#215dcc",
     "vllm": "#8551bd",
     "fp8": "#ce550d",
-    "trt": "#0778ab",
+    "trt": "#8c6613",
     "sglang": "#bb3765",
     "layer": "#50657f",
 }
-SHORT = {
-    "dense": "BF16",
-    "k_off": "K8/V8",
-    "q_off": "QC7",
-    "exit": "K8/V8",
-    "qc7": "QC7",
-    "vllm": "vLLM BF16",
-    "fp8": "vLLM FP8",
-    "trt": "TRT-LLM",
-    "sglang": "SGLang",
-    "layer": "BF16 + T×L",
-}
-GROUPS = [
-    ("Offline", ["dense", "k_off", "q_off"]),
-    ("Interactive", ["dense", "exit", "qc7"]),
-    ("External engines", ["vllm", "fp8", "trt", "sglang"]),
-]
+CORE = ("dense", "q_off", "qc7", "vllm", "fp8", "trt", "sglang")
+AZURE = ("layer", "qc7", "vllm", "trt", "sglang")
+NAMES = {**LABELS, "layer": "BF16 + T×L"}
 BASE = "RTX 4080 SUPER   /   8,064 input + 128 output tokens   /   Horizontal axis shows submitted batch size"
 
 
@@ -125,14 +109,14 @@ def line(ax, x, values, a, j, hero=False):
     return ax.plot(
         x,
         y,
-        ["-", "--", "-.", ":"][j],
-        marker=["o", "s", "D", "^"][j],
+        ["-", "-", "--", ":", "-.", "--", ":"][j],
+        marker=["o", "D", "s", "^", "v", "P", "X"][j],
         color=COLORS[a],
-        lw=3 if hero else 2.5,
-        ms=9 - j * 0.8,
+        lw=(3.2 if hero else 2.8) if a in ("q_off", "qc7") else 2.1,
+        ms=[9, 9, 8, 8, 7, 7, 6][j],
         mew=1.8,
-        mfc="white" if j < 2 else COLORS[a],
-        label=LABELS.get(a, SHORT[a]),
+        mfc="white" if j % 2 == 0 else COLORS[a],
+        label=NAMES[a],
     )[0]
 
 
@@ -152,7 +136,7 @@ def overview():
     fig = page(
         "Throughput and memory across batch sizes",
         BASE,
-        "Five trials per point   /   Median rates and maximum sampled GPU usage   /   BF16 CUDA Graph exceeded its memory budget at batch 12.",
+        "Five trials   /   BF16 OOM at B12   /   Full decode excludes queued waves for SGLang B8 and B12, vLLM BF16 B12 and TensorRT-LLM B12.",
     )
     for i, (key, title) in enumerate(
         [
@@ -166,7 +150,7 @@ def overview():
             [0.085 + 0.485 * (i % 2), 0.524 - 0.39 * (i // 2), 0.39, 0.26]
         )
         ax.set_title(title, loc="left", size=16, pad=14, weight="bold", color=INK)
-        arms = ["dense", "k_off", "q_off", "fp8"]
+        arms = CORE
         style(ax, B, max(v for a in arms for v in series(a, key) if v is not None))
         for j, a in enumerate(arms):
             line(ax, B, series(a, key), a, j, True)
@@ -175,90 +159,86 @@ def overview():
                 *ax.get_legend_handles_labels(),
                 loc="lower center",
                 bbox_to_anchor=(0.5, 0.043),
-                ncol=4,
+                ncol=7,
+                columnspacing=1.3,
                 frameon=False,
-                fontsize=14,
+                fontsize=12.5,
             )
     return fig
 
 
 def grid(title, metrics, note, dynamic=False):
-    groups = (
-        GROUPS
-        if not dynamic
-        else [
-            ("Earlier native replay", ["layer", "exit"]),
-            ("QC7 study", ["exit", "qc7"]),
-            ("External engines", ["vllm", "trt", "sglang"]),
-        ]
-    )
+    arms = AZURE if dynamic else CORE
+    x = [1, 4] if dynamic else B
     fig = page(
         title,
-        BASE
-        if not dynamic
-        else "Azure arrivals   /   16 requests   /   One replay per rate   /   Horizontal axis shows the arrival-rate multiplier",
+        "Azure arrivals   /   16 requests   /   One replay per rate   /   Horizontal axis shows arrival-rate multiplier"
+        if dynamic
+        else BASE,
         note,
     )
     for row, (key, name, precision) in enumerate(metrics):
-        top = 0.806 - row * 0.392
-        fig.text(0.034, top, name, weight="bold", size=16)
-        x = [1, 4] if dynamic else B
-        data = [
-            {a: series(a, key, (Q if c == 1 else D) if dynamic else None) for a in arms}
-            for c, (_, arms) in enumerate(groups)
-        ]
-        lim = max(
-            v
-            for group in data
-            for vals in group.values()
-            for v in vals
-            if v is not None
+        top = 0.795 - row * 0.394
+        fig.text(0.035, top, name, weight="bold", size=16)
+        ax = fig.add_axes([0.079, top - 0.292, 0.435, 0.246])
+        vals = {
+            a: series(a, key, (Q if a == "qc7" else D) if dynamic else None)
+            for a in arms
+        }
+        style(ax, x, max(v for col in vals.values() for v in col if v is not None))
+        if dynamic:
+            ax.set_xticklabels(["1×", "4×"])
+        fig.text(
+            0.569, top - 0.047, "Configuration", color=GRAY, weight="bold", size=12
         )
-        for c, ((label, arms), vals) in enumerate(zip(groups, data, strict=True)):
-            left = 0.103 + c * 0.317
-            ax = fig.add_axes([left, top - 0.218, 0.222, 0.169])
-            style(ax, x, lim)
-            if dynamic:
-                ax.set_xticklabels(["1×", "4×"])
-            ax.set_title(label, loc="left", color=GRAY, size=12, weight="bold", pad=6)
-            for j, a in enumerate(arms):
-                if key == "tail_tps":
-                    line(ax, x, series(a, "pure_tps"), a, j)
-                    queued = [
-                        v if v != f else None
-                        for v, f in zip(vals[a], series(a, "pure_tps"), strict=True)
-                    ]
-                    line(ax, x, queued, a, j).set_linestyle("none")
-                else:
-                    line(ax, x, vals[a], a, j)
-                y = -0.32 - j * 0.148
-                ax.text(
-                    -0.078,
-                    y,
-                    SHORT[a],
-                    color=COLORS[a],
-                    weight="bold",
-                    size=10.6,
-                    ha="right",
-                    va="center",
-                    transform=ax.transAxes,
+        cols = [0.76 + i * 0.068 for i in range(4)] if not dynamic else [0.81, 0.924]
+        for pos, b in zip(cols, x, strict=True):
+            fig.text(
+                pos,
+                top - 0.047,
+                f"{b}×" if dynamic else f"B{b}",
+                ha="center",
+                weight="bold",
+                size=12,
+                color=GRAY,
+            )
+        for a in arms:
+            j = CORE.index(a) if a in CORE else 0
+            if key == "tail_tps":
+                line(ax, x, series(a, "pure_tps"), a, j)
+                queued = [
+                    v if v != f else None
+                    for v, f in zip(vals[a], series(a, "pure_tps"), strict=True)
+                ]
+                line(ax, x, queued, a, j).set_linestyle("none")
+            else:
+                line(ax, x, vals[a], a, j)
+            y = top - 0.09 - arms.index(a) * (0.034 if not dynamic else 0.048)
+            fig.text(0.569, y, NAMES[a], weight="bold", color=COLORS[a], size=12)
+            for pos, v in zip(cols, vals[a], strict=True):
+                text = (
+                    f"{v:.{precision}f}"
+                    if v is not None
+                    else ("OOM" if a == "dense" else "Queue")
                 )
-                for b, v in zip(x, vals[a], strict=True):
-                    s = (
-                        f"{v:.{precision}f}"
-                        if v is not None
-                        else ("OOM" if a == "dense" else "Queue")
-                    )
-                    ax.text(
-                        b,
-                        y,
-                        s,
-                        color=COLORS[a] if v is not None else GRAY,
-                        ha="center",
-                        va="center",
-                        size=10.8,
-                        transform=ax.get_xaxis_transform(),
-                    )
+                fig.text(
+                    pos,
+                    y,
+                    text,
+                    ha="center",
+                    size=12,
+                    color=COLORS[a] if v is not None else GRAY,
+                )
+        if row == 0:
+            fig.legend(
+                *ax.get_legend_handles_labels(),
+                loc="lower center",
+                bbox_to_anchor=(0.5, 0.037),
+                ncol=len(arms),
+                columnspacing=1.3,
+                frameon=False,
+                fontsize=12,
+            )
     return fig
 
 
@@ -277,14 +257,16 @@ def quality():
     ):
         ax = fig.add_axes([0.185 + i * 0.271, 0.113, 0.185, 0.64])
         ax.set_title(title, loc="left", size=15, weight="bold", color=INK, pad=17)
-        ax.set_ylim(8.6, -0.6)
-        ax.set_yticks(range(9), list(LABELS.values()) if not i else [""] * 9)
+        ax.set_ylim(len(CORE) - 0.4, -0.6)
+        ax.set_yticks(
+            range(len(CORE)), [NAMES[a] for a in CORE] if not i else [""] * len(CORE)
+        )
         ax.tick_params(length=0, pad=10, labelsize=12)
         ax.grid(color=GRID)
         ax.set_axisbelow(True)
         for spine in ax.spines.values():
             spine.set_visible(False)
-        for j, a in enumerate(LABELS):
+        for j, a in enumerate(CORE):
             v = F[a]["quality"][k] * (100 if k == "top1" else 1)
             ax.scatter(v, j, s=115, color=COLORS[a])
             ax.text(
@@ -300,9 +282,9 @@ def quality():
     return fig
 
 
-FIX = "BF16 CUDA Graph is repeated for reference. OOM marks a rejected batch. Each row shares one vertical scale across panels."
-SLO = "A request qualifies with first token within 1.5 s and every token gap within 100 ms. Overlapping lines share the values shown below each panel."
-AZ = "Separate Azure replays. The earlier study and QC7 study each measured their own K8/V8 baseline. All native curves here use token × layer scheduling."
+FIX = "All seven configurations share the same axes. OOM marks a rejected batch."
+SLO = "A request qualifies with first token within 1.5 s and every token gap within 100 ms. Overlapping lines share the values shown beside each plot."
+AZ = "QC7 Interactive comes from a separate replay of the same arrival trace. Both native engines use token × layer scheduling."
 NS = "One Nsight Systems trace per completed configuration. Replay spans cover the first through last kernel. Larger submitted batches may run in waves."
 PAGES = [
     (
@@ -310,7 +292,7 @@ PAGES = [
         "Throughput",
         ("tps", "End-to-end output  ·  tok/s ↑", 2),
         ("pure_tps", "Steady decode  ·  tok/s ↑", 2),
-        "Queue marks a final wave with fewer active requests. Steady rates cover 64 steps after all prompts finish prefill. BF16 CUDA Graph is repeated for reference.",
+        "Queue marks a final wave with fewer active requests. Steady rates cover 64 steps after all prompts finish prefill. OOM marks a rejected batch.",
     ),
     (
         "streaming",
@@ -465,7 +447,7 @@ def render():
         "",
         "At batch 8, QC7 Offline increased steady decode by **32.5%** over BF16 CUDA Graph. End-to-end throughput rose **10.2%**. vLLM FP8 had the highest full-batch decode rate at batches 8 and 12.",
         "",
-        "Read each row across the three panels. BF16 CUDA Graph appears in both native panels. Each line connects measured batches only. The tables under each plot preserve overlapping values. OOM means the memory budget refused the batch. Queue marks a smaller final wave in the [decode tables](RESIDENCY_TABLES.md).",
+        "Each fixed-batch chart compares seven configurations on shared axes. Tables beside the curves preserve overlapping values. OOM means the memory budget refused the batch. Queue marks a smaller final wave in the [decode tables](RESIDENCY_TABLES.md).",
         "",
         " · ".join(
             f"[{heading(k)}](#{heading(k).lower().replace(' ', '-')})" for k, _ in pages

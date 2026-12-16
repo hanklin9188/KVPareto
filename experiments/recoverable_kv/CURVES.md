@@ -4,7 +4,7 @@
 
 At batch 8, QC7 Offline increased steady decode by **32.5%** over BF16 CUDA Graph. End-to-end throughput rose **10.2%**. vLLM FP8 had the highest full-batch decode rate at batches 8 and 12.
 
-Read each row across the three panels. BF16 CUDA Graph appears in both native panels. Each line connects measured batches only. The tables under each plot preserve overlapping values. OOM means the memory budget refused the batch. Queue marks a smaller final wave in the [decode tables](RESIDENCY_TABLES.md).
+Each fixed-batch chart compares seven configurations on shared axes. Tables beside the curves preserve overlapping values. OOM means the memory budget refused the batch. Queue marks a smaller final wave in the [decode tables](RESIDENCY_TABLES.md).
 
 [Overview](#overview) · [Throughput](#throughput) · [Streaming](#streaming) · [Waves](#waves) · [KV](#kv) · [Memory](#memory) · [Allocator](#allocator) · [Sampling](#sampling) · [First token](#first-token) · [Latency](#latency) · [Gaps](#gaps) · [Service](#service) · [Goodput](#goodput) · [GPU](#gpu) · [Replay](#replay) · [Spread](#spread) · [Quality](#quality) · [Azure Rate](#azure-rate) · [Azure Time](#azure-time) · [Azure Gaps](#azure-gaps)
 
