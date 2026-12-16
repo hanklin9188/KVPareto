@@ -2,6 +2,12 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## QC7 prefill and decode interleaving
+
+[Seven schedules](INTERLEAVE.md) · [Reproduce](interleave_runs.sh) · [All timelines](results/interleave)
+
+![QC7 batch 24 interleaving](../../assets/research/interleave.svg)
+
 ## Execution planning at 8K
 
 [QC31 kernel ablations, capacity and QC7 verification](EXECUTION.md) · [Runner](execution_all.sh) · [Data](results/execution)

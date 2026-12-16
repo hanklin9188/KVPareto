@@ -21,6 +21,14 @@
 
 **Quality limits.** Native PPL rose 0.462% vs BF16 and 0.694% vs Compact. The stricter 0.5% limit applies to both. On 128 retrieval prompts, QC 31 lost 3 of Compact’s 78 correct answers and GPU Tight lost 41. The one-sided 95% upper bound for QC 31 was 9.64%, above the 5% target. BF16 retrieval was not measured in this run.
 
+### How much throughput buys smoother generation?
+
+Holding QC7 and batch 24 fixed, decoding once after each two-prompt wave reduced the median longest pause from **3,867 to 372 ms** for **2.22%** less throughput. With 2,016-token chunks all 24 requests stayed below 100 ms between tokens. Only 5 also received the first token within 1.5 seconds.
+
+[Scheduling study](experiments/recoverable_kv/INTERLEAVE.md) · [Token traces](experiments/recoverable_kv/results/interleave) · [Streaming interface](experiments/recoverable_kv/interleave_serve.py)
+
+<img src="assets/research/interleave.svg" width="100%" alt="Throughput and token gaps across seven QC7 schedules.">
+
 ### Which configuration survives a larger batch?
 
 At batch 8, **QC7 delivered 392.22 tok/s vs 322.07 for BF16 CUDA Graph (+21.78%)**. QC31 was faster but missed the stress KL limit. At batch 24, QC7 reached 431.37 tok/s with a 3.95 second maximum gap between tokens. Use this configuration for offline work.

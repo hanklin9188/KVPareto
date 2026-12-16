@@ -23,7 +23,7 @@ class Scheduler:
     def add(self, seq: Sequence):
         self.waiting.append(seq)
 
-    def schedule(self) -> tuple[list[Sequence], bool]:
+    def schedule(self, *, prefer_decode: bool = False) -> tuple[list[Sequence], bool]:
         scheduled_seqs = []
         num_batched_tokens = 0
 
@@ -31,7 +31,7 @@ class Scheduler:
         if self.stream:
             available = set(range(self.max_num_seqs)) - {s.metric_slot for s in self.running}
         # prefill
-        while self.waiting and len(scheduled_seqs) < self.max_num_seqs:
+        while self.waiting and not (prefer_decode and self.running) and len(scheduled_seqs) < self.max_num_seqs:
             if self.stream and not available:
                 break
             seq = self.waiting[0]

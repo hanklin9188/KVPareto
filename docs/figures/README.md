@@ -90,3 +90,7 @@ Run `python output_report.py && python output_plot.py` from `experiments/recover
 ### Execution planning
 
 Run `python execution_select.py && python execution_plot.py` from `experiments/recoverable_kv` for the [capacity and latency figure](../../assets/research/execution.svg).
+
+### Prefill interleaving
+
+Run `python interleave_report.py && python interleave_plot.py` in `experiments/recoverable_kv` to rebuild the [seven-schedule comparison](../../assets/research/interleave.svg) from the per-request timestamps.

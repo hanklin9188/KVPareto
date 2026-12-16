@@ -21,6 +21,14 @@
 
 **品質限制。** 原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，未能同時滿足兩者的 0.5% 上限。128 題檢索中，Compact 答對 78 題，QC 31 流失其中 3 題，GPU Tight 流失 41 題。QC 31 流失率的單側 95% 上界 9.64% 高於 5% 目標。本輪未測 BF16 檢索。
 
+### 生成更平順，要付出多少吞吐量？
+
+固定 QC7 與 batch 24，每完成兩條 prompt 就執行一次 decode，最長停頓的中位數從 **3,867 降到 372 ms**，吞吐降低 **2.22%**。改用 2,016-token 分段，24 條請求的 token 間隔都在 100 ms 內，但只有 5 條也在 1.5 秒內收到第一個 token。
+
+[排程實驗](experiments/recoverable_kv/INTERLEAVE.md) · [逐 token 時間戳](experiments/recoverable_kv/results/interleave) · [串流介面](experiments/recoverable_kv/interleave_serve.py)
+
+<img src="assets/research/interleave.svg" width="100%" alt="七種 QC7 排程的吞吐與停頓時間。">
+
 ### 放大 batch 後，哪些配置能通過品質門檻？
 
 相同 batch 8，**QC7 達 392.22 tok/s，較 BF16 CUDA Graph 的 322.07 提升 21.78%**。QC31 更快，但壓力 KL 超標。QC7 在 batch 24 達 431.37 tok/s，觀測最大 token 間隔達 3.95 秒，適合離線處理。
