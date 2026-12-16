@@ -29,3 +29,9 @@ The [fifth figure](../../assets/research/predictive.svg) uses the [retrieval stu
 ```bash
 MPLBACKEND=Agg python experiments/recoverable_kv/predictive_plot.py experiments/recoverable_kv/results/predictive assets/research/predictive.svg
 ```
+
+The [offline hash study](../../experiments/recoverable_kv/HASH.md) includes a separate [quality comparison](../../assets/research/hash.svg). Rebuild it from the repository root with SciPy and Matplotlib.
+
+```bash
+MPLBACKEND=Agg python experiments/recoverable_kv/report_hash.py experiments/recoverable_kv/results/hash assets/research/hash.svg
+```

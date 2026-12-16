@@ -6,3 +6,5 @@
 - [Select](mixed_plan.py) key and value precision and BF16 page protection under memory and reader-time limits.
 - [Export](export_stream.py) the selected layout to allocation.json for the [streaming runtime](../../nanovllm/recoverable).
 - [Audit](retrieval_audit.py) paired retrieval losses against BF16 before deployment.
+
+[Offline hash aggregation study](HASH.md) compares page grouping, quality and byte budgets across 41 configurations.

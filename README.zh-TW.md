@@ -51,6 +51,8 @@
 
 <img src="assets/research/predictive.svg" width="100%" alt="校準風險、實測漂移">
 
+[離線 Hash 聚合實驗](experiments/recoverable_kv/HASH.md)在 55% 容量預算下減少了 35.16% 的 KV 向量。純 INT8 在 8 個測試區塊的輸出 KL 都較低，聚合頁的服務吞吐仍待實測。
+
 ## 本機執行
 
 需要 Python 3.10–3.12、相容的 NVIDIA GPU、FlashAttention 和本機 Qwen3-0.6B BF16 權重。在 repo 根目錄執行 `pip install -e .`。串流模式使用單卡、256-token 頁，停用 prefix 共用。

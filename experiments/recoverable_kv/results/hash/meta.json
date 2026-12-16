@@ -1,0 +1,7 @@
+{
+  "validation": "6934345dd05fcf557df8584cc42b194b2e746630ac549cda89f318ade0da1543",
+  "test": "ee366b7666af7eaf30ef664d6f0d27c3012c8856f138398130bb75a59b86e21f",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "torch": "2.8.0+cu128",
+  "predictions_per_block": 128
+}

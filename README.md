@@ -51,6 +51,8 @@ The new Guarded plan adds a retrieval constraint to a Fisher-based search. Compa
 
 <img src="assets/research/predictive.svg" width="100%" alt="Calibration risk and observed margin drift">
 
+[Offline hash aggregation](experiments/recoverable_kv/HASH.md) reduced the number of KV vectors by 35.16% under a 55% storage budget. Plain INT8 had lower output KL on all eight test blocks. Serving speed remains unmeasured for grouped pages.
+
 ## Run locally
 
 Use Python 3.10–3.12, a compatible NVIDIA GPU, FlashAttention and local Qwen3-0.6B BF16 weights. From the repository root, install with `pip install -e .`. Streaming uses one GPU, 256-token pages and no prefix sharing.
