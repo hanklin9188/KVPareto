@@ -61,21 +61,22 @@ class Attention(nn.Module):
 
     def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, *, sealed=False):
         context = get_context()
-        if self.window is not None:
+        staged = context.is_prefill and hasattr(self, "prefix")
+        if staged:
+            end = context.max_seqlen_k
+            keys, values = self.prefix[:, :end]
+            keys[end-len(q):].copy_(k)
+            values[end-len(q):].copy_(v)
+            if self.final_chunk and self.window is not None:
+                self.window.seal(keys, values, context.cu_seqlens_k, None)
+            k, v = keys, values
+        elif self.window is not None:
             if not context.is_prefill:
                 return self.window.decode(q, k, v, context.context_lens)
-            if hasattr(self.window, "prefix"):
-                end = context.max_seqlen_k
-                keys, values = self.window.prefix[:, :end]
-                keys[end-len(q):].copy_(k)
-                values[end-len(q):].copy_(v)
-                if self.window.final_chunk:
-                    self.window.seal(keys, values, context.cu_seqlens_k, None)
-                k, v = keys, values
-            elif not sealed:
+            if not sealed:
                 self.window.prefill(k, v)
         k_cache, v_cache = self.k_cache, self.v_cache
-        if k_cache.numel() and v_cache.numel():
+        if k_cache.numel() and v_cache.numel() and (not staged or self.final_chunk):
             store_kvcache(k, v, k_cache, v_cache, context.slot_mapping)
         if context.is_prefill:
             if context.block_tables is not None:    # prefix cache

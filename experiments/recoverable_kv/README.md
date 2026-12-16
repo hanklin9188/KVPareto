@@ -2,6 +2,10 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Matched CUDA Graph experiments
+
+[BF16, Token × Layer, QC7 and Early Exit](FOUR.md) · [Timelines](results/four_way) · [Reproduce](four_runs.sh)
+
 ## QC7 serving API
 
 [Full-load results](LIVE.md) · [Matched BF16 baseline](results/live) · [Reproduce](live_runs.sh) · [Previous studies](../../RESEARCH.md)

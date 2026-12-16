@@ -15,7 +15,7 @@ def force(llm, ids):
     sampler, post = runner.sampler, scheduler.postprocess
     scores = None
     lp = None
-    seen = torch.zeros(B, T, dtype=torch.bool)
+    seen = torch.zeros(len(ids), T, dtype=torch.bool)
     mapping = {}
 
     def collect(logits, temps):
@@ -28,7 +28,7 @@ def force(llm, ids):
         rows = [mapping.setdefault(s.seq_id, len(mapping)) for s in seqs]
         steps = [s.num_completion_tokens for s in seqs]
         if scores is None:
-            scores = torch.empty(B, T, lp.size(1), dtype=torch.float32)
+            scores = torch.empty(len(ids), T, lp.size(1), dtype=torch.float32)
         assert not seen[rows, steps].any()
         scores[rows, steps] = lp
         lp = None

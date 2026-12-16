@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="562" viewBox="0 0 1200 562" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="562" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="105" rx="16" fill="#10283f"/>
+<rect x="0" y="80" width="1200.0" height="25" rx="0" fill="#10283f"/>
+<text x="34" y="47" text-anchor="start" font-size="32" font-weight="700" fill="white">KVPareto   /   Four CUDA Graph configurations</text>
+<text x="36" y="82" text-anchor="start" font-size="19" font-weight="400" fill="#c8d7ea">Qwen3-0.6B    ·    RTX 4080 SUPER    ·    Batch 8    ·    8,064 in + 128 out</text>
+<text x="1160" y="47" text-anchor="end" font-size="23" font-weight="700" fill="white">End to end</text>
+<text x="1160" y="81" text-anchor="end" font-size="18" font-weight="400" fill="#c8d7ea">3 timed runs per row</text>
+<text x="36" y="147" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">Configuration</text>
+<text x="325" y="147" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">Output tok/s ↑</text>
+<text x="804" y="147" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">P95 first ↓</text>
+<text x="993" y="147" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">Worst gap ↓</text>
+<text x="1162" y="147" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">Peak GiB ↓</text>
+<rect x="20" y="166" width="1160.0" height="67" rx="10" fill="#f3f7fb"/>
+<text x="36" y="207" text-anchor="start" font-size="22" font-weight="700" fill="#50667c">BF16 CUDA Graph</text>
+<rect x="325" y="187" width="188.1" height="24" rx="4" fill="#50667c"/>
+<text x="650" y="207" text-anchor="end" font-size="23" font-weight="700" fill="#50667c">313.47</text>
+<text x="804" y="207" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.39 s</text>
+<text x="993" y="207" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1,056.7 ms</text>
+<text x="1162" y="207" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">8.58</text>
+<rect x="20" y="243" width="1160.0" height="67" rx="10" fill="#f3f7fb"/>
+<text x="36" y="284" text-anchor="start" font-size="22" font-weight="700" fill="#265bb3">BF16 + T × L</text>
+<rect x="325" y="264" width="177.8" height="24" rx="4" fill="#265bb3"/>
+<text x="650" y="284" text-anchor="end" font-size="23" font-weight="700" fill="#265bb3">296.27</text>
+<text x="804" y="284" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.63 s</text>
+<text x="993" y="284" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">73.1 ms</text>
+<text x="1162" y="284" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">9.13</text>
+<rect x="20" y="320" width="1160.0" height="67" rx="10" fill="#e3f5ef"/>
+<text x="36" y="361" text-anchor="start" font-size="22" font-weight="700" fill="#007667">QC7 + T × L</text>
+<rect x="325" y="341" width="219.5" height="24" rx="4" fill="#007667"/>
+<text x="650" y="361" text-anchor="end" font-size="23" font-weight="700" fill="#007667">365.80</text>
+<text x="804" y="361" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.57 s</text>
+<text x="993" y="361" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">67.8 ms</text>
+<text x="1162" y="361" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">5.88</text>
+<rect x="20" y="397" width="1160.0" height="67" rx="10" fill="#f3f7fb"/>
+<text x="36" y="438" text-anchor="start" font-size="22" font-weight="700" fill="#855198">QC7 + T × L + Exit</text>
+<rect x="325" y="418" width="217.4" height="24" rx="4" fill="#855198"/>
+<text x="650" y="438" text-anchor="end" font-size="23" font-weight="700" fill="#855198">362.36</text>
+<text x="804" y="438" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.58 s</text>
+<text x="993" y="438" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">67.7 ms</text>
+<text x="1162" y="438" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">5.88</text>
+<text x="36" y="503" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">T × L  =  prefill slices of 4,032 tokens × 14 layers, interleaved with decode.    Exit  =  skip idle slots.</text>
+<text x="36" y="538" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">Medians for rate and first token. Worst gap and peak PyTorch allocation span all three trials.</text>
+</svg>

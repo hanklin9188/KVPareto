@@ -32,6 +32,8 @@ class Scheduler:
             available = set(range(self.max_num_seqs)) - {s.metric_slot for s in self.running}
         # prefill
         while self.waiting and not (prefer_decode and self.running) and len(scheduled_seqs) < self.max_num_seqs:
+            if single_prefill and len(self.running) >= self.max_num_seqs:
+                break
             if self.stream and not available:
                 break
             seq = self.waiting[0]
@@ -39,7 +41,7 @@ class Scheduler:
             if remaining == 0:
                 break
             if not seq.block_table:
-                num_cached_blocks = 0 if self.stream else self.block_manager.can_allocate(seq)
+                num_cached_blocks = 0 if self.stream or single_prefill else self.block_manager.can_allocate(seq)
                 if num_cached_blocks == -1:
                     break
                 num_tokens = seq.num_tokens - num_cached_blocks * self.block_size

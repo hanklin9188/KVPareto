@@ -86,5 +86,5 @@ def allocate_qc7(runner):
             w = StreamWindow(cfg, slots, 8, 8)
             w.reader.direct = True
             w.reader.linear = True
-        w.skip_empty = True
+        w.skip_empty = cfg.kv_early_exit
         layer.window = w

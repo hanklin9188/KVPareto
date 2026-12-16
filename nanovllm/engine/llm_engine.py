@@ -17,7 +17,7 @@ class LLMEngine:
     def __init__(self, model, **kwargs):
         config_fields = {field.name for field in fields(Config)}
         config_kwargs = {k: v for k, v in kwargs.items() if k in config_fields}
-        if config_kwargs.get("kv_policy") == "qc7":
+        if config_kwargs.get("kv_policy") == "qc7" or config_kwargs.get("kv_schedule") == "interactive":
             config_kwargs.setdefault("max_num_seqs", 4)
             config_kwargs.setdefault("max_model_len", 8192)
         config = Config(model, **config_kwargs)
@@ -35,7 +35,7 @@ class LLMEngine:
         self.tokenizer = AutoTokenizer.from_pretrained(config.model, use_fast=True)
         config.eos = self.tokenizer.eos_token_id
         self.scheduler = Scheduler(config)
-        self.metric_config = config if config.metric_cache else None
+        self.metric_config = config if config.metric_cache or config.kv_schedule == "interactive" else None
         atexit.register(self.exit)
         self.interactive = None
         if config.kv_schedule == "interactive":

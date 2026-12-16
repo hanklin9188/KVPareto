@@ -4,11 +4,13 @@
 
 **KVPareto 壓縮長文本的 KV 頁面，讓單張 GPU 容納更多請求，並在 CUDA Graph 重播時直接讀取壓縮資料。** 這份 [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) 分支已將 QC7 整合至 `LLM.generate`。
 
-![Batch 8 對照 BF16 CUDA Graph 提升 26.54%，Batch 24 直接定址比原讀取器提升 2.16%。](assets/research/live-results.svg)
+![Batch 8 四組 CUDA Graph 比較。QC7 加 Token × Layer 排程達 365.80 tok/s。](assets/research/live-four-way.svg)
 
-**改善來自哪裡？** Batch 8 相較 BF16 CUDA Graph，QC7 吞吐提升 **26.54%**，PyTorch 配置峰值從 8.58 降到 5.33 GiB。Batch 24 固定 QC7 配置，只換讀取路徑再提升 **2.16%**。先前離線的 431.77 tok/s 保留在[歷史測量](experiments/recoverable_kv/INTERLEAVE.md)。
+**Batch 8 的主要收益來自 QC7。** 同樣使用 Token × Layer 排程，換成 QC7 後吞吐提升 **23.47%**。相較原版 BF16 CUDA Graph，整體吞吐提升 **16.69%**，PyTorch 配置峰值下降 **31.50%**。Early Exit 讓空槽提前退出，這次未觀察到額外加速。
 
-**品質代價。** Batch 8 的 WikiText-2 樣本共 1,024 個預測位置，BF16 與 QC7 的 PPL 分別為 22.7813、22.7237，KL 為 0.000995，Top-1 一致率 98.14%。樣本不足以推論整體品質提升。Batch 24 單獨更換讀取器，3,072 個位置的完整對數機率向量逐值相同。[原始數據](experiments/recoverable_kv/results/live)
+**排程讓輸出更連續。** 相較原版，第三組最長停頓從 1,057 降到 68 ms，代價是 P95 首 token 多等 180 ms。首 token 在 1.5 秒內且後續間隔都在 100 ms 內的請求從 2/8 增至 7/8。
+
+[逐請求時間線](assets/research/live-four-timeline.svg) · [四組實驗與品質](experiments/recoverable_kv/FOUR.md) · [原始數據](experiments/recoverable_kv/results/four_way)
 
 ## QC7 如何運作
 
@@ -37,6 +39,6 @@ outputs = llm.generate(["為什麼要壓縮 KV Cache？"], SamplingParams(max_to
 print(outputs[0]["text"])
 ```
 
-改用 `kv_schedule="interactive"` 即可交錯執行。QC7 預設 4 個槽位、8,192 tokens 視窗。顯存足夠時可設 `max_num_seqs=24` 重現大批次實驗。QC7 限單卡，套件已包含校準投影。省略 `kv_policy` 會沿用原始 dense 路徑。
+BF16 與 QC7 都支援 `kv_schedule="interactive"`。重現第三組時設 `max_num_seqs=8`、`kv_early_exit=False`，第四組使用預設值 `True`。QC7 預設 4 個槽位、8,192 tokens 視窗。顯存足夠時可設 `max_num_seqs=24` 重現大批次實驗。QC7 限單卡，套件已包含校準投影。省略 `kv_policy` 會沿用原始 dense 路徑。
 
-[重現腳本](experiments/recoverable_kv/live_runs.sh) · [實驗索引](experiments/recoverable_kv) · [上游說明](UPSTREAM.md) · [MIT 授權](LICENSE)
+[四組重測](experiments/recoverable_kv/four_runs.sh) · [大批次重測](experiments/recoverable_kv/live_runs.sh) · [實驗索引](experiments/recoverable_kv) · [上游說明](UPSTREAM.md) · [MIT 授權](LICENSE)

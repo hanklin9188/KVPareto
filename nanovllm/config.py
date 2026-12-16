@@ -21,6 +21,7 @@ class Config:
     metric_stream: bool = False
     kv_policy: str | None = None
     kv_schedule: str = "offline"
+    kv_early_exit: bool = True
 
     def __post_init__(self):
         assert os.path.isdir(self.model)
@@ -29,8 +30,13 @@ class Config:
         self.hf_config = AutoConfig.from_pretrained(self.model)
         self.max_model_len = min(self.max_model_len, self.hf_config.max_position_embeddings)
         h = self.hf_config
-        if self.kv_schedule != "offline" and (self.kv_schedule != "interactive" or self.kv_policy != "qc7"):
-            raise ValueError("Use offline or interactive (QC7 only)")
+        if self.kv_schedule not in ("offline", "interactive"):
+            raise ValueError("Use offline or interactive")
+        if self.kv_schedule == "interactive":
+            if (self.metric_cache or self.enforce_eager or h.model_type != "qwen3"
+                    or h.hidden_size != 1024 or h.num_hidden_layers != 28):
+                raise ValueError("Interactive scheduling requires Qwen3-0.6B CUDA Graph with BF16 or QC7")
+            self.exact_batch_cache = True
         if self.kv_policy is not None:
             if self.kv_policy != "qc7" or self.metric_cache:
                 raise ValueError("Use kv_policy='qc7' without a custom metric_cache")
@@ -46,7 +52,7 @@ class Config:
                 raise ValueError("Unsupported Llama attention or rotary embedding")
         if bool(self.metric_cache) != self.metric_stream or (self.metric_stream and self.enforce_eager):
             raise ValueError("Use metric_cache with metric_stream=True and CUDA Graph replay")
-        if self.metric_cache:
+        if self.metric_cache or self.kv_schedule == "interactive":
             import torch
             h = self.hf_config
             shape = (h.model_type, h.num_hidden_layers, h.num_attention_heads,

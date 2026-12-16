@@ -14,8 +14,7 @@ class Interactive:
         capacity = runner.config.max_model_len
         self.positions = torch.arange(capacity, device="cuda")
         for layer in self.model.layers:
-            window = layer.self_attn.attn.window
-            window.prefix = torch.empty(
+            layer.self_attn.attn.prefix = torch.empty(
                 2, capacity, 8, 128, device="cuda", dtype=torch.bfloat16
             )
 
@@ -26,9 +25,17 @@ class Interactive:
             self.pending = seq
             self.layer = self.begin = 0
             self.ids = torch.tensor(seq.token_ids, dtype=torch.long, device="cuda")
+            self.mapping = None
+            if not self.runner.config.metric_stream:
+                blocks = torch.tensor(seq.block_table, device="cuda", dtype=torch.int32)
+                offsets = torch.arange(256, device="cuda", dtype=torch.int32)
+                self.mapping = (blocks[:, None] * 256 + offsets).flatten()[
+                    : len(self.ids)
+                ]
         n = len(self.ids)
         end = min(self.begin + 4032, n)
-        self.runner.metric_slots[0] = seq.metric_slot
+        if self.runner.config.metric_stream:
+            self.runner.metric_slots[0] = seq.metric_slot
         if self.layer == 0:
             self.h = self.model.embed_tokens(self.ids[self.begin : end])
             self.residual = None
@@ -36,11 +43,13 @@ class Interactive:
                 [0, end - self.begin], dtype=torch.int32, device="cuda"
             )
             self.cuk = torch.tensor([0, end], dtype=torch.int32, device="cuda")
-        set_context(True, self.cuq, self.cuk, end - self.begin, end)
+        set_context(
+            True, self.cuq, self.cuk, end - self.begin, end, slot_mapping=self.mapping
+        )
         try:
             for i in range(self.layer, self.layer + 14):
                 block = self.model.layers[i]
-                block.self_attn.attn.window.final_chunk = end == n
+                block.self_attn.attn.final_chunk = end == n
                 self.h, self.residual = block(
                     self.positions[self.begin : end], self.h, self.residual
                 )

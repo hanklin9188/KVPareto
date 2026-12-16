@@ -4,11 +4,13 @@
 
 **KVPareto serves more long prompts on one GPU by compressing KV pages and reading them directly during CUDA Graph replay.** This [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) fork exposes the QC7 layout through `LLM.generate`.
 
-![At batch 8, BF16 CUDA Graph delivers 309.54 tok/s and QC7 delivers 391.70. At batch 24, direct addressing raises QC7 from 431.41 to 440.75 tok/s.](assets/research/live-results.svg)
+![Four matched CUDA Graph configurations at batch 8. QC7 with Token × Layer scheduling reached 365.80 tok/s.](assets/research/live-four-way.svg)
 
-**What improved?** At batch 8, QC7 raised throughput **26.54%** over BF16 CUDA Graph and reduced peak PyTorch allocation from 8.58 to 5.33 GiB. At batch 24, the new reader added **2.16%** over the same QC7 layout. The earlier 431.77 tok/s offline run is documented [here](experiments/recoverable_kv/INTERLEAVE.md).
+**QC7 drove the throughput gain at batch 8.** With Token × Layer scheduling held fixed, QC7 improved throughput by **23.47%**. Against the original BF16 CUDA Graph, the combined gain was **16.69%** with **31.50%** lower peak PyTorch allocation. Early Exit skips idle slots and showed no additional speedup here.
 
-**Quality check.** At batch 8, teacher-forced PPL was 22.7813 for BF16 and 22.7237 for QC7, with KL 0.000995 and 98.14% top-1 agreement over 1,024 positions. This small WikiText-2 sample cannot establish a quality gain. At batch 24, switching readers preserved all 3,072 measured log-probability vectors exactly. [Raw results](experiments/recoverable_kv/results/live)
+**Scheduling kept tokens flowing.** Compared with the original graph, the third configuration cut the longest pause from 1,057 to 68 ms. P95 time to first token increased by 180 ms. Requests with first token within 1.5 s and every subsequent gap within 100 ms rose from 2/8 to 7/8.
+
+[Token timelines](assets/research/live-four-timeline.svg) · [Four-way study and quality](experiments/recoverable_kv/FOUR.md) · [Raw data](experiments/recoverable_kv/results/four_way)
 
 ## How QC7 works
 
@@ -37,6 +39,6 @@ outputs = llm.generate(["Why compress a KV cache?"], SamplingParams(max_tokens=1
 print(outputs[0]["text"])
 ```
 
-Set `kv_schedule="interactive"` for interleaving. QC7 defaults to four slots and an 8,192-token window. Set `max_num_seqs=24` to reproduce the large run with sufficient memory. QC7 uses one GPU and ships its calibrated projections. Omitting `kv_policy` keeps the original dense path.
+Both BF16 and QC7 support `kv_schedule="interactive"`. For row three set `max_num_seqs=8` and `kv_early_exit=False`. Row four uses the default `True`. QC7 defaults to four slots and an 8,192-token window. Set `max_num_seqs=24` to reproduce the large run with sufficient memory. QC7 uses one GPU and ships its calibrated projections. Omitting `kv_policy` keeps the original dense path.
 
-[Reproduce](experiments/recoverable_kv/live_runs.sh) · [Experiment index](experiments/recoverable_kv) · [Upstream guide](UPSTREAM.md) · [MIT license](LICENSE)
+[Batch 8](experiments/recoverable_kv/four_runs.sh) · [Batch 24](experiments/recoverable_kv/live_runs.sh) · [Experiment index](experiments/recoverable_kv) · [Upstream guide](UPSTREAM.md) · [MIT license](LICENSE)

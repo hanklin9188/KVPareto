@@ -11,10 +11,10 @@ ROOT = Path(__file__).parent / "results/interleave"
 NAMES = ("serial", "two_waves", "wave", "single", "half", "quarter", "eighth")
 
 
-def metrics(r):
+def metrics(r, batch=24):
     times = np.asarray(r["times_ms"])
     if (
-        times.shape != (24, 128)
+        times.shape != (batch, 128)
         or not np.isfinite(times).all()
         or not (times > 0).all()
         or times.max() > 1000 * r["seconds"]
@@ -24,7 +24,7 @@ def metrics(r):
     if gaps.min() <= 0:
         raise ValueError("Out of order")
     stats = {
-        "tps": 3072 / r["seconds"],
+        "tps": batch * 128 / r["seconds"],
         "ttft95": np.percentile(times[:, 0], 95),
         "first_ttft": times[:, 0].min(),
         "second95": np.percentile(gaps[:, 0], 95),
