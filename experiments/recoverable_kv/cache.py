@@ -3,6 +3,8 @@ from dataclasses import dataclass
 
 import torch
 
+from nanovllm.recoverable.packing import PackedCache
+
 
 @dataclass
 class Geometry:
@@ -71,39 +73,6 @@ def fit_geometry(k, v, q, lengths, output_weight, max_rank=64, method="residual"
     return Geometry(torch.stack(encoders).contiguous(), torch.stack(decoders).contiguous(),
                     torch.stack(means).contiguous(), torch.stack(metrics).contiguous(), method)
 
-
-@dataclass
-class PackedCache:
-    k: torch.Tensor
-    payload: torch.Tensor
-    offsets: torch.Tensor
-    ranks: torch.Tensor
-    decoder: torch.Tensor
-    mean: torch.Tensor
-    errors: torch.Tensor
-    fine_errors: torch.Tensor
-    tokens: int
-    heads: int
-    dim: int
-    pages: int
-    page_size: int
-    base_rank: int
-    max_rank: int
-
-    def memory(self):
-        def size(x):
-            return x.numel() * x.element_size()
-        metadata = sum(size(x) for x in (self.offsets, self.ranks, self.errors, self.fine_errors))
-        basis = size(self.decoder) + size(self.mean)
-        total = size(self.k) + size(self.payload) + basis + metadata
-        dense = 2 * size(self.k)
-        return {
-            "key_bytes": size(self.k), "value_payload_bytes": size(self.payload),
-            "basis_bytes": basis, "metadata_bytes": metadata,
-            "persistent_cache_bytes": total, "dense_paged_kv_bytes": dense,
-            "cache_ratio": total / dense,
-            "page_counts": {str(r): int((self.ranks == r).sum()) for r in (0, 16, 32, 64)},
-        }
 
 
 @torch.no_grad()

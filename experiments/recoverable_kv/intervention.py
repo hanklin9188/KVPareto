@@ -3,7 +3,6 @@
 import json
 
 import torch
-
 from cache import Geometry
 from compare_metric import make_cache
 from depth import START, STEPS, N, digest, setup
@@ -19,16 +18,14 @@ def spearman(x, y):
 
 
 @torch.inference_mode()
-def main():
-    args, model, read = setup()
-    folder = args.out
+def collect(folder, model, ids, training=False):
     heads = torch.load(folder / "fit.pt", weights_only=True)["heads"]
     geos = [
         Geometry(**g) for g in torch.load(folder / "metric_geo.pt", weights_only=True)
     ]
     plan = json.loads((folder / "allocation.json").read_text())["plan"]
     layers = [i for i, opt in enumerate(plan) if opt]
-    ids = read("test", 158000 + N + 1)[158000:][None]
+    pairs = {i: [] for i in layers}
     dense, _ = build(model, ids, geos, [0] * 28)
     packed, routes = make_cache(dense, geos, heads, plan)
     engine = BatchDecode(model, packed, plan, 1, N, routes=routes)
@@ -76,6 +73,8 @@ def main():
             q, approx, original = records[i]
             e = approx.float() - original.float()
             head = heads[i]
+            if training:
+                pairs[i].append((q.float().clone(), e))
             # Earlier interventions overwrite later activations. Read all scores
             # from the unmodified replay before any substitution.
             metric = distortion(head, q, e).sum()
@@ -101,6 +100,23 @@ def main():
         correlations = [spearman(x, t[:, -1]) for x in t.T[:-1]]
         report["layers"][i] = {"spearman": correlations, "rows": t.tolist()}
         print(i, correlations)
+    if training:
+        return {
+            i: (
+                torch.cat(q),
+                torch.cat(e),
+                torch.stack([r[-1] for r in samples[i]]).float(),
+            )
+            for i, (q, e) in ((i, zip(*rows)) for i, rows in pairs.items())
+        }
+    return report
+
+
+def main():
+    args, model, read = setup()
+    ids = read("test", 158000 + N + 1)[158000:][None]
+    folder = args.out
+    report = collect(folder, model, ids)
     (folder / "interventions.json").write_text(
         json.dumps(report, indent=2, allow_nan=False)
     )

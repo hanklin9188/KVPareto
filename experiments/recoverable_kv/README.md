@@ -7,7 +7,7 @@
 [Metric Head 訓練、GPU 選頁與實測數據](ROUTING.md)
 
 這是可執行的研究原型：真實 Qwen3 Q/K/V、實際 packed cache、Triton kernels、CUDA Graph replay、
-FlashAttention 對照與預算選擇器。它不修改模型權重，也尚未接入 nano-vLLM 的正式 serving 路徑。
+FlashAttention 對照與預算選擇器。模型權重保持凍結。[原生 serving 與 KL 實驗](KL_SERVING.md) 已支援固定批次的 LLM.generate。
 
 **目前結論：表示與圖執行機制可運作，但已測的兩個真實 layer snapshots 尚無設定同時通過預設的容量、品質、速度門檻。**
 不能宣稱已完成超越 CUDA Graph / FlashAttention 的推論引擎。

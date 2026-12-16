@@ -6,65 +6,12 @@ import statistics
 from time import perf_counter
 
 import torch
-from cache import Geometry, PackedCache
+from cache import Geometry
 from decode import Decode
 from depth import MENU, PAGE, STEPS, choose, digest, setup
 from kernels import Reader
 
-
-def batch_pack(k, v, geo, base, rank):
-    b, n, h, d = v.shape
-    p = n // PAGE
-    pages = v.view(b, p, PAGE, h, d).permute(0, 3, 1, 2, 4)
-    means = pages.float().mean(-2)
-    middle = pages[:, :, 1:-1].float()
-    codes = (
-        torch.einsum(
-            "bhptd,hdr->bhptr",
-            middle - means[:, :, 1:-1, None, :],
-            geo.encoder[:, :, :rank],
-        )
-        .to(v.dtype)
-        .contiguous()
-    )
-    edge = PAGE * d
-    stride = 2 * edge + (p - 2) * PAGE * rank
-    payload = torch.cat(
-        (pages[:, :, 0].flatten(2), codes.flatten(2), pages[:, :, -1].flatten(2)), 2
-    ).flatten()
-    ranks = torch.full((b, h, p), rank, dtype=torch.int32, device=v.device)
-    ranks[:, :, [0, -1]] = 0
-    offsets = torch.arange(p, device=v.device) * PAGE * rank + edge - PAGE * rank
-    offsets[0] = 0
-    offsets = offsets + torch.arange(b * h, device=v.device)[:, None] * stride
-    decoder = geo.decoder[:, :rank].contiguous()
-
-    def errors(r):
-        err = torch.zeros_like(ranks, dtype=torch.float32)
-        reconstruction = torch.einsum(
-            "bhptr,hrd->bhptd", codes[..., :r].float(), decoder[:, :r]
-        )
-        diff = middle - (reconstruction + means[:, :, 1:-1, None, :])
-        err[:, :, 1:-1] = diff.norm(dim=-1).amax(-1) * 1.0001 + 1e-6
-        return err
-
-    return PackedCache(
-        k.view(b, p, PAGE, h, d),
-        payload,
-        offsets.flatten(),
-        ranks.flatten(),
-        decoder,
-        means.contiguous(),
-        errors(base).flatten(),
-        errors(rank).flatten(),
-        n,
-        h,
-        d,
-        p,
-        PAGE,
-        base,
-        rank,
-    )
+from nanovllm.recoverable.packing import batch_pack
 
 
 def build(model, ids, geos, plan):
@@ -97,7 +44,7 @@ def build(model, ids, geos, plan):
 
 
 class BatchDecode(Decode):
-    def __init__(self, model, caches, plan, b, n, fused=False, refine_only=False, routes=None):
+    def __init__(self, model, caches, plan, b, n, fused=False, refine_only=False, routes=None, tensor_core=False):
         self.model = model
         self.position = torch.tensor([n - STEPS], device="cuda", dtype=torch.int32)
         self.token = torch.zeros((b, 1), device="cuda", dtype=torch.long)
@@ -128,6 +75,7 @@ class BatchDecode(Decode):
                     budget,
                     0.0,
                     mode="utility" if route is not None else "mass", routing=route,
+                    tensor_core=tensor_core,
                     fused=fused and (not refine_only or budget > 0),
                 )
                 self.bytes += c.memory()["persistent_cache_bytes"]

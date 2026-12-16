@@ -1,8 +1,12 @@
 # Recoverable KV Graph
 
-A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The experimental decoder runs separately from the upstream serving API.
+A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The native LLM.generate API supports an opt-in fixed-batch metric cache. The separate research decoder remains available for controlled comparisons.
 
-## Measured results
+## Native serving
+
+[KL supervision, Tensor Core kernels and end-to-end benchmarks](experiments/recoverable_kv/KL_SERVING.md) cover prefill, packing, scheduling and sampling. At batch 4 and a 16K window the KL version measured 135.27 generated tokens/s versus 132.49 with dense KV. BF16 MMA measured 134.81. These small differences may vary by run.
+
+## Earlier decode-only results
 
 On an RTX 4080 SUPER with Qwen3-0.6B BF16, the layer-wise configuration at batch 4 and 16,384 tokens reduced KV storage from 7,168 to 6,371 MiB and increased decode throughput from 255.17 to 275.22 tokens/s. The fused variant reached 275.34 tokens/s. Fusion had no consistent advantage across the tested shapes.
 

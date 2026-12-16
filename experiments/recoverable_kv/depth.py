@@ -16,18 +16,10 @@ from snapshot import tokens_from_file
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb
 
+from nanovllm.recoverable.packing import MENU
+
 N, PAGE, STEPS = 8192, 256, 128
 START = N - STEPS
-MENU = [
-    (0, 0, 0),
-    (16, 16, 0),
-    (32, 32, 0),
-    (64, 64, 0),
-    (16, 64, 1),
-    (16, 64, 4),
-    (32, 64, 4),
-]
-
 
 def trace(model, ids):
     queries, hooks = [], []

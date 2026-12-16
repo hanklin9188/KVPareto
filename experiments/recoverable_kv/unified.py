@@ -4,12 +4,13 @@ import json
 import statistics
 
 import torch
-
 from benchmark import dense_attention
 from cache import Geometry
 from depth import MENU, PAGE, START, N, choose, digest, flash, setup, trace
 from kernels import Reader
 from scale import batch_pack
+
+from nanovllm.recoverable.packing import metadata
 
 
 def distortion(head, q, e):
@@ -42,30 +43,6 @@ def metric_geometry(head, q, v):
         "expected_metric",
     )
 
-
-def metadata(c, v, head):
-    # Score the change in squared residual, including cross terms with discarded V.
-    b, n, h, d = v.shape
-    p = n // PAGE
-    rank = c.max_rank
-    stride = 2 * PAGE * d + (p - 2) * PAGE * rank
-    codes = c.payload.view(b, h, stride)[:, :, PAGE * d : -PAGE * d].reshape(
-        b, h, p - 2, PAGE, rank
-    )
-    x = v.view(b, p, PAGE, h, d).permute(0, 3, 1, 2, 4)[:, :, 1:-1].float()
-
-    def moments(r):
-        recon = torch.einsum(
-            "bhptr,hrd->bhptd", codes[..., :r].float(), c.decoder[:, :r]
-        )
-        err = x - (recon + c.mean[:, :, 1:-1, None, :])
-        projected = (err @ head["basis"]).square().mean(3)
-        floor = head["eps"] * err.square().sum(-1).mean(3, keepdim=True)
-        return torch.cat((projected, floor), -1)
-
-    f = torch.zeros(b, h, p, 33, device=v.device)
-    f[:, :, 1:-1] = moments(c.base_rank) - moments(rank)
-    return head["weight"], f.view(b * h, p, 33)
 
 
 def check_queue(reader):

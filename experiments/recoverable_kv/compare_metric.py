@@ -78,6 +78,11 @@ def trial(ids, model, heads, old_geo, new_geo, plans):
         name: BatchDecode(model, caches, plans[name], b, ids.shape[1] - 1, routes=route)
         for name, (caches, route) in paths.items()
     }
+    return measure(engines, ids)
+
+
+def measure(engines, ids):
+    b = len(ids)
     results = {}
     ref = None
     for name, engine in engines.items():

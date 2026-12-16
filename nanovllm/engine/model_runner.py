@@ -32,7 +32,11 @@ class ModelRunner:
         load_model(self.model, config.model)
         self.sampler = Sampler()
         self.warmup_model()
-        self.allocate_kv_cache()
+        if config.metric_cache:
+            from nanovllm.recoverable.serving import allocate
+            allocate(self)
+        else:
+            self.allocate_kv_cache()
         if not self.enforce_eager:
             self.capture_cudagraph()
         torch.set_default_device("cpu")
@@ -232,6 +236,8 @@ class ModelRunner:
         block_tables = torch.zeros(max_bs, max_num_blocks, dtype=torch.int32)
         outputs = torch.zeros(max_bs, hf_config.hidden_size)
         self.graph_bs = [1, 2, 4, 8] + list(range(16, max_bs + 1, 16))
+        if config.metric_cache:
+            self.graph_bs = [max_bs]
         self.graphs = {}
         self.graph_pool = None
 

@@ -16,6 +16,8 @@ class Config:
     eos: int = -1
     kvcache_block_size: int = 256
     num_kvcache_blocks: int = -1
+    metric_cache: str | None = None
+    metric_mma: bool = False
 
     def __post_init__(self):
         assert os.path.isdir(self.model)
@@ -23,3 +25,15 @@ class Config:
         assert 1 <= self.tensor_parallel_size <= 8
         self.hf_config = AutoConfig.from_pretrained(self.model)
         self.max_model_len = min(self.max_model_len, self.hf_config.max_position_embeddings)
+        if self.metric_mma and not self.metric_cache:
+            raise ValueError("metric_mma requires metric_cache")
+        if self.metric_cache:
+            import torch
+            h = self.hf_config
+            if (h.model_type, h.num_hidden_layers, h.num_attention_heads, h.num_key_value_heads,
+                    h.head_dim, h.dtype) != ("qwen3", 28, 16, 8, 128, torch.bfloat16):
+                raise ValueError("Metric cache requires Qwen3-0.6B BF16")
+            if (self.tensor_parallel_size != 1 or self.kvcache_block_size != 256
+                    or not 1 <= self.max_num_seqs <= 512 or self.max_model_len < 768
+                    or self.max_model_len % 256 or self.max_num_batched_tokens < self.max_model_len * self.max_num_seqs):
+                raise ValueError("Use TP=1, 256-token blocks, aligned context >=768 and one full prefill batch")

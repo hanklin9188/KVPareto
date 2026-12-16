@@ -32,6 +32,7 @@ class LLMEngine:
         self.tokenizer = AutoTokenizer.from_pretrained(config.model, use_fast=True)
         config.eos = self.tokenizer.eos_token_id
         self.scheduler = Scheduler(config)
+        self.metric_config = config if config.metric_cache else None
         atexit.register(self.exit)
 
     def exit(self):
@@ -43,10 +44,26 @@ class LLMEngine:
     def add_request(self, prompt: str | list[int], sampling_params: SamplingParams):
         if isinstance(prompt, str):
             prompt = self.tokenizer.encode(prompt)
+        if self.metric_config:
+            cfg = self.metric_config
+            queued = self.scheduler.waiting
+            if self.scheduler.running or len(queued) >= cfg.max_num_seqs:
+                raise ValueError("Metric cache only accepts one fixed batch at a time")
+            if not (type(sampling_params.max_tokens) is int
+                    and cfg.max_model_len - 256 <= len(prompt) < cfg.max_model_len
+                    and 1 <= sampling_params.max_tokens <= cfg.max_model_len - len(prompt) + 1):
+                raise ValueError("Metric cache requires all decode writes in the final page")
+            if cfg.max_num_seqs > 1 and not sampling_params.ignore_eos:
+                raise ValueError("Batched metric cache requires ignore_eos=True")
+            if queued and (len(queued[0]), queued[0].max_tokens) != (len(prompt), sampling_params.max_tokens):
+                raise ValueError("Metric batch needs equal prompt and generation lengths")
+            self.scheduler.block_manager.hash_to_block_id.clear()
         seq = Sequence(prompt, sampling_params)
         self.scheduler.add(seq)
 
     def step(self):
+        if self.metric_config and self.scheduler.waiting and len(self.scheduler.waiting) != self.metric_config.max_num_seqs:
+            raise ValueError("Metric cache requires exactly max_num_seqs requests")
         seqs, is_prefill = self.scheduler.schedule()
         num_tokens = sum(seq.num_scheduled_tokens for seq in seqs) if is_prefill else -len(seqs)
         token_ids = self.model_runner.call("run", seqs, is_prefill)
@@ -66,8 +83,16 @@ class LLMEngine:
         pbar = tqdm(total=len(prompts), desc="Generating", dynamic_ncols=True, disable=not use_tqdm)
         if not isinstance(sampling_params, list):
             sampling_params = [sampling_params] * len(prompts)
-        for prompt, sp in zip(prompts, sampling_params):
-            self.add_request(prompt, sp)
+        if self.metric_config and (not self.is_finished() or len(prompts) != self.metric_config.max_num_seqs
+                                   or len(sampling_params) != len(prompts)):
+            raise ValueError("Supply one full fixed batch and matching sampling parameters")
+        try:
+            for prompt, sp in zip(prompts, sampling_params):
+                self.add_request(prompt, sp)
+        except ValueError:
+            if self.metric_config:
+                self.scheduler.waiting.clear()
+            raise
         outputs = {}
         prefill_throughput = decode_throughput = 0.
         while not self.is_finished():
