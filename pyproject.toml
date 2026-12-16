@@ -28,4 +28,4 @@ where = ["."]
 include = ["nanovllm*"]
 
 [tool.setuptools.package-data]
-"nanovllm.recoverable" = ["qc7.bf16"]
+"nanovllm.recoverable" = ["qc7.bf16", "llama_qc7.bf16", "llama_qc7.json"]

@@ -8,7 +8,7 @@ from statistics import median
 import numpy as np
 
 ROOT = Path(__file__).parent / "results/scale"
-ARMS = ["dense", "layer", "packed", "exit", "vllm", "sglang", "trt"]
+ARMS = ["dense", "layer", "packed", "exit", "vllm", "sglang", "trt", "qc7"]
 LABELS = [
     "BF16",
     "BF16 + T × L",
@@ -17,6 +17,7 @@ LABELS = [
     "vLLM",
     "SGLang",
     "TensorRT-LLM",
+    "QC7 + T × L + Exit",
 ]
 
 

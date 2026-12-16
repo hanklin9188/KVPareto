@@ -18,12 +18,15 @@ def main():
         raise ValueError("Use llama")
     root = Path(os.environ["OUT"])
     torch.set_num_threads(6)
+    score(Nano(os.environ["LARGE"], arm).e, root, model, arm)
+
+
+def score(llm, root, model, arm):
     ids = json.loads((root / (model + ".ids")).read_text())
     prompts = [ids[8064 * i : 8064 * (i + 1)] for i in range(4)]
     # Score the next 128 tokens after each prompt, including the boundary into
     # the following WikiText segment for the first three examples.
     targets = [ids[8064 * i : 8064 * i + 128] for i in range(1, 5)]
-    llm = Nano(os.environ["LARGE"], arm).e
     llm.scheduler = Scheduler(llm.model_runner.config)
     scores = force(llm, torch.cat((torch.tensor(prompts), torch.tensor(targets)), 1))
     base = root / f"{model}.reference.pt"

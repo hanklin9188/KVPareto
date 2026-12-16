@@ -60,10 +60,11 @@ def _attention(
     TILES: tl.constexpr,
     Slots=None,
     Skip: tl.constexpr = False,
+    G: tl.constexpr = 2,
 ):
     group, tile = tl.program_id(0), tl.program_id(1)
-    row = group * 2 + tl.arange(0, 16)
-    active = tl.arange(0, 16) < 2
+    row = group * G + tl.arange(0, 16)
+    active = tl.arange(0, 16) < G
     d = tl.arange(0, 128)
     t = tl.arange(0, 256)
     length = tl.load(Lengths + group // 8)
@@ -140,7 +141,11 @@ def _attention(
 
 
 class GroupedBase(StreamWindow):
-    def __init__(self, slots, layout, g):
+    def __init__(self, slots, layout, g, *, group=2):
+        if group not in (2, 3):
+            raise ValueError("Unsupported query group size")
+        self.group = group
+        self.heads = 8 * group
         n, kb, vb, delay = layout
         if n not in (32, 64, 128, 192, 224) or (kb, vb) not in (
             (16, 16),
@@ -179,10 +184,10 @@ class GroupedBase(StreamWindow):
         )
         self.vs = alloc(b, 8, h, n) if vb != 16 else None
         self.edges = [alloc(b, 8, e, 256, 128, dtype=torch.bfloat16) for _ in range(2)]
-        self.o = alloc(b * 16, self.tiles, 128)
-        self.m = alloc(b * 16, self.tiles)
-        self.l = alloc(b * 16, self.tiles)
-        self.out = alloc(b, 16, 128)
+        self.o = alloc(b * self.heads, self.tiles, 128)
+        self.m = alloc(b * self.heads, self.tiles)
+        self.l = alloc(b * self.heads, self.tiles)
+        self.out = alloc(b, self.heads, 128)
 
     @property
     def reader(self):
@@ -232,9 +237,10 @@ class GroupedBase(StreamWindow):
             self.tiles,
             slots,
             skip,
+            self.group,
             num_warps=8,
         )
-        _finish[(b * 16,)](
+        _finish[(b * self.heads,)](
             self.o,
             self.m,
             self.l,
@@ -243,6 +249,7 @@ class GroupedBase(StreamWindow):
             128,
             tr.next_power_of_2(self.tiles),
             lengths if skip else None,
+            self.heads,
             num_warps=8,
         )
         return self.out[:b].to(q.dtype)
@@ -406,7 +413,7 @@ def _seal(
 
 
 class FusedWindow(GroupedBase):
-    def __init__(self, slots, layout, g):
+    def __init__(self, slots, layout, g, *, group=2):
         super().__init__(
             slots,
             layout,
@@ -415,6 +422,7 @@ class FusedWindow(GroupedBase):
                 .to(device=slots.device, dtype=torch.bfloat16)
                 .contiguous()
             },
+            group=group,
         )
 
     def seal(self, k, v, cu, lengths):

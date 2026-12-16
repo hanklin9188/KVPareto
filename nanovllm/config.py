@@ -45,9 +45,10 @@ class Config:
         elif self.kv_policy is not None:
             if self.kv_policy != "qc7" or self.metric_cache:
                 raise ValueError("Use kv_policy='qc7' without a custom metric_cache")
-            if (h.model_type != "qwen3" or h.hidden_size != 1024
+            if ((h.model_type, h.hidden_size, h.num_hidden_layers) not in
+                    {("qwen3", 1024, 28), ("llama", 3072, 28)}
                     or not 1536 <= self.max_model_len <= 8192):
-                raise ValueError("QC7 requires Qwen3-0.6B and context capacity 1536..8192")
+                raise ValueError("QC7 requires Qwen3-0.6B or Llama-3.2-3B and context capacity 1536..8192")
             self.metric_cache = "builtin:qc7"
             self.metric_stream = True
         if h.model_type == "llama":

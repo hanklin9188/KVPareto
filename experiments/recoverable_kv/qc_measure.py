@@ -37,7 +37,9 @@ def history(k, v, g, config):
             m = min(w.h * 256, stop - a)
             for dst, src in zip(tmp, (k, v), strict=True):
                 dst[256 : 256 + m].copy_(src[a : a + m])
-            w.seal(*tmp, [0, 8064], None)
+            w.seal(
+                *tmp, torch.tensor([0, 8064], device=k.device, dtype=torch.int32), None
+            )
             for chunks, y in zip(parts, expanded(w), strict=True):
                 chunks.append(y[0, :m])
         mid = [torch.cat(p) for p in parts]

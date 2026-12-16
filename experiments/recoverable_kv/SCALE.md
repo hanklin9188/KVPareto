@@ -1,6 +1,6 @@
 # Llama 3.2-3B · KVPareto, vLLM, SGLang and TensorRT-LLM
 
-[Project](../../README.md) · [Reproduction](scale_runs.sh) · [Latency tables](SCALE_TABLES.md) · [Raw timelines](results/scale) · [Original QC7 experiment](FOUR.md)
+[Project](../../README.md) · [Reproduction](scale_runs.sh) · [Latency tables](SCALE_TABLES.md) · [Raw timelines](results/scale) · [Separate Llama QC7 experiment](LLAMA_QC.md)
 
 **KVPareto led on four long prompts. vLLM led in throughput under bursty arrivals.** The strongest evidence for the scheduler is the reduction in long pauses. The strongest evidence for compression is the throughput gain at a fixed schedule.
 

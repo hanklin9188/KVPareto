@@ -12,7 +12,7 @@
 
 [逐請求時間線](assets/research/live-four-timeline.svg) · [四組實驗與品質](experiments/recoverable_kv/FOUR.md) · [原始數據](experiments/recoverable_kv/results/four_way)
 
-## QC7 如何運作
+## Qwen3-0.6B 的 QC7 如何運作
 
 [品質限制搜尋](experiments/recoverable_kv/QC.md)選擇在哪些層聚合相似的 Key。其餘 25 層將完整歷史頁存為 INT8，首尾頁保留 BF16。讀取器根據槽位、KV head 和頁號直接推算位址，省去兩次中繼資料讀取。空槽提前退出，有效頁在 attention 內反量化。
 
@@ -27,7 +27,15 @@
 
 互動模式會暫停 prefill，讓已就緒的請求繼續生成，代價是吞吐降低 7.87%。24 條請求同時抵達時，每輪只有 7 條同時達到首 token ≤1.5 秒、後續間隔 ≤100 ms。吞吐與 P95 取暖機後三輪中位數，最差間隔涵蓋所有三輪。
 
-## Llama 3.2-3B 與官方推論引擎對照
+## Llama 3.2-3B · QC7 重新校準
+
+**同樣採用交錯排程與空槽提前退出，QC7 比 K8/V8 再省 6.95% KV 空間。** 四條 8K 請求的吞吐中位數提高 1.59%，三輪測量範圍重疊。4 倍到達率時 K8/V8 較快。QC7 在留出樣本的 PPL 比 BF16 高 0.264%，KL 為 0.001849。
+
+![Llama 逐層配置、KV 容量、吞吐與品質](assets/research/live-llama-qc7.svg)
+
+[校準、MILP 與執行方式](experiments/recoverable_kv/LLAMA_QC.md) · [原始數據](experiments/recoverable_kv/results/llama_qc)
+
+### 先前的 K8/V8 與官方引擎對照（獨立測試）
 
 四條 8K 請求同時抵達時，K8/V8 搭配交錯排程與空槽提前退出達 **116.77 tok/s**，vLLM 為 **112.11**。Azure 到達率提高至 4 倍時，vLLM 吞吐較高，KVPareto 同時符合兩項延遲門檻的請求有 **13/16**，vLLM 為 **10/16**。每種動態負載只重播一次。
 

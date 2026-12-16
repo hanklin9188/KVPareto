@@ -1,0 +1,122 @@
+[
+  {
+    "depth": 512,
+    "gold": "257",
+    "answer": "257"
+  },
+  {
+    "depth": 2560,
+    "gold": "846",
+    "answer": "846"
+  },
+  {
+    "depth": 4608,
+    "gold": "523",
+    "answer": "523"
+  },
+  {
+    "depth": 6912,
+    "gold": "288",
+    "answer": "288"
+  },
+  {
+    "depth": 512,
+    "gold": "878",
+    "answer": "878"
+  },
+  {
+    "depth": 2560,
+    "gold": "833",
+    "answer": "833"
+  },
+  {
+    "depth": 4608,
+    "gold": "453",
+    "answer": "453"
+  },
+  {
+    "depth": 6912,
+    "gold": "594",
+    "answer": "594"
+  },
+  {
+    "depth": 512,
+    "gold": "753",
+    "answer": "753"
+  },
+  {
+    "depth": 2560,
+    "gold": "529",
+    "answer": "529"
+  },
+  {
+    "depth": 4608,
+    "gold": "696",
+    "answer": "696"
+  },
+  {
+    "depth": 6912,
+    "gold": "574",
+    "answer": "574"
+  },
+  {
+    "depth": 512,
+    "gold": "245",
+    "answer": "245"
+  },
+  {
+    "depth": 2560,
+    "gold": "462",
+    "answer": "462"
+  },
+  {
+    "depth": 4608,
+    "gold": "346",
+    "answer": "346"
+  },
+  {
+    "depth": 6912,
+    "gold": "412",
+    "answer": "412"
+  },
+  {
+    "depth": 512,
+    "gold": "100",
+    "answer": "100"
+  },
+  {
+    "depth": 2560,
+    "gold": "826",
+    "answer": "826"
+  },
+  {
+    "depth": 4608,
+    "gold": "295",
+    "answer": "295"
+  },
+  {
+    "depth": 6912,
+    "gold": "556",
+    "answer": "556"
+  },
+  {
+    "depth": 512,
+    "gold": "555",
+    "answer": "555"
+  },
+  {
+    "depth": 2560,
+    "gold": "805",
+    "answer": "805"
+  },
+  {
+    "depth": 4608,
+    "gold": "880",
+    "answer": "880"
+  },
+  {
+    "depth": 6912,
+    "gold": "827",
+    "answer": "827"
+  }
+]

@@ -25,7 +25,7 @@ for engine in "${@:-all}"; do
             vllm) py="${VL:?vLLM interpreter}";;
             sglang) py="${SG:?SGLang interpreter}";;
             trt) py="${TRT:?TensorRT-LLM interpreter}";;
-            dense|layer|packed|exit) py="$GPU";;
+            dense|layer|packed|exit|qc7) py="$GPU";;
             *) echo "Unknown arm $arm" >&2; exit 1;;
         esac
         PYTHONPATH="$PWD/../..:$PWD:${PYTHONPATH:-}" "$py" scale_run.py llama "$arm"

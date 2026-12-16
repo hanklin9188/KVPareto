@@ -6,6 +6,7 @@ KVPareto uses the committed benchmark files. Rendering needs no GPU or model wei
 
 | Figure | Source | What to check |
 |---|---|---|
+| [Llama QC7](../../assets/research/live-llama-qc7.svg) | [Python SVG](../../experiments/recoverable_kv/llama_report.py) | Run `python experiments/recoverable_kv/llama_report.py` using [calibration and native runs](../../experiments/recoverable_kv/results/llama_qc). |
 | [Llama fixed](../../assets/research/live-scale-fixed.svg) · [Azure arrivals](../../assets/research/live-scale-trace.svg) | [Python SVG](../../experiments/recoverable_kv/scale_figures.py) | Run `python experiments/recoverable_kv/scale_figures.py` using [committed timelines](../../experiments/recoverable_kv/results/scale). |
 | [Four configurations](../../assets/research/live-four-way.svg) · [Token timelines](../../assets/research/live-four-timeline.svg) | [Python SVG](../../experiments/recoverable_kv/four_report.py) | Run `python experiments/recoverable_kv/four_report.py` to rebuild both from [the batch 8 runs](../../experiments/recoverable_kv/results/four_way). |
 | [Earlier search](../../assets/research/overview.svg) | [Python SVG](build.py) | QC 31 vs uncompressed BF16 CUDA Graph, end-to-end and decode throughput and resident KV. The 64 cells encode the calibration decisions. |

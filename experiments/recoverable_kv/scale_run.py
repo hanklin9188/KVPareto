@@ -19,9 +19,9 @@ class Nano:
             max_num_seqs=4,
             max_num_batched_tokens=8192,
             exact_batch_cache=True,
-            kv_policy="k8v8" if arm in ("packed", "exit") else None,
+            kv_policy={"packed": "k8v8", "exit": "k8v8", "qc7": "qc7"}.get(arm),
             kv_schedule="offline" if arm == "dense" else "interactive",
-            kv_early_exit=arm == "exit",
+            kv_early_exit=arm in ("exit", "qc7"),
         )
         e.model_runner.sampler = lambda logits, temps: logits.argmax(-1)
         self.events = []
@@ -190,6 +190,13 @@ def main():
 
     if arm in ("sglang", "trt"):
         e.close()
+    elif os.environ.get("LLAMA_AUDIT") == "1":
+        import torch
+
+        from scale_quality import score
+
+        torch.set_num_threads(6)
+        score(e.e, root, model, arm)
 
 
 if __name__ == "__main__":

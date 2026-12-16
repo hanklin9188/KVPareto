@@ -4,6 +4,8 @@
 
 ## Llama 3.2-3B serving
 
+[QC7 calibration and MILP](LLAMA_QC.md) · [Decision and measurements](results/llama_qc) · [Reproduce QC7](llama_qc_runs.sh)
+
 [Official engine comparison](SCALE.md) · [Continuous batching](SCALE_TABLES.md) · [Timelines](results/scale) · [Reproduce](scale_runs.sh)
 
 ## Matched CUDA Graph experiments

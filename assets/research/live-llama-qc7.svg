@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="628" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="108" rx="15" fill="#10283f"/>
+<rect x="0" y="80" width="1200.0" height="28" rx="0" fill="#10283f"/>
+<text x="35" y="50" text-anchor="start" font-size="37" font-weight="700" fill="white">Llama 3.2-3B   /   QC7</text>
+<text x="35" y="84" text-anchor="start" font-size="19" font-weight="400" fill="#c8d7ea">RTX 4080 SUPER    ·    Batch 4    ·    8,064 in + 128 out</text>
+<text x="1162" y="47" text-anchor="end" font-size="24" font-weight="700" fill="white">Mask 59  /  50 feasible plans of 64</text>
+<text x="1162" y="82" text-anchor="end" font-size="18" font-weight="400" fill="#c8d7ea">Validation constraints + measured GPU costs</text>
+<text x="35" y="150" text-anchor="start" font-size="22" font-weight="700" fill="#10283f">History vectors kept per 256-token page</text>
+<text x="720" y="150" text-anchor="start" font-size="22" font-weight="700" fill="#265bb3">256</text>
+<text x="835" y="150" text-anchor="start" font-size="22" font-weight="700" fill="#007667">224</text>
+<text x="950" y="150" text-anchor="start" font-size="22" font-weight="700" fill="#844c9d">192</text>
+<text x="1065" y="150" text-anchor="start" font-size="22" font-weight="700" fill="#994e0a">128</text>
+<rect x="35.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="53.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">0</text>
+<rect x="75.5" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="93.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">1</text>
+<rect x="116.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="134.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">2</text>
+<rect x="156.5" y="172" width="37.0" height="43" rx="6" fill="#007667"/>
+<text x="174.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">3</text>
+<rect x="197.0" y="172" width="37.0" height="43" rx="6" fill="#994e0a"/>
+<text x="215.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">4</text>
+<rect x="237.5" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="255.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">5</text>
+<rect x="278.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="296.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">6</text>
+<rect x="318.5" y="172" width="37.0" height="43" rx="6" fill="#844c9d"/>
+<text x="336.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">7</text>
+<rect x="359.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="377.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">8</text>
+<rect x="399.5" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="417.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">9</text>
+<rect x="440.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="458.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">10</text>
+<rect x="480.5" y="172" width="37.0" height="43" rx="6" fill="#994e0a"/>
+<text x="498.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">11</text>
+<rect x="521.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="539.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">12</text>
+<rect x="561.5" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="579.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">13</text>
+<rect x="602.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="620.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">14</text>
+<rect x="642.5" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="660.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">15</text>
+<rect x="683.0" y="172" width="37.0" height="43" rx="6" fill="#007667"/>
+<text x="701.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">16</text>
+<rect x="723.5" y="172" width="37.0" height="43" rx="6" fill="#007667"/>
+<text x="741.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">17</text>
+<rect x="764.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="782.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">18</text>
+<rect x="804.5" y="172" width="37.0" height="43" rx="6" fill="#007667"/>
+<text x="822.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">19</text>
+<rect x="845.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="863.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">20</text>
+<rect x="885.5" y="172" width="37.0" height="43" rx="6" fill="#844c9d"/>
+<text x="903.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">21</text>
+<rect x="926.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="944.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">22</text>
+<rect x="966.5" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="984.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">23</text>
+<rect x="1007.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="1025.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">24</text>
+<rect x="1047.5" y="172" width="37.0" height="43" rx="6" fill="#007667"/>
+<text x="1065.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">25</text>
+<rect x="1088.0" y="172" width="37.0" height="43" rx="6" fill="#265bb3"/>
+<text x="1106.0" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">26</text>
+<rect x="1128.5" y="172" width="37.0" height="43" rx="6" fill="#007667"/>
+<text x="1146.5" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="white">27</text>
+<text x="35" y="248" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">Layer IDs are zero-based. Layer 4 uses K8/V4 and three extra BF16 pages. All other layers use K8/V8.</text>
+<text x="35" y="305" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">Configuration</text>
+<text x="345" y="305" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">Resident KV</text>
+<text x="822" y="305" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">Output tok/s</text>
+<text x="997" y="305" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">PPL</text>
+<text x="1158" y="305" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">KL</text>
+<rect x="22" y="322" width="1156.0" height="60" rx="10" fill="#f3f7fb"/>
+<text x="36" y="360" text-anchor="start" font-size="22" font-weight="700" fill="#50667c">BF16 CUDA Graph</text>
+<rect x="345" y="340" width="185.0" height="23" rx="4" fill="#50667c"/>
+<text x="665" y="360" text-anchor="end" font-size="20" font-weight="700" fill="#50667c">3,584 MiB</text>
+<text x="822" y="360" text-anchor="end" font-size="20" font-weight="700" fill="#50667c">113.92</text>
+<text x="997" y="360" text-anchor="end" font-size="20" font-weight="700" fill="#50667c">5.96695</text>
+<text x="1158" y="360" text-anchor="end" font-size="20" font-weight="700" fill="#50667c">0.000000</text>
+<rect x="22" y="394" width="1156.0" height="60" rx="10" fill="#f3f7fb"/>
+<text x="36" y="432" text-anchor="start" font-size="22" font-weight="700" fill="#265bb3">Scheduled K8/V8</text>
+<rect x="345" y="412" width="100.3" height="23" rx="4" fill="#265bb3"/>
+<text x="665" y="432" text-anchor="end" font-size="20" font-weight="700" fill="#265bb3">1,944 MiB</text>
+<text x="822" y="432" text-anchor="end" font-size="20" font-weight="700" fill="#265bb3">115.45</text>
+<text x="997" y="432" text-anchor="end" font-size="20" font-weight="700" fill="#265bb3">5.97020</text>
+<text x="1158" y="432" text-anchor="end" font-size="20" font-weight="700" fill="#265bb3">0.000492</text>
+<rect x="22" y="466" width="1156.0" height="60" rx="10" fill="#e0f5ee"/>
+<text x="36" y="504" text-anchor="start" font-size="22" font-weight="700" fill="#007667">Scheduled QC7</text>
+<rect x="345" y="484" width="93.4" height="23" rx="4" fill="#007667"/>
+<text x="665" y="504" text-anchor="end" font-size="20" font-weight="700" fill="#007667">1,809 MiB</text>
+<text x="822" y="504" text-anchor="end" font-size="20" font-weight="700" fill="#007667">117.28</text>
+<text x="997" y="504" text-anchor="end" font-size="20" font-weight="700" fill="#007667">5.97986</text>
+<text x="1158" y="504" text-anchor="end" font-size="20" font-weight="700" fill="#007667">0.001438</text>
+<text x="35" y="565" text-anchor="start" font-size="18" font-weight="400" fill="#10283f">Throughput includes prefill, packing and decode. Each bar shows KV storage only, excluding scratch buffers.</text>
+<text x="35" y="598" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">Three warmed runs per configuration. Quality uses a separate 512-position teacher-forced check.</text>
+</svg>

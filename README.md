@@ -12,7 +12,7 @@
 
 [Token timelines](assets/research/live-four-timeline.svg) · [Four-way study and quality](experiments/recoverable_kv/FOUR.md) · [Raw data](experiments/recoverable_kv/results/four_way)
 
-## How QC7 works
+## How QC7 works on Qwen3-0.6B
 
 [Quality-constrained search](experiments/recoverable_kv/QC.md) selects where to aggregate similar keys. The remaining 25 layers store complete history pages in INT8 and keep the first and latest pages in BF16. Their reader derives addresses from slot, KV head and page, avoiding two metadata loads. It skips empty slots and dequantizes inside attention.
 
@@ -27,7 +27,15 @@
 
 Interactive mode pauses prefill to serve ready requests. It costs 7.87% throughput. In each trial only 7 of 24 simultaneous requests met both a 1.5 s first-token limit and a 100 ms gap limit. Rates and P95 are medians of three warmed trials. Worst gap spans all three.
 
-## Llama 3.2-3B · Official engine comparison
+## Llama 3.2-3B · Recalibrated QC7
+
+**QC7 saves another 6.95% of KV storage over K8/V8 with the same scheduling and idle-slot exit.** On four 8K requests the median throughput gain was 1.59% with overlapping run ranges. K8/V8 was faster at 4× arrivals. Held-out QC7 PPL rose 0.264% over BF16 with KL of 0.001849.
+
+![Llama per-layer layout, KV storage, throughput and quality](assets/research/live-llama-qc7.svg)
+
+[Calibration, MILP and usage](experiments/recoverable_kv/LLAMA_QC.md) · [Raw measurements](experiments/recoverable_kv/results/llama_qc)
+
+### Earlier K8/V8 comparison with official engines (separate runs)
 
 On four 8K requests, scheduled K8/V8 reached **116.77 tok/s** versus **112.11** for vLLM. At 4× Azure arrivals, vLLM delivered more tokens per second. KVPareto met both latency limits on **13/16** requests versus **10/16** for vLLM. Each dynamic workload is a single short replay.
 

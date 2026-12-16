@@ -17,9 +17,16 @@ SIZES = (224, 192, 128, 64, 32)
 
 
 def geometry(keys, queries, seed):
-    # Two GQA queries per KV head. F F^T = E[qq^T] / d.
+    # Pool all GQA queries per KV head. F F^T = E[qq^T] / d.
     h, d = keys.shape[-2:]
-    q = queries.reshape(-1, h, 2, d).transpose(0, 1).reshape(h, -1, d).float()
+    if queries.size(-2) % h:
+        raise ValueError("Query heads must be divisible by KV heads")
+    q = (
+        queries.reshape(-1, h, queries.size(-2) // h, d)
+        .transpose(0, 1)
+        .reshape(h, -1, d)
+        .float()
+    )
     f = q.transpose(1, 2) / math.sqrt(d * q.size(1))
     x = keys.transpose(0, 1).float()
     mean = x.mean(1, keepdim=True)

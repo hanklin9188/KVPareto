@@ -44,7 +44,7 @@ def time_us(fn, flush):
     return median(a.elapsed_time(b) * 1000 for a, b in events[6:])
 
 
-def profile(t, g, config, flush):
+def profile(t, g, config, flush, *, hf=None):
     n, kb, vb, delay = config
     k, v, q = t
     slots = torch.arange(B, device="cuda")
@@ -52,8 +52,9 @@ def profile(t, g, config, flush):
     lengths = torch.full((B,), L + 1, dtype=torch.int32, device="cuda")
     cu = torch.arange(B + 1, device="cuda", dtype=torch.int32) * L
     keys, vals = [x[:L].repeat(B, 1, 1) for x in (k, v)]
-    # Qwen's V is a view of the combined QKV projection.
-    view = torch.empty((B * L, 4096), dtype=v.dtype, device="cuda")[:, 3072:].view(
+    # Native V is a view of the combined QKV projection.
+    width = (q.size(1) + 16) * 128
+    view = torch.empty((B * L, width), dtype=v.dtype, device="cuda")[:, -1024:].view(
         -1, 8, 128
     )
     view.copy_(vals)
@@ -79,12 +80,23 @@ def profile(t, g, config, flush):
         size = buf.nbytes
     else:
         window = (
-            FusedWindow(slots, config, g)
+            FusedWindow(slots, config, g, group=q.size(1) // 8)
             if n < 256
             else StreamWindow(
-                SimpleNamespace(max_num_seqs=B, max_model_len=N), slots, kb, vb, delay
+                SimpleNamespace(max_num_seqs=B, max_model_len=N, hf_config=hf),
+                slots,
+                kb,
+                vb,
+                delay,
             )
         )
+
+        if hf is not None:
+            window.skip_empty = True
+            if n < 256:
+                window.rolling = True
+            else:
+                window.reader.linear = window.reader.direct = True
 
         def seal():
             window.seal(keys, vals, cu, None)
