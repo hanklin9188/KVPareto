@@ -86,3 +86,7 @@ Run `python layer_report.py && python layer_plot.py` in `experiments/recoverable
 ### Final-logit probes
 
 Run `python output_report.py && python output_plot.py` from `experiments/recoverable_kv` to rebuild the [probe and replay comparison](../../assets/research/output.svg).
+
+### Execution planning
+
+Run `python execution_select.py && python execution_plot.py` from `experiments/recoverable_kv` for the [capacity and latency figure](../../assets/research/execution.svg).

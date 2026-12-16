@@ -21,6 +21,19 @@
 
 **品質限制。** 原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，未能同時滿足兩者的 0.5% 上限。128 題檢索中，Compact 答對 78 題，QC 31 流失其中 3 題，GPU Tight 流失 41 題。QC 31 流失率的單側 95% 上界 9.64% 高於 5% 目標。本輪未測 BF16 檢索。
 
+### 放大 batch 後，哪些配置能通過品質門檻？
+
+相同 batch 8，**QC7 達 392.22 tok/s，較 BF16 CUDA Graph 的 322.07 提升 21.78%**。QC31 更快，但壓力 KL 超標。QC7 在 batch 24 達 431.37 tok/s，觀測最大 token 間隔達 3.95 秒，適合離線處理。
+
+[容量、核心與選擇方法](experiments/recoverable_kv/EXECUTION.md) · [效能數據](experiments/recoverable_kv/results/execution/summary.json) · [原生圖形複驗](experiments/recoverable_kv/results/execution/verification.json)
+
+<details>
+<summary>展開吞吐量、顯存與第二個 token 等待時間</summary>
+
+<img src="assets/research/execution.svg" width="100%" alt="各批次的吞吐量、峰值保留顯存與 QC31 的 token 間隔。">
+
+</details>
+
 ### 直接測最終 logits 能預測生成品質嗎？
 
 八個探針位置預測四個模型的 KL 都會下降，第一輪原生測試只有 Llama 3.2 3B 改善。沒有交換方案通過事前驗證門檻。[實驗設計與 3B 追加測試](experiments/recoverable_kv/OUTPUT.md) · [逐層敏感度](experiments/recoverable_kv/results/output/summary.json)

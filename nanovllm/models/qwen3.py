@@ -7,8 +7,15 @@ from nanovllm.layers.activation import SiluAndMul
 from nanovllm.layers.attention import Attention
 from nanovllm.layers.layernorm import RMSNorm
 from nanovllm.layers.linear import QKVParallelLinear, MergedColumnParallelLinear, RowParallelLinear
-from nanovllm.layers.rotary_embedding import get_rope
+from nanovllm.layers.rotary_embedding import get_rope, apply_rotary_emb
+from nanovllm.utils.context import get_context
 from nanovllm.layers.embed_head import VocabParallelEmbedding, ParallelLMHead
+
+
+@torch.compile
+def rotate_query(q, positions, cache):
+    cos, sin = cache[positions].chunk(2, dim=-1)
+    return apply_rotary_emb(q, cos, sin)
 
 
 class Qwen3Attention(nn.Module):
@@ -85,8 +92,15 @@ class Qwen3Attention(nn.Module):
         if self.qk_norm:
             q = self.q_norm(q)
             k = self.k_norm(k)
-        q, k = self.rotary_emb(positions, q, k)
-        o = self.attn(q, k, v)
+        window = self.attn.window
+        if getattr(window, "fuse_rope", False) and get_context().is_prefill:
+            cache = self.rotary_emb.cos_sin_cache
+            q = rotate_query(q, positions, cache)
+            window.seal(k, v, get_context().cu_seqlens_q, None, cache, positions)
+            o = self.attn(q, k, v, sealed=True)
+        else:
+            q, k = self.rotary_emb(positions, q, k)
+            o = self.attn(q, k, v)
         output = self.o_proj(o.flatten(1, -1))
         return output
 

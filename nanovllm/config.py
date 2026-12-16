@@ -16,6 +16,7 @@ class Config:
     eos: int = -1
     kvcache_block_size: int = 256
     num_kvcache_blocks: int = -1
+    exact_batch_cache: bool = False
     metric_cache: str | None = None
     metric_stream: bool = False
 

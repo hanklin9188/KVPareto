@@ -115,6 +115,11 @@ class ModelRunner:
         head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
         block_bytes = 2 * hf_config.num_hidden_layers * self.block_size * num_kv_heads * head_dim * hf_config.dtype.itemsize
         config.num_kvcache_blocks = int(total * config.gpu_memory_utilization - used - peak + current) // block_bytes
+        if config.exact_batch_cache:
+            required = config.max_num_seqs * ((config.max_model_len + self.block_size - 1) // self.block_size)
+            if required > config.num_kvcache_blocks:
+                raise MemoryError(f"Need {required} blocks, budget permits {config.num_kvcache_blocks}")
+            config.num_kvcache_blocks = required
         assert config.num_kvcache_blocks > 0
         self.kv_cache = torch.empty(2, hf_config.num_hidden_layers, config.num_kvcache_blocks, self.block_size, num_kv_heads, head_dim)
         layer_id = 0
@@ -250,6 +255,8 @@ class ModelRunner:
         block_tables = torch.zeros(max_bs, max_num_blocks, dtype=torch.int32)
         outputs = torch.zeros(max_bs, hf_config.hidden_size)
         self.graph_bs = [1, 2, 4, 8] + list(range(16, max_bs + 1, 16))
+        if config.exact_batch_cache:
+            self.graph_bs = sorted({bs for bs in self.graph_bs if bs <= max_bs} | {max_bs})
         if config.metric_cache:
             self.graph_bs = [max_bs]
         self.graphs = {}

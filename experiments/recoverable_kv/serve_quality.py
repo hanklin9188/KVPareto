@@ -35,7 +35,9 @@ def main():
 
 
 @torch.inference_mode()
-def measure_quality(args, llm, split="test", offset=None):
+def measure_quality(
+    args, llm, split="test", offset=None, copies=1, changed_prefill=False
+):
     b, n = 4, args.length
     skip = 167000 if n == 16384 else 116000 + 8193
     if offset is not None:
@@ -47,18 +49,46 @@ def measure_quality(args, llm, split="test", offset=None):
     targets = ids[:, n - 128 + 1 :].T.contiguous().cuda()
     lp = []
 
+    # Replay a larger captured graph without pretending repeated prompts
+    # are new evidence. Check every slot against the first cohort.
+    prefix = []
+    admitted = 0
+    if copies < 1:
+        raise ValueError("Invalid replication count")
+
     def force(logits, temperatures):
-        labels = targets[len(lp)]
-        lp.append(logits.float().log_softmax(-1).cpu())
+        nonlocal admitted
+        scores = logits.float().log_softmax(-1)
+        if admitted < b * copies:
+            lo = admitted
+            admitted += len(logits)
+            labels = targets[0].repeat(copies)[lo:admitted]
+            prefix.append(scores)
+            if admitted < b * copies:
+                return labels
+            scores = torch.cat(prefix) if len(prefix) > 1 else scores
+            prefix.clear()
+        else:
+            labels = targets[len(lp)].repeat(copies)
+        if copies > 1:
+            # A different GEMM shape can cause small numerical drift across waves.
+            torch.testing.assert_close(
+                scores, scores[:b].repeat(copies, 1), atol=0.001, rtol=0.001
+            )
+        lp.append(scores[:b].cpu())
         return labels
 
+    sampler = llm.model_runner.sampler
     llm.model_runner.sampler = force
-    out = llm.generate(
-        ids[:, : n - 128 + 1].tolist(),
-        SamplingParams(max_tokens=128, ignore_eos=True),
-        use_tqdm=False,
-    )
-    assert [o["token_ids"] for o in out] == targets.T.tolist()
+    try:
+        out = llm.generate(
+            ids[:, : n - 128 + 1].tolist() * copies,
+            SamplingParams(max_tokens=128, ignore_eos=True),
+            use_tqdm=False,
+        )
+    finally:
+        llm.model_runner.sampler = sampler
+    assert [o["token_ids"] for o in out] == targets.T.tolist() * copies
     path = args.out / f"teacher_{n}.pt"
     lp = torch.stack(lp)
     if args.mode == "dense":
@@ -72,7 +102,10 @@ def measure_quality(args, llm, split="test", offset=None):
         old, new = old.cuda().double(), new.cuda().double()
         kl.append((old.exp() * (old - new)).sum(-1).cpu())
     kl = torch.cat(kl)
-    assert kl[0].abs().max() < 1e-6
+    if not changed_prefill:
+        assert kl[0].abs().max() < 1e-6, kl[0]
+    else:
+        print("prefill KL", kl[0].tolist(), flush=True)
     result = {
         "mode": args.mode,
         "length": n,

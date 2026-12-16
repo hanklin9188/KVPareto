@@ -158,8 +158,8 @@ class FusedWindow(GroupedWindow):
         )
 
     def seal(self, k, v, cu, lengths):
-        b = len(self.slots)
-        if cu is None or len(cu) != b + 1 or len(k) not in (8064 * b, 8065 * b):
+        b = len(cu) - 1 if cu is not None else 0
+        if not 0 < b <= len(self.slots) or len(k) not in (8064 * b, 8065 * b):
             raise ValueError("Expected fixed 8K benchmark prefill")
         _seal[(32, 8, b)](
             k,

@@ -75,6 +75,17 @@ def _key_page(
 
 
 @tr.jit
+def _scaled_dot(x, codes, INT8: tl.constexpr):
+    if INT8:
+        scale = tl.maximum(tl.max(tl.abs(x), 1) / 127.0, 1.0e-20)
+        quant = tl.floor(x / scale[:, None] + 0.5)
+        quant = tl.minimum(127.0, tl.maximum(-127.0, quant)).to(tl.int8)
+        return tl.dot(quant, codes, out_dtype=tl.int32).to(tl.float32) * scale[:, None]
+    else:
+        return tl.dot(x.to(tl.bfloat16), codes.to(tl.bfloat16))
+
+
+@tr.jit
 def _mma_base(
     KeyCodes,
     KeyScales,
@@ -97,6 +108,7 @@ def _mma_base(
     D: tl.constexpr,
     G: tl.constexpr,
     SCALE: tl.constexpr,
+    MODE: tl.constexpr = 0,
 ):
     # One KV head and its query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
@@ -106,37 +118,65 @@ def _mma_base(
     row = group * G + i
     valid = page * 256 + t < tl.load(Lengths + batch)
     q = tl.load(Q + row[:, None] * D + d[None, :], i[:, None] < G, 0)
-    k = _key_page(
-        K,
-        KeyCodes,
-        KeyScales,
-        Packed,
-        batch,
-        kv,
-        page,
-        valid,
-        t,
-        d,
-        P,
-        H,
-        256,
-        D,
-        KB,
-        E,
-    )
-    scores = tl.dot(q, tl.trans(k)) * SCALE
+    idx = group * P + page
+    off, packed = tl.load(Offsets + idx), tl.load(Packed + idx)
+    if MODE != 0:
+        tl.static_assert(KB == 8 and BITS == 8)
+        if packed != 0:
+            # Channel scales are shared by all 256 keys of the page.
+            ks = tl.load(KeyScales + off // 256 + d)
+            kc = tl.load(
+                KeyCodes + off + t[:, None] * D + d[None, :], valid[:, None], 0
+            )
+            scores = (
+                _scaled_dot(q.to(tl.float32) * ks[None, :], tl.trans(kc), MODE == 2)
+                * SCALE
+            )
+        else:
+            phys = batch * E + tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
+            key = tl.load(
+                K + ((phys * 256 + t[:, None]) * H + kv) * D + d[None, :],
+                valid[:, None],
+                0,
+            )
+            scores = tl.dot(q, tl.trans(key)) * SCALE
+    else:
+        k = _key_page(
+            K,
+            KeyCodes,
+            KeyScales,
+            Packed,
+            batch,
+            kv,
+            page,
+            valid,
+            t,
+            d,
+            P,
+            H,
+            256,
+            D,
+            KB,
+            E,
+        )
+        scores = tl.dot(q, tl.trans(k)) * SCALE
     scores = tl.where(valid[None, :], scores, -1.0e30)
     m = tl.max(scores, 1)
     w = tl.where(valid[None, :], tl.exp(scores - m[:, None]), 0.0)
     l = tl.sum(w, 1)
     inv = 1.0 / tl.maximum(l, 1.0e-20)
-    idx = group * P + page
-    off, packed = tl.load(Offsets + idx), tl.load(Packed + idx)
     if packed == 0:
         v = tl.load(Payload + off + t[:, None] * D + d[None, :], valid[:, None], 0)
+        out = tl.dot(w.to(tl.bfloat16), v)
     else:
-        v = _load_codes(Codes, Scales, off, t, d, valid, D, BITS, True)
-    out = tl.dot(w.to(tl.bfloat16), v)
+        if MODE != 0:
+            # Keep the softmax denominator unscaled.
+            vs = tl.load(Scales + off // D + t)
+            vc = tl.load(Codes + off + t[:, None] * D + d[None, :], valid[:, None], 0)
+            out = _scaled_dot(w * vs[None, :], vc, MODE == 2)
+        else:
+            v = _load_codes(Codes, Scales, off, t, d, valid, D, BITS, True)
+            out = tl.dot(w.to(tl.bfloat16), v)
     dst = row * P + page
     tl.store(O + dst[:, None] * D + d[None, :], out * inv[:, None], i[:, None] < G)
     tl.store(M + dst, m, i < G)
@@ -182,6 +222,7 @@ class Reader:
             self.d,
             self.group,
             self.d**-0.5,
+            getattr(self, "compute_mode", 0),
             num_warps=8,
         )
         _finish[(self.rows,)](

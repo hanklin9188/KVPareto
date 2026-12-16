@@ -75,6 +75,8 @@ def _seal(
     BITS: tl.constexpr,
     H: tl.constexpr,
     D: tl.constexpr,
+    Rope=None,
+    Positions=None,
 ):
     # Prefill loads from packed QKV. On rollover load only the previous tail.
     b, h = tl.program_id(0), tl.program_id(1)
@@ -91,6 +93,29 @@ def _seal(
         k = tl.load(
             K + (begin + token[:, None]) * KS + h * D + d[None, :], valid[:, None], 0
         )
+        if Rope is not None:
+            # Rotate each complete head before both consumers. Each CTA owns
+            # its K slice and reads both halves before overwriting it.
+            pos = tl.load(Positions + begin + token, valid, 0)
+            freq = pos[:, None] * D + d[None, :] % (D // 2)
+            cos = tl.load(Rope + freq)
+            sin = tl.load(Rope + freq + D // 2)
+            partner = (d + D // 2) % D
+            other = tl.load(
+                K + (begin + token[:, None]) * KS + h * D + partner[None, :],
+                valid[:, None],
+                0,
+            )
+            rotated = k.to(tl.float32) * cos + other.to(tl.float32) * tl.where(
+                d[None, :] < D // 2, -sin, sin
+            )
+            k = rotated.to(tl.bfloat16)
+            tl.debug_barrier()
+            tl.store(
+                K + (begin + token[:, None]) * KS + h * D + d[None, :],
+                k,
+                valid[:, None],
+            )
         edge_page = (page == 0) | ((page + E - 1) * 256 >= length)
         if KB == 16:
             tl.store(
@@ -245,7 +270,7 @@ class StreamWindow:
             torch.full((b,), p * 256, device="cuda", dtype=torch.int32),
         )
 
-    def seal(self, k, v, cu, lengths):
+    def seal(self, k, v, cu, lengths, rope=None, positions=None):
         reader = self.reader
         c = reader.cache
         h = self.h
@@ -272,6 +297,8 @@ class StreamWindow:
             c.bits,
             self.h,
             self.d,
+            rope,
+            positions,
             num_warps=8,
         )
 

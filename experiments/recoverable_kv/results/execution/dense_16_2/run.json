@@ -1,0 +1,6 @@
+{
+  "mode": "dense",
+  "b": 16,
+  "w": 2,
+  "capacity_error": "Need 512 blocks, budget permits 416"
+}

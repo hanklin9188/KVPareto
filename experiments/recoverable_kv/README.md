@@ -2,6 +2,12 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Execution planning at 8K
+
+[QC31 kernel ablations, capacity and QC7 verification](EXECUTION.md) · [Runner](execution_all.sh) · [Data](results/execution)
+
+![Throughput, memory and token latency](../../assets/research/execution.svg)
+
 ## End-to-end output sensitivity
 
 [Equal-cost exchanges and ablation](OUTPUT.md) · [Layer effects](results/output/summary.json) · [GPU probes](output_probe.py)

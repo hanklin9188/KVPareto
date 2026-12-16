@@ -21,6 +21,19 @@
 
 **Quality limits.** Native PPL rose 0.462% vs BF16 and 0.694% vs Compact. The stricter 0.5% limit applies to both. On 128 retrieval prompts, QC 31 lost 3 of Compact’s 78 correct answers and GPU Tight lost 41. The one-sided 95% upper bound for QC 31 was 9.64%, above the 5% target. BF16 retrieval was not measured in this run.
 
+### Which configuration survives a larger batch?
+
+At batch 8, **QC7 delivered 392.22 tok/s vs 322.07 for BF16 CUDA Graph (+21.78%)**. QC31 was faster but missed the stress KL limit. At batch 24, QC7 reached 431.37 tok/s with a 3.95 second maximum gap between tokens. Use this configuration for offline work.
+
+[Capacity and kernel experiments](experiments/recoverable_kv/EXECUTION.md) · [Measured profiles](experiments/recoverable_kv/results/execution/summary.json) · [Exact graph verification](experiments/recoverable_kv/results/execution/verification.json)
+
+<details>
+<summary>Throughput, memory and the delay before token two</summary>
+
+<img src="assets/research/execution.svg" width="100%" alt="Throughput, peak reserved memory and QC31 token gaps by batch size.">
+
+</details>
+
 ### Does final-logit sensitivity transfer to decode?
 
 Eight probe positions predicted lower KL in all four models. Only Llama 3.2 3B improved mean KL on the first native test. No exchange cleared the validation gate. [Probe design, native replays and 3B follow-up](experiments/recoverable_kv/OUTPUT.md) · [Per-layer effects](experiments/recoverable_kv/results/output/summary.json)
