@@ -1,5 +1,7 @@
 # Full-width mixed-precision KV cache
 
+[Quality-constrained GPU search](QC.md) · [Non-monotone interactions and MILP proof](QC_THEORY.md)
+
 [Serving results and GPU replay](FULL.md) · [Predictive quality and retrieval risk](PREDICTIVE.md)
 
 - [Calibrate](mixed_calibrate.py) per-layer output error and GPU costs for 17 layouts.

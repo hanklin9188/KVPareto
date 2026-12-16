@@ -57,6 +57,12 @@
 
 [Triton 封頁融合與 GPU Tight MILP](experiments/recoverable_kv/FUSED.md)在 8K、batch 4 下達到 **372.38 tok/s**，比 Compact 快 15.74%，常駐 KV 減少 49.31%。原生 Top-1 與 BF16 的一致率由 99.41% 降至 85.35%，品質敏感時仍建議使用 Compact。
 
+## 加入品質限制的 GPU 搜尋
+
+[校準與原生實驗](experiments/recoverable_kv/QC.md) · [理論與證明](experiments/recoverable_kv/QC_THEORY.md) · [比較圖](assets/research/qc.svg)
+
+新一輪 8K 對照中，9 條線性限制精確排除 64 種配置中的 29 種違規組合。配置 31 相對 Compact 吞吐提高 **4.25%**（319.5 → 333.1 tok/s），常駐 KV 減少 **14.02%**。原生 PPL 增幅 0.694% 超過 0.5% 門檻，檢索流失上界也超過 5%，因此保留 Compact。
+
 ## 本機執行
 
 需要 Python 3.10–3.12、相容的 NVIDIA GPU、FlashAttention 和本機 Qwen3-0.6B BF16 權重。在 repo 根目錄執行 `pip install -e .`。串流模式使用單卡、256-token 頁，停用 prefix 共用。

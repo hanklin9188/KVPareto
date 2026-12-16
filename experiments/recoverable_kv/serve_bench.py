@@ -17,6 +17,7 @@ from serving_modes import MODES, resolve
 from snapshot import tokens_from_file
 
 SELECTIVE = ("select1", "select3", "select6")
+QC = ("qc", "qc_add")
 
 
 def main():
@@ -24,7 +25,7 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=MODES + SELECTIVE + FUSED)
+    parser.add_argument("mode", choices=MODES + SELECTIVE + FUSED + QC)
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--quality", action="store_true")
@@ -32,7 +33,7 @@ def main():
     if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
-    if args.mode in FUSED:
+    if args.mode in FUSED + QC:
         if (n, b) != (8192, 4):
             parser.error("Fused benchmark requires batch 4 at 8192")
         from fused_layout import install

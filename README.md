@@ -57,6 +57,12 @@ The new Guarded plan adds a retrieval constraint to a Fisher-based search. Compa
 
 [Fused aggregation and GPU-aware Tight MILP](experiments/recoverable_kv/FUSED.md) reached **372.38 tok/s** at batch 4 and 8K, up 15.74% over Compact with 49.31% fewer resident KV bytes. Native Top-1 agreement with BF16 fell from 99.41% to 85.35%. Compact remains the quality-sensitive baseline.
 
+## Quality-constrained GPU search
+
+[Joint calibration and native measurements](experiments/recoverable_kv/QC.md) · [Derivation and proof](experiments/recoverable_kv/QC_THEORY.md) · [Figure](assets/research/qc.svg)
+
+In a new 8K comparison, nine linear constraints exclude all 29 failing combinations among 64 measured layouts. Layout 31 improved throughput by **4.25%** over Compact (319.5 → 333.1 tok/s) and reduced resident KV by **14.02%**. Compact remains the default. Native PPL rose 0.694% against a 0.5% limit, and the upper bound on retrieval loss exceeded 5%.
+
 ## Run locally
 
 Use Python 3.10–3.12, a compatible NVIDIA GPU, FlashAttention and local Qwen3-0.6B BF16 weights. From the repository root, install with `pip install -e .`. Streaming uses one GPU, 256-token pages and no prefix sharing.

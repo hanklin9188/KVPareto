@@ -8,6 +8,12 @@ MODES = ("tight", "fused_tight", "gpu_tight", "quality_tight", "fused3", "gpu_se
 
 
 def layout(out, mode):
+    if mode in ("qc", "qc_add"):
+        from qc_design import design
+
+        decision = json.loads((out / "decision.json").read_text())
+        key = "robust" if mode == "qc" else "additive"
+        return design()[decision[key]]["layout"]
     if mode in ("tight", "fused_tight"):
         p = json.loads((ROOT / "hash/plans.json").read_text())["tight"]
         return [
