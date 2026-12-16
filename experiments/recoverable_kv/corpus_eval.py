@@ -54,16 +54,19 @@ def forward(self, hidden_states, position_embeddings, **kwargs):
         def pages(a):
             return a[0, 256:stop].view(-1, 256, 8, 128).permute(2, 0, 1, 3)
 
-        ck, cv = encode(pages(k), pages(v), g, r, kb, vb)
+        codec_fn = getattr(self, "codec_fn", encode)
+        ck, cv = codec_fn(pages(k), pages(v), g, r, kb, vb)
     for start in range(0, n, 256):
         end = min(n, start + 256)
         out.append(
             flash_attn_func(q[:, start:end], k[:, :end], v[:, :end], causal=True)
         )
-        if self.codec and start and end < n:
-            j = start // 256 - 1
-            k[0, start:end].copy_(ck[:, j].transpose(0, 1))
-            v[0, start:end].copy_(cv[:, j].transpose(0, 1))
+        # Delay sealing by whole pages when testing an extended BF16 tail.
+        seal = start - 256 * getattr(self, "delay_pages", 0)
+        if self.codec and seal >= 256 and end < n:
+            j = seal // 256 - 1
+            k[0, seal : seal + 256].copy_(ck[:, j].transpose(0, 1))
+            v[0, seal : seal + 256].copy_(cv[:, j].transpose(0, 1))
     return self.o_proj(torch.cat(out, 1).flatten(2)), None
 
 

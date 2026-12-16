@@ -4,6 +4,8 @@ A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplore
 
 ## Mixed-precision K/V
 
+[PG-19 diagnostics](experiments/recoverable_kv/PRIORITIES.md) compare rank reduction, full-width INT4 values and an extended BF16 window on two sets of book excerpts. The direct INT4 path is a quality simulation.
+
 [Configuration, full WikiText-2 PPL and six evaluations](experiments/recoverable_kv/MIXED.md) cover per-layer key precision, value precision and rank selection. At 8K and batch 4 the mixed configuration used 2,935.78 MiB of KV versus 3,584 MiB for BF16. It saved another 251.25 MiB over the matched V-only configuration, with 0.84% lower measured end-to-end throughput. Full WikiText-2 PPL rose from 19.1674 to 19.1780. The PG-19 sample showed a larger increase of 3.11%.
 
 ## Streaming and quantization
