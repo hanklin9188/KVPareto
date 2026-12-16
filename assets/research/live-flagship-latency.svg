@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="636" viewBox="0 0 1200 636" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="636" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="107" rx="14" fill="#10283f"/>
+<rect x="0" y="80" width="1200.0" height="27" rx="0" fill="#10283f"/>
+<text x="34" y="48" text-anchor="start" font-size="32" font-weight="700" fill="white">Time to first token and token gaps</text>
+<text x="35" y="82" text-anchor="start" font-size="18" font-weight="400" fill="#c8d7ea">Llama 3.2-3B    /    fixed arrivals    /    separate from the Azure replay</text>
+<text x="1160" y="48" text-anchor="end" font-size="24" font-weight="700" fill="white">Batch 4</text>
+<text x="1160" y="82" text-anchor="end" font-size="18" font-weight="400" fill="#c8d7ea">Four prompts at time zero</text>
+<text x="35" y="151" text-anchor="start" font-size="20" font-weight="700" fill="#50667c">Configuration</text>
+<text x="294" y="151" text-anchor="start" font-size="20" font-weight="700" fill="#50667c">P95 first token (s)</text>
+<text x="624" y="151" text-anchor="start" font-size="20" font-weight="700" fill="#50667c">Worst gap (ms)</text>
+<text x="974" y="151" text-anchor="start" font-size="20" font-weight="700" fill="#50667c">SLO met</text>
+<text x="35" y="193" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">BF16 CUDA Graph</text>
+<rect x="294" y="178" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="178" width="171.4" height="14" rx="3" fill="#50667c"/>
+<text x="580" y="192" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.33</text>
+<rect x="624" y="178" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="178" width="172.1" height="14" rx="3" fill="#50667c"/>
+<text x="910" y="192" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">1836</text>
+<rect x="974" y="175" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="175" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="175" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="175" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="192" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="236" text-anchor="start" font-size="19" font-weight="700" fill="#265bb3">K8/V8 Offline</text>
+<rect x="294" y="221" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="221" width="172.2" height="14" rx="3" fill="#265bb3"/>
+<text x="580" y="235" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.34</text>
+<rect x="624" y="221" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="221" width="172.8" height="14" rx="3" fill="#265bb3"/>
+<text x="910" y="235" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">1843</text>
+<rect x="974" y="218" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="218" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="218" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="218" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="235" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="279" text-anchor="start" font-size="19" font-weight="700" fill="#007667">QC7 Offline</text>
+<rect x="294" y="264" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="264" width="177.5" height="14" rx="3" fill="#007667"/>
+<text x="580" y="278" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.41</text>
+<rect x="624" y="264" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="264" width="179.9" height="14" rx="3" fill="#007667"/>
+<text x="910" y="278" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">1919</text>
+<rect x="974" y="261" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="261" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="261" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="261" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="278" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="322" text-anchor="start" font-size="19" font-weight="700" fill="#265bb3">K8/V8 Interactive</text>
+<rect x="294" y="307" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="307" width="191.1" height="14" rx="3" fill="#265bb3"/>
+<text x="580" y="321" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.60</text>
+<rect x="624" y="307" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="307" width="18.9" height="14" rx="3" fill="#265bb3"/>
+<text x="910" y="321" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">202</text>
+<rect x="974" y="304" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="304" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="304" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="304" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="321" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="365" text-anchor="start" font-size="19" font-weight="700" fill="#007667">QC7 Interactive</text>
+<rect x="294" y="350" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="350" width="192.7" height="14" rx="3" fill="#007667"/>
+<text x="580" y="364" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.62</text>
+<rect x="624" y="350" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="350" width="18.7" height="14" rx="3" fill="#007667"/>
+<text x="910" y="364" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">200</text>
+<rect x="974" y="347" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="347" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="347" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="347" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="364" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="408" text-anchor="start" font-size="19" font-weight="700" fill="#754395">vLLM BF16</text>
+<rect x="294" y="393" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="393" width="184.6" height="14" rx="3" fill="#754395"/>
+<text x="580" y="407" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.51</text>
+<rect x="624" y="393" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="393" width="62.1" height="14" rx="3" fill="#754395"/>
+<text x="910" y="407" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">663</text>
+<rect x="974" y="390" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="390" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="390" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="390" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="407" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="451" text-anchor="start" font-size="19" font-weight="700" fill="#754395">vLLM FP8 KV</text>
+<rect x="294" y="436" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="436" width="179.0" height="14" rx="3" fill="#754395"/>
+<text x="580" y="450" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.43</text>
+<rect x="624" y="436" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="436" width="60.3" height="14" rx="3" fill="#754395"/>
+<text x="910" y="450" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">644</text>
+<rect x="974" y="433" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="433" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="433" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="433" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="450" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="494" text-anchor="start" font-size="19" font-weight="700" fill="#754395">TensorRT-LLM</text>
+<rect x="294" y="479" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="479" width="180.3" height="14" rx="3" fill="#754395"/>
+<text x="580" y="493" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.45</text>
+<rect x="624" y="479" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="479" width="61.0" height="14" rx="3" fill="#754395"/>
+<text x="910" y="493" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">651</text>
+<rect x="974" y="476" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="476" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="476" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="476" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="493" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<text x="35" y="537" text-anchor="start" font-size="19" font-weight="700" fill="#754395">SGLang</text>
+<rect x="294" y="522" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="294" y="522" width="199.0" height="14" rx="3" fill="#754395"/>
+<text x="580" y="536" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2.71</text>
+<rect x="624" y="522" width="207.0" height="14" rx="3" fill="#f3f7fb"/>
+<rect x="624" y="522" width="199.0" height="14" rx="3" fill="#754395"/>
+<text x="910" y="536" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">2124</text>
+<rect x="974" y="519" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1000" y="519" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1026" y="519" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<rect x="1052" y="519" width="20.0" height="20" rx="4" fill="#dbe3ea"/>
+<text x="1142" y="536" text-anchor="end" font-size="19" font-weight="700" fill="#10283f">0 / 4</text>
+<rect x="30" y="565" width="1140.0" height="1" rx="0" fill="#d2dfea"/>
+<text x="35" y="604" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">SLO requires first token within 1.5 s and every gap within 100 ms. Worst gap spans all five runs.</text>
+</svg>

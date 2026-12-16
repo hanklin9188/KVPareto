@@ -32,6 +32,8 @@ class Encoder:
 
 
 ids = tokens_from_file(
-    Path(os.environ["DATA"]) / "wikitext-test.arrow", Encoder(), 40960
+    Path(os.environ["DATA"]) / "wikitext-test.arrow",
+    Encoder(),
+    int(os.getenv("TRACE_TOKENS", "40960")),
 )
 (root / "llama.ids").write_text(json.dumps(ids.tolist()))

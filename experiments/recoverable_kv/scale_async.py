@@ -4,8 +4,9 @@ import asyncio
 
 
 class Async:
-    def __init__(self, arm, path):
+    def __init__(self, arm, path, batch=4, audit=False):
         self.arm = arm
+        self.audit = audit
         self.tasks = []
         self.events = []
         self.loop = asyncio.new_event_loop()
@@ -17,14 +18,15 @@ class Async:
                 model_path=path,
                 context_length=8192,
                 dtype="bfloat16",
-                max_running_requests=4,
+                max_running_requests=batch,
                 chunked_prefill_size=8192,
                 max_prefill_tokens=8192,
                 disable_radix_cache=True,
+                **({"enable_custom_logit_processor": True} if audit else {}),
                 mem_fraction_static=0.88,
                 skip_tokenizer_init=True,
                 stream_interval=1,
-                cuda_graph_max_bs_decode=4,
+                cuda_graph_max_bs_decode=batch,
                 cuda_graph_backend_prefill="disabled",
                 attention_backend="triton",
                 sampling_backend="pytorch",
@@ -38,19 +40,27 @@ class Async:
                 model=path,
                 backend="pytorch",
                 dtype="bfloat16",
-                max_batch_size=4,
+                max_batch_size=batch,
                 max_seq_len=8192,
                 max_num_tokens=8192,
                 skip_tokenizer_init=True,
                 kv_cache_config=KvCacheConfig(
-                    enable_block_reuse=False, max_tokens=32768
+                    enable_block_reuse=False, max_tokens=8192 * batch
                 ),
-                cuda_graph_config=CudaGraphConfig(batch_sizes=[1, 2, 3, 4]),
+                cuda_graph_config=CudaGraphConfig(
+                    batch_sizes=list(range(1, batch + 1))
+                ),
             )
 
     async def consume(self, i, p, n):
         if self.arm == "sglang":
+            kwargs = {}
+            if self.audit:
+                from flagship_processors import STeacher
+
+                kwargs["custom_logit_processor"] = STeacher.to_str()
             stream = await self.engine.async_generate(
+                **kwargs,
                 input_ids=p,
                 sampling_params={
                     "max_new_tokens": n,
@@ -60,9 +70,15 @@ class Async:
                 stream=True,
             )
         else:
+            kwargs = {}
+            if self.audit:
+                from flagship_processors import TRTTeacher
+
+                kwargs["logits_processor"] = TRTTeacher()
             stream = self.engine.generate_async(
                 p,
                 sampling_params=self.params(
+                    **kwargs,
                     max_tokens=n,
                     ignore_eos=True,
                     temperature=0,

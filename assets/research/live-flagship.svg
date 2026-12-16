@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="803" viewBox="0 0 1200 803" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="803" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="114" rx="16" fill="#10283f"/>
+<rect x="0" y="89" width="1200.0" height="25" rx="0" fill="#10283f"/>
+<text x="35" y="49" text-anchor="start" font-size="35" font-weight="700" fill="white">Llama 3.2-3B   /   Fixed batches</text>
+<text x="36" y="86" text-anchor="start" font-size="20" font-weight="400" fill="#c8d7ea">RTX 4080 SUPER   /   8,064 in + 128 out per request</text>
+<text x="1160" y="50" text-anchor="end" font-size="25" font-weight="700" fill="white">End-to-end output tok/s</text>
+<text x="1160" y="86" text-anchor="end" font-size="18" font-weight="400" fill="#c8d7ea">Median of five runs after two warmups</text>
+<text x="35" y="157" text-anchor="start" font-size="20" font-weight="700" fill="#50667c">Configuration</text>
+<text x="382" y="157" text-anchor="middle" font-size="20" font-weight="700" fill="#50667c">Batch 1</text>
+<text x="608" y="157" text-anchor="middle" font-size="20" font-weight="700" fill="#50667c">Batch 4</text>
+<text x="834" y="157" text-anchor="middle" font-size="20" font-weight="700" fill="#50667c">Batch 8</text>
+<text x="1060" y="157" text-anchor="middle" font-size="20" font-weight="700" fill="#50667c">Batch 12</text>
+<text x="35" y="212" text-anchor="start" font-size="20" font-weight="700" fill="#50667c">BF16 CUDA Graph</text>
+<rect x="282" y="180" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="197" width="38.8" height="15" rx="3" fill="#50667c"/>
+<text x="474" y="212" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">58.83</text>
+<rect x="508" y="180" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="197" width="74.3" height="15" rx="3" fill="#50667c"/>
+<text x="700" y="212" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">112.80</text>
+<rect x="734" y="180" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="197" width="84.4" height="15" rx="3" fill="#50667c"/>
+<text x="926" y="212" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">128.08</text>
+<rect x="960" y="180" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<text x="1061" y="211" text-anchor="middle" font-size="18" font-weight="700" fill="#50667c">OOM</text>
+<rect x="26" y="240" width="1148.0" height="2" rx="0" fill="#d2dfea"/>
+<text x="35" y="282" text-anchor="start" font-size="20" font-weight="700" fill="#265bb3">K8/V8 Offline</text>
+<rect x="282" y="250" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="267" width="39.8" height="15" rx="3" fill="#265bb3"/>
+<text x="474" y="282" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">60.45</text>
+<rect x="508" y="250" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="267" width="79.3" height="15" rx="3" fill="#265bb3"/>
+<text x="700" y="282" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">120.40</text>
+<rect x="508" y="250" width="202" height="48" rx="7" stroke="#265bb3" fill="none" stroke-width="2"/>
+<rect x="734" y="250" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="267" width="93.3" height="15" rx="3" fill="#265bb3"/>
+<text x="926" y="282" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">141.58</text>
+<rect x="734" y="250" width="202" height="48" rx="7" stroke="#265bb3" fill="none" stroke-width="2"/>
+<rect x="960" y="250" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="267" width="99.0" height="15" rx="3" fill="#265bb3"/>
+<text x="1152" y="282" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">150.28</text>
+<rect x="960" y="250" width="202" height="48" rx="7" stroke="#265bb3" fill="none" stroke-width="2"/>
+<text x="35" y="340" text-anchor="start" font-size="20" font-weight="700" fill="#007667">QC7 Offline</text>
+<rect x="282" y="308" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="325" width="40.2" height="15" rx="3" fill="#007667"/>
+<text x="474" y="340" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">61.08</text>
+<rect x="508" y="308" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="325" width="78.0" height="15" rx="3" fill="#007667"/>
+<text x="700" y="340" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">118.42</text>
+<rect x="734" y="308" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="325" width="93.0" height="15" rx="3" fill="#007667"/>
+<text x="926" y="340" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">141.13</text>
+<rect x="960" y="308" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="325" width="99.0" height="15" rx="3" fill="#007667"/>
+<text x="1152" y="340" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">150.27</text>
+<text x="35" y="398" text-anchor="start" font-size="20" font-weight="700" fill="#265bb3">K8/V8 Interactive</text>
+<rect x="282" y="366" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="383" width="38.8" height="15" rx="3" fill="#265bb3"/>
+<text x="474" y="398" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">58.86</text>
+<rect x="508" y="366" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="383" width="74.4" height="15" rx="3" fill="#265bb3"/>
+<text x="700" y="398" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">112.86</text>
+<rect x="734" y="366" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="383" width="87.8" height="15" rx="3" fill="#265bb3"/>
+<text x="926" y="398" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">133.32</text>
+<rect x="960" y="366" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="383" width="92.2" height="15" rx="3" fill="#265bb3"/>
+<text x="1152" y="398" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">139.91</text>
+<text x="35" y="456" text-anchor="start" font-size="20" font-weight="700" fill="#007667">QC7 Interactive</text>
+<rect x="282" y="424" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="441" width="38.9" height="15" rx="3" fill="#007667"/>
+<text x="474" y="456" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">59.02</text>
+<rect x="508" y="424" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="441" width="74.9" height="15" rx="3" fill="#007667"/>
+<text x="700" y="456" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">113.73</text>
+<rect x="734" y="424" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="441" width="88.0" height="15" rx="3" fill="#007667"/>
+<text x="926" y="456" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">133.51</text>
+<rect x="960" y="424" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="441" width="92.8" height="15" rx="3" fill="#007667"/>
+<text x="1152" y="456" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">140.86</text>
+<rect x="26" y="484" width="1148.0" height="2" rx="0" fill="#d2dfea"/>
+<text x="35" y="526" text-anchor="start" font-size="20" font-weight="700" fill="#754395">vLLM BF16</text>
+<rect x="282" y="494" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="511" width="39.1" height="15" rx="3" fill="#754395"/>
+<text x="474" y="526" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">59.34</text>
+<rect x="508" y="494" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="511" width="72.2" height="15" rx="3" fill="#754395"/>
+<text x="700" y="526" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">109.54</text>
+<rect x="734" y="494" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="511" width="84.1" height="15" rx="3" fill="#754395"/>
+<text x="926" y="526" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">127.72</text>
+<rect x="960" y="494" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="511" width="79.7" height="15" rx="3" fill="#754395"/>
+<text x="1152" y="526" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">121.00</text>
+<text x="35" y="584" text-anchor="start" font-size="20" font-weight="700" fill="#754395">vLLM FP8 KV</text>
+<rect x="282" y="552" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="569" width="40.2" height="15" rx="3" fill="#754395"/>
+<text x="474" y="584" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">61.09</text>
+<rect x="282" y="552" width="202" height="48" rx="7" stroke="#754395" fill="none" stroke-width="2"/>
+<rect x="508" y="552" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="569" width="78.6" height="15" rx="3" fill="#754395"/>
+<text x="700" y="584" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">119.26</text>
+<rect x="734" y="552" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="569" width="93.2" height="15" rx="3" fill="#754395"/>
+<text x="926" y="584" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">141.44</text>
+<rect x="960" y="552" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="569" width="98.7" height="15" rx="3" fill="#754395"/>
+<text x="1152" y="584" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">149.81</text>
+<text x="35" y="642" text-anchor="start" font-size="20" font-weight="700" fill="#754395">TensorRT-LLM</text>
+<rect x="282" y="610" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="627" width="39.3" height="15" rx="3" fill="#754395"/>
+<text x="474" y="642" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">59.60</text>
+<rect x="508" y="610" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="627" width="72.7" height="15" rx="3" fill="#754395"/>
+<text x="700" y="642" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">110.34</text>
+<rect x="734" y="610" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="627" width="84.2" height="15" rx="3" fill="#754395"/>
+<text x="926" y="642" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">127.76</text>
+<rect x="960" y="610" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="627" width="79.6" height="15" rx="3" fill="#754395"/>
+<text x="1152" y="642" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">120.86</text>
+<text x="35" y="700" text-anchor="start" font-size="20" font-weight="700" fill="#754395">SGLang</text>
+<rect x="282" y="668" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="289" y="685" width="38.4" height="15" rx="3" fill="#754395"/>
+<text x="474" y="700" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">58.26</text>
+<rect x="508" y="668" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="515" y="685" width="69.5" height="15" rx="3" fill="#754395"/>
+<text x="700" y="700" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">105.52</text>
+<rect x="734" y="668" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="741" y="685" width="69.1" height="15" rx="3" fill="#754395"/>
+<text x="926" y="700" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">104.89</text>
+<rect x="960" y="668" width="202.0" height="48" rx="7" fill="#f3f7fb"/>
+<rect x="967" y="685" width="74.8" height="15" rx="3" fill="#754395"/>
+<text x="1152" y="700" text-anchor="end" font-size="20" font-weight="700" fill="#10283f">113.50</text>
+<text x="35" y="755" text-anchor="start" font-size="18" font-weight="400" fill="#10283f">Bars share a zero baseline. Outlines mark the highest measured median at each batch size.</text>
+<text x="35" y="784" text-anchor="start" font-size="18" font-weight="400" fill="#50667c">Batch counts requests submitted together. Engines may queue requests when the KV pool fills.</text>
+</svg>

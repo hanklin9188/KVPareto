@@ -9,19 +9,28 @@ from pathlib import Path
 
 
 class Nano:
-    def __init__(self, path, arm):
+    def __init__(self, path, arm, batch=4, budget=0.9):
         from nanovllm import LLM, SamplingParams
 
         self.params = SamplingParams
         e = self.e = LLM(
             path,
             max_model_len=8192,
-            max_num_seqs=4,
+            max_num_seqs=batch,
             max_num_batched_tokens=8192,
             exact_batch_cache=True,
-            kv_policy={"packed": "k8v8", "exit": "k8v8", "qc7": "qc7"}.get(arm),
-            kv_schedule="offline" if arm == "dense" else "interactive",
-            kv_early_exit=arm in ("exit", "qc7"),
+            gpu_memory_utilization=budget,
+            kv_policy={
+                "packed": "k8v8",
+                "exit": "k8v8",
+                "qc7": "qc7",
+                "k_off": "k8v8",
+                "q_off": "qc7",
+            }.get(arm),
+            kv_schedule="offline"
+            if arm in ("dense", "k_off", "q_off")
+            else "interactive",
+            kv_early_exit=arm in ("exit", "qc7", "k_off", "q_off"),
         )
         e.model_runner.sampler = lambda logits, temps: logits.argmax(-1)
         self.events = []
@@ -51,7 +60,7 @@ class Nano:
 
 
 class VLLM:
-    def __init__(self, path):
+    def __init__(self, path, batch=4, fp8=False, audit=False):
         from vllm import LLM, SamplingParams
 
         self.params = SamplingParams
@@ -59,14 +68,20 @@ class VLLM:
             model=path,
             dtype="bfloat16",
             max_model_len=8192,
-            max_num_seqs=4,
+            max_num_seqs=batch,
             max_num_batched_tokens=8192,
             enable_prefix_caching=False,
+            **(
+                {"logits_processors": ["flagship_processors:VTeacher"]} if audit else {}
+            ),
+            **({"kv_cache_dtype": "fp8"} if fp8 else {}),
             gpu_memory_utilization=0.88,
             language_model_only=True,
             compilation_config={
                 "cudagraph_mode": "FULL_DECODE_ONLY",
-                "cudagraph_capture_sizes": [1, 2, 4],
+                "cudagraph_capture_sizes": sorted(
+                    {n for n in [1, 2, 4, 8, batch] if n <= batch}
+                ),
                 "mode": 0,
             },
         )

@@ -1,0 +1,11 @@
+{
+  "setting": "calculate_kv_scales=True",
+  "engine": "vLLM 0.26.0",
+  "included_in_ranking": false,
+  "arm": "fp8",
+  "positions": 512,
+  "target_hash": "c780f7349598add292fdcc796f90c8e85184e5cbb86ff783265cb3ba744959b3",
+  "ppl": 6997.5444249855655,
+  "kl": 7.117725355933465,
+  "top1": 0.01953125
+}

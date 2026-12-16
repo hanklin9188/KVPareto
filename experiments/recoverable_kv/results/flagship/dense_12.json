@@ -1,0 +1,6 @@
+{
+  "arm": "dense",
+  "batch": 12,
+  "status": "OOM",
+  "detail": "MemoryError: Need 384 blocks, budget permits 290"
+}

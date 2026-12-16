@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="540" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="84" rx="14" fill="#10283f"/>
+<rect x="0" y="64" width="1200.0" height="20" rx="0" fill="#10283f"/>
+<text x="35" y="53" text-anchor="start" font-size="32" font-weight="700" fill="white">KVPareto   /   Llama 3.2-3B</text>
+<text x="1165" y="50" text-anchor="end" font-size="19" font-weight="400" fill="#c8d7ea">28 layers     ·     8 KV heads     ·     256 tokens per page</text>
+<rect x="32" y="112" width="334.0" height="201" rx="14" fill="#f3f7fb"/>
+<text x="52" y="148" text-anchor="start" font-size="21" font-weight="700" fill="#265bb3">01    Calibrate</text>
+<text x="52" y="185" text-anchor="start" font-size="25" font-weight="700" fill="#10283f">Choose a layout</text>
+<text x="52" y="221" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Measure joint KL and PPL</text>
+<text x="52" y="252" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Price GPU kernels</text>
+<text x="52" y="283" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Solve the constrained MILP</text>
+<path d="M377 213 H422 m-8 -6 l8 6 -8 6" fill="none" stroke="#50667c" stroke-width="2.5"/>
+<rect x="433" y="112" width="334.0" height="201" rx="14" fill="#f3f7fb"/>
+<text x="453" y="148" text-anchor="start" font-size="21" font-weight="700" fill="#007667">02    Pack KV</text>
+<text x="453" y="185" text-anchor="start" font-size="25" font-weight="700" fill="#10283f">Write history pages</text>
+<text x="453" y="221" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Keep BF16 boundary pages</text>
+<text x="453" y="252" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Group selected layers</text>
+<text x="453" y="283" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Quantize keys and values</text>
+<path d="M778 213 H823 m-8 -6 l8 6 -8 6" fill="none" stroke="#50667c" stroke-width="2.5"/>
+<rect x="834" y="112" width="334.0" height="201" rx="14" fill="#f3f7fb"/>
+<text x="854" y="148" text-anchor="start" font-size="21" font-weight="700" fill="#754395">03    Serve</text>
+<text x="854" y="185" text-anchor="start" font-size="25" font-weight="700" fill="#10283f">Replay CUDA Graph</text>
+<text x="854" y="221" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Schedule prefill and decode</text>
+<text x="854" y="252" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Read packed KV in attention</text>
+<text x="854" y="283" text-anchor="start" font-size="19" font-weight="400" fill="#10283f">Skip inactive request slots</text>
+<text x="35" y="357" text-anchor="start" font-size="23" font-weight="700" fill="#10283f">QC7   /   history vectors per layer</text>
+<rect x="635" y="339" width="19.0" height="19" rx="3" fill="#265bb3"/>
+<text x="665" y="356" text-anchor="start" font-size="21" font-weight="700" fill="#10283f">256</text>
+<rect x="777" y="339" width="19.0" height="19" rx="3" fill="#007667"/>
+<text x="807" y="356" text-anchor="start" font-size="21" font-weight="700" fill="#10283f">224</text>
+<rect x="919" y="339" width="19.0" height="19" rx="3" fill="#844c9d"/>
+<text x="949" y="356" text-anchor="start" font-size="21" font-weight="700" fill="#10283f">192</text>
+<rect x="1061" y="339" width="19.0" height="19" rx="3" fill="#994e0a"/>
+<text x="1091" y="356" text-anchor="start" font-size="21" font-weight="700" fill="#10283f">128</text>
+<rect x="35.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="53.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">0</text>
+<rect x="75.5" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="94.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">1</text>
+<rect x="116.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="134.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">2</text>
+<rect x="156.5" y="381" width="37.0" height="49" rx="6" fill="#007667"/>
+<text x="175.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">3</text>
+<rect x="197.0" y="381" width="37.0" height="49" rx="6" fill="#994e0a"/>
+<text x="215.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">4</text>
+<rect x="237.5" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="256.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">5</text>
+<rect x="278.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="296.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">6</text>
+<rect x="318.5" y="381" width="37.0" height="49" rx="6" fill="#844c9d"/>
+<text x="337.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">7</text>
+<rect x="359.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="377.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">8</text>
+<rect x="399.5" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="418.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">9</text>
+<rect x="440.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="458.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">10</text>
+<rect x="480.5" y="381" width="37.0" height="49" rx="6" fill="#994e0a"/>
+<text x="499.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">11</text>
+<rect x="521.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="539.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">12</text>
+<rect x="561.5" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="580.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">13</text>
+<rect x="602.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="620.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">14</text>
+<rect x="642.5" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="661.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">15</text>
+<rect x="683.0" y="381" width="37.0" height="49" rx="6" fill="#007667"/>
+<text x="701.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">16</text>
+<rect x="723.5" y="381" width="37.0" height="49" rx="6" fill="#007667"/>
+<text x="742.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">17</text>
+<rect x="764.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="782.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">18</text>
+<rect x="804.5" y="381" width="37.0" height="49" rx="6" fill="#007667"/>
+<text x="823.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">19</text>
+<rect x="845.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="863.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">20</text>
+<rect x="885.5" y="381" width="37.0" height="49" rx="6" fill="#844c9d"/>
+<text x="904.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">21</text>
+<rect x="926.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="944.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">22</text>
+<rect x="966.5" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="985.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">23</text>
+<rect x="1007.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="1025.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">24</text>
+<rect x="1047.5" y="381" width="37.0" height="49" rx="6" fill="#007667"/>
+<text x="1066.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">25</text>
+<rect x="1088.0" y="381" width="37.0" height="49" rx="6" fill="#265bb3"/>
+<text x="1106.5" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">26</text>
+<rect x="1128.5" y="381" width="37.0" height="49" rx="6" fill="#007667"/>
+<text x="1147.0" y="413" text-anchor="middle" font-size="18" font-weight="700" fill="white">27</text>
+<text x="35" y="472" text-anchor="start" font-size="20" font-weight="400" fill="#10283f">Layer 4 uses K8/V4 and retains three additional BF16 pages. The other 27 layers use K8/V8.</text>
+<text x="35" y="508" text-anchor="start" font-size="19" font-weight="400" fill="#50667c">Offline prioritizes prefill. Interactive alternates prefill slices with decode for requests already generating.</text>
+</svg>

@@ -1,11 +1,12 @@
 # Rebuild the research figures
 
-[English overview](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Published run](../../experiments/recoverable_kv/results/full)
+[English overview](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Llama measurements](../../experiments/recoverable_kv/results/flagship)
 
 KVPareto uses the committed benchmark files. Rendering needs no GPU or model weights. The [8K search](../../experiments/recoverable_kv/QC.md) and [Compact benchmark](../../experiments/recoverable_kv/FULL.md) are separate runs.
 
 | Figure | Source | What to check |
 |---|---|---|
+| [Throughput](../../assets/research/live-flagship.svg) · [Latency](../../assets/research/live-flagship-latency.svg) · [Architecture](../../assets/research/live-flagship-architecture.svg) | [Python SVG](../../experiments/recoverable_kv/flagship_figure.py) | Run `python experiments/recoverable_kv/flagship_figure.py` using the [nine-arm measurements](../../experiments/recoverable_kv/results/flagship) and [Llama MILP](../../experiments/recoverable_kv/results/llama_qc/decision.json). |
 | [Llama decode profile](../../assets/research/live-llama-profile.svg) | [Python SVG](../../experiments/recoverable_kv/llama_profile_figure.py) | Run `python experiments/recoverable_kv/llama_profile_figure.py` using the [Nsight Systems summary](../../experiments/recoverable_kv/results/llama_profile/summary.json). |
 | [Llama QC7](../../assets/research/live-llama-qc7.svg) | [Python SVG](../../experiments/recoverable_kv/llama_report.py) | Run `python experiments/recoverable_kv/llama_report.py` using [calibration and native runs](../../experiments/recoverable_kv/results/llama_qc). |
 | [Llama fixed](../../assets/research/live-scale-fixed.svg) · [Azure arrivals](../../assets/research/live-scale-trace.svg) | [Python SVG](../../experiments/recoverable_kv/scale_figures.py) | Run `python experiments/recoverable_kv/scale_figures.py` using [committed timelines](../../experiments/recoverable_kv/results/scale). |
