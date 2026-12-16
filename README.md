@@ -6,29 +6,61 @@ KVPareto compresses KV history for long prompts and reads it directly inside CUD
 
 ## Llama 3.2-3B on one RTX 4080 SUPER
 
-**At batch 8, QC7 Offline delivered 141.13 output tok/s, up 10.2% over the original BF16 CUDA Graph, with 23.0% lower sampled GPU memory peak.** vLLM FP8 KV reached 141.44 tok/s. The two five-run ranges overlap.
+Each fixed-batch request uses 8,064 input tokens and 128 outputs. Two warmups precede five trials. Rates are medians and worst gaps are maxima. Quality and Nsight use separate runs.
 
-![End-to-end and steady decode rates, sampled device peak and KV pool by batch](assets/research/curves/overview.svg)
+[Eight-figure PDF](assets/research/findings/findings.pdf) · [Full chart gallery](experiments/recoverable_kv/CURVES.md) · [Architecture](#architecture)
 
-[All seven configurations](experiments/recoverable_kv/CURVES.md) · [20-page PDF](assets/research/curves/benchmark.pdf)
+### 1. Interleaving cut the worst pause by 96.98%
 
-Two warmups and five timed cohorts per configuration. Each request has 8,064 input and 128 greedy output tokens. Rates include prefill, KV packing and generation. Only the original BF16 engine refused batch 12. vLLM BF16 and TensorRT-LLM each delivered four first tokens after another request had finished, SGLang five. vLLM FP8 and both QC7 modes served that batch without late starts.
+![Interleaving cut the worst pause by 96.98%](assets/research/findings/gap.svg)
 
-[Per-trial timings and quality](experiments/recoverable_kv/results/flagship) · [Timing, memory, SLO and GPU tables](experiments/recoverable_kv/FLAGSHIP_TABLES.md) · [Benchmark scripts](experiments/recoverable_kv/flagship.sh)
+At batch 12, the longest gap between tokens fell from 7,061 ms with QC7 Offline to **214 ms** with QC7 Interactive. vLLM FP8 recorded 670 ms. Interleaving cost 6.26% in throughput and raised P95 time to first token from 7.26 to 8.12 seconds. [Measurements](experiments/recoverable_kv/FLAGSHIP_TABLES.md)
 
-**After prefill**, batch 8 QC7 Offline delivered 469.65 tok/s versus 354.44 for BF16 (+32.5%) and 475.91 for vLLM FP8. QC7 reserved 3,617 MiB of KV versus 7,168 MiB for BF16. [64-step decode chart and worker memory measurements](experiments/recoverable_kv/RESIDENCY.md)
+### 2. QC7 used 49.54% less KV capacity than BF16
 
-## Three design decisions
+![QC7 used 49.54% less KV capacity than BF16](assets/research/findings/kv.svg)
+
+At batch 8, both QC7 modes reserved **3,617 MiB** against 7,168 MiB for BF16. vLLM FP8 assigned 3,584 MiB from a 7,624 MiB pool. Unused capacity reflects engine policy. Sampled device memory fell 23.0% for QC7 Offline versus BF16. [Measurements](experiments/recoverable_kv/RESIDENCY_TABLES.md)
+
+### 3. How much did perplexity change?
+
+![How much did perplexity change?](assets/research/findings/quality.svg)
+
+With identical target tokens, PPL rose from 5.95281 for BF16 to **5.98185** for both QC7 modes. SGLang measured 5.95469 and vLLM FP8 measured 5.98702. This short sample cannot establish a general quality ranking. [Measurements](experiments/recoverable_kv/FLAGSHIP_TABLES.md#teacher-forced-quality)
+
+### 4. KV reads and reduction took 46.31% less GPU time
+
+![KV reads and reduction took 46.31% less GPU time](assets/research/findings/kernel.svg)
+
+At batch 4, the native KV kernels fell from 5.822 to **3.126 ms** per full replay. Total kernel time fell 17.15%. This breakdown covers the two native paths shown. Figure 6 compares complete replay spans across engines. [Measurements](experiments/recoverable_kv/LLAMA_PROFILE.md)
+
+### 5. Steady decode improved 32.5% over BF16
+
+![Steady decode improved 32.5% over BF16](assets/research/findings/decode.svg)
+
+At batch 8, QC7 Offline reached **469.65 tok/s** versus 354.44 for BF16 and 475.91 for vLLM FP8. Timing covers 64 steps after all prompts finish prefill. SGLang served batch 8 in waves, so its line ends at batch 4. Including prefill and packing reduced the QC7 gain to 10.2%. [Measurements](experiments/recoverable_kv/RESIDENCY.md)
+
+### 6. How long does a CUDA Graph replay take?
+
+![How long does a CUDA Graph replay take?](assets/research/findings/replay.svg)
+
+At batch 4, QC7 Offline recorded a median of **12.30 ms**, close to vLLM FP8 at 12.17 ms. BF16 recorded 14.84 ms. Nsight measures the span from the first kernel start to the last kernel finish. Engines capture different work in their graphs. [Measurements](experiments/recoverable_kv/FLAGSHIP.md)
+
+### 7. QC7 Offline reached 150.27 tok/s at batch 12
+
+![QC7 Offline reached 150.27 tok/s at batch 12](assets/research/findings/serving.svg)
+
+vLLM FP8 reached **149.81 tok/s**. The five-run ranges overlap. The original BF16 engine exceeded its memory budget. vLLM BF16, TensorRT-LLM and SGLang completed the submitted workload in waves, including queue time. [Measurements](experiments/recoverable_kv/FLAGSHIP_TABLES.md#batch-12)
+
+### 8. The pooled PPL increase hides variation between windows
+
+![The pooled PPL increase hides variation between windows](assets/research/findings/windows.svg)
+
+A separate reference evaluation scored 1,536 positions across 12 WikiText-2 test windows. PPL rose **0.264%**, from 5.18860 to 5.20227. The pooled change uses the mean negative log likelihood. This sample differs from the seven-engine test in Figure 3. [Measurements](experiments/recoverable_kv/LLAMA_QC.md#frozen-quality-checks)
+
+## Architecture
 
 ![Calibration, packing and graph execution with the 28-layer Llama layout](assets/research/live-flagship-architecture.svg)
-
-**Algorithm · Which layers can shrink?** A quality-constrained MILP chose ten layers for aggregation. At batch 8, QC7 used 49.5% less KV capacity than BF16. On 512 teacher-forced predictions, PPL rose from 5.95281 for BF16 to 5.98185 for QC7 Offline. [Calibration and retrieval limits](experiments/recoverable_kv/LLAMA_QC.md)
-
-**GPU computing · What gets faster?** Packed readers dequantize inside attention. In a separate batch-four profile, QC7 reduced KV reading and reduction from 5.82 to 3.13 ms per full decode replay versus BF16. MLP projections still took 6.55 ms. [Layer-by-layer Nsight analysis](experiments/recoverable_kv/LLAMA_PROFILE.md)
-
-**ML systems · Who waits?** At batch 4, QC7 Interactive cut the worst token gap from 1,919 to 200 ms compared with QC7 Offline. P95 first-token latency rose from 2.41 to 2.62 s and throughput fell from 118.42 to 113.73 tok/s. Every engine missed the combined 1.5 s first-token and 100 ms gap target at this load.
-
-[Latency and service targets across seven configurations](experiments/recoverable_kv/CURVES.md#first-token)
 
 **Dynamic requests** use a separate Azure arrival replay. The earlier engine comparison and the QC7 replay each contain 16 requests per arrival rate. [Azure results](experiments/recoverable_kv/SCALE.md) · [QC7 replay](experiments/recoverable_kv/LLAMA_QC.md#native-execution)
 

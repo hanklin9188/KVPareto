@@ -6,29 +6,61 @@ KVPareto 壓縮長文本推論的歷史 KV，並在 CUDA Graph 的 attention 核
 
 ## 單張 RTX 4080 SUPER 上的 Llama 3.2-3B
 
-**Batch 8 時，QC7 Offline 的端到端吞吐為 141.13 tok/s，比原版 BF16 CUDA Graph 提高 10.2%，整卡取樣顯存峰值降低 23.0%。** vLLM FP8 KV 為 141.44 tok/s，兩組的五輪測量範圍重疊。
+每條固定批次請求輸入 8,064 tokens，生成 128 tokens。每組暖機兩輪，再量五輪。吞吐取中位數，最長間隔取最大值。品質與 Nsight 各自獨立測量。
 
-![不同批次的端到端吞吐、純 Decode、整卡顯存峰值和 KV 池容量](assets/research/curves/overview.svg)
+[八張圖 PDF](assets/research/findings/findings.pdf) · [完整圖集](experiments/recoverable_kv/CURVES.md) · [架構圖](#系統架構)
 
-[七組架構完整折線圖](experiments/recoverable_kv/CURVES.md) · [20 頁 PDF](assets/research/curves/benchmark.pdf)
+### 1. 交錯排程讓最長 token 間隔縮短 96.98%
 
-**排除 Prefill 後**，Batch 8 的 QC7 Offline 達 469.65 tok/s，比 BF16 的 354.44 提高 32.5%。vLLM FP8 為 475.91 tok/s。QC7 的 KV 池從 BF16 的 7,168 MiB 降至 3,617 MiB。[64 步純 Decode 圖與記憶體實測](experiments/recoverable_kv/RESIDENCY.md)
+![交錯排程讓最長 token 間隔縮短 96.98%](assets/research/findings/gap.svg)
 
-每組先暖機兩輪，再取五輪中位數。每條請求輸入 8,064 tokens，貪婪解碼 128 tokens。計時包含 Prefill、KV 打包和生成。Batch 12 僅原版 BF16 容量不足。vLLM BF16 和 TensorRT-LLM 各有 4 條、SGLang 有 5 條請求在其他請求完成後才收到首 token。vLLM FP8 和 兩組 QC7 配置都沒有這種延後開始的情形。
+Batch 12 時，QC7 從 Offline 切到 Interactive，最長間隔從 7,061 ms 降至 **214 ms**。vLLM FP8 為 670 ms。代價是端到端吞吐下降 6.26%，首 token 的 P95 等待時間從 7.26 秒升到 8.12 秒。 [實驗紀錄](experiments/recoverable_kv/FLAGSHIP_TABLES.md)
 
-[逐輪時間與品質](experiments/recoverable_kv/results/flagship) · [延遲、顯存、SLO 與 GPU 數據](experiments/recoverable_kv/FLAGSHIP_TABLES.md) · [測試腳本](experiments/recoverable_kv/flagship.sh)
+### 2. QC7 的 KV 池容量比 BF16 少 49.54%
 
-## 三項設計與實測
+![QC7 的 KV 池容量比 BF16 少 49.54%](assets/research/findings/kv.svg)
+
+Batch 8 時，兩種 QC7 模式都預留 **3,617 MiB**，BF16 為 7,168 MiB。vLLM FP8 的 KV 池有 7,624 MiB，實際分配峰值為 3,584 MiB。各框架預留策略不同，QC7 Offline 相對 BF16 的整卡取樣峰值降幅為 23.0%。 [實驗紀錄](experiments/recoverable_kv/RESIDENCY_TABLES.md)
+
+### 3. 壓縮對困惑度有多少影響？
+
+![壓縮對困惑度有多少影響？](assets/research/findings/quality.svg)
+
+七組架構在相同的 512 個位置預測下一個 token。BF16 的 PPL 為 5.95281，兩種 QC7 模式都是 **5.98185**，SGLang 為 5.95469，vLLM FP8 為 5.98702。這份短樣本只能比較本次續文。 [實驗紀錄](experiments/recoverable_kv/FLAGSHIP_TABLES.md#teacher-forced-quality)
+
+### 4. KV 讀取與歸約耗時降低 46.31%
+
+![KV 讀取與歸約耗時降低 46.31%](assets/research/findings/kernel.svg)
+
+Batch 4 滿載時，每次重播的 KV 讀取與歸約從 5.822 ms 降至 **3.126 ms**。整張圖的核心總耗時降低 17.15%。此處只比較有相同核心分類的兩條原生路徑，圖 6 再比較各框架的重播時間。 [實驗紀錄](experiments/recoverable_kv/LLAMA_PROFILE.md)
+
+### 5. 穩態 Decode 吞吐比 BF16 提高 32.5%
+
+![穩態 Decode 吞吐比 BF16 提高 32.5%](assets/research/findings/decode.svg)
+
+等全部請求完成 Prefill 後，量測連續 64 步。Batch 8 的 QC7 Offline 達 **469.65 tok/s**，BF16 為 354.44，vLLM FP8 為 475.91。SGLang 在 Batch 8 分波執行，曲線止於 Batch 4。計入 Prefill 與打包後，QC7 對 BF16 的增幅為 10.2%。 [實驗紀錄](experiments/recoverable_kv/RESIDENCY.md)
+
+### 6. 各框架的 CUDA Graph 重播需要多久？
+
+![各框架的 CUDA Graph 重播需要多久？](assets/research/findings/replay.svg)
+
+Batch 4 時，QC7 Offline 的重播中位數為 **12.30 ms**，vLLM FP8 為 12.17 ms，BF16 為 14.84 ms。Nsight 計時從第一個核心開始到最後一個核心結束，各框架擷取進圖內的工作範圍不同。 [實驗紀錄](experiments/recoverable_kv/FLAGSHIP.md)
+
+### 7. Batch 12 的 QC7 Offline 達 150.27 tok/s
+
+![Batch 12 的 QC7 Offline 達 150.27 tok/s](assets/research/findings/serving.svg)
+
+vLLM FP8 達 **149.81 tok/s**。兩者五輪實測範圍重疊，尚無法判定誰穩定領先。原版 BF16 超出顯存預算。vLLM BF16、TensorRT-LLM 和 SGLang 分波完成請求，端到端時間包含排隊。 [實驗紀錄](experiments/recoverable_kv/FLAGSHIP_TABLES.md#batch-12)
+
+### 8. 整體 PPL 增幅掩蓋了哪些差異？
+
+![整體 PPL 增幅掩蓋了哪些差異？](assets/research/findings/windows.svg)
+
+獨立評估器在 WikiText‑2 的 12 個測試視窗評分，共 1,536 個位置。依全部位置的平均負對數似然換算，PPL 從 5.18860 升至 5.20227，增加 **0.264%**。圖 3 使用另一組資料，兩張圖的 PPL 絕對值不能直接比較。 [實驗紀錄](experiments/recoverable_kv/LLAMA_QC.md#frozen-quality-checks)
+
+## 系統架構
 
 ![從品質校準、KV 打包到圖重播，以及 Llama 的 28 層配置](assets/research/live-flagship-architecture.svg)
-
-**Algorithm｜哪些層適合聚合？** 品質限制 MILP 選出 10 層做聚合。Batch 8 的 KV 池容量比 BF16 低 49.5%。在 512 個固定目標位置，BF16 和 QC7 Offline 的 PPL 分別為 5.95281 和 5.98185。[校準、搜尋與檢索限制](experiments/recoverable_kv/LLAMA_QC.md)
-
-**GPU Computing｜哪些運算變快？** 壓縮讀取核心在 attention 內進行反量化。在獨立的 Batch 4 分析中，QC7 將滿載 Decode 每步的 KV 讀取與歸約從 BF16 的 5.82 ms 降至 3.13 ms，MLP 投影仍需 6.55 ms。[Nsight 逐層分析](experiments/recoverable_kv/LLAMA_PROFILE.md)
-
-**ML Systems｜誰在等待？** Batch 4 時，QC7 從 Offline 切換至 Interactive，最長 token 間隔從 1,919 降到 200 ms。首 token P95 從 2.41 升至 2.62 秒，吞吐從 118.42 降至 113.73 tok/s。這個負載下，所有引擎的達標請求數中位數都是零。門檻為 1.5 秒內收到首 token，且後續每次間隔都在 100 ms 內。
-
-[七組延遲與服務達標率比較](experiments/recoverable_kv/CURVES.md#first-token)
 
 **動態請求** 獨立使用 Azure 到達時間重播。先前的引擎比較與 QC7 重播，在每種到達率下各有 16 條請求。[Azure 動態測試](experiments/recoverable_kv/SCALE.md) · [QC7 動態結果](experiments/recoverable_kv/LLAMA_QC.md#native-execution)
 
