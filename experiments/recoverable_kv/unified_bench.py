@@ -9,7 +9,6 @@ from interleave_report import metrics
 from portable_search import read, save
 from snapshot import tokens_from_file
 from unified_engine import B, Unified
-from unified_plan import make_policy
 
 
 def load():
@@ -31,10 +30,7 @@ def main():
             saved = read(path) if path.exists() else []
             if len(saved) > i:
                 continue
-            policy = make_policy(name, root)
-            row = u.run(data, name, policy=policy)
-            if policy:
-                row["actions"] = policy.trace
+            row = u.run(data, name)
             stats = metrics(row)
             print(
                 name,

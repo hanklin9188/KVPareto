@@ -22,8 +22,8 @@ def draw():
     report = json.loads((ROOT / "summary.json").read_text())
     rows = report["rows"]
     old = json.loads((ROOT.parent / "interleave/summary.json").read_text())
-    fig = plt.figure(figsize=(12, 8))
-    a = fig.add_axes([0, 0, 1, 1], xlim=(0, 1200), ylim=(800, 0))
+    fig = plt.figure(figsize=(12, 6.2))
+    a = fig.add_axes([0, 0, 1, 1], xlim=(0, 1200), ylim=(620, 0))
     a.axis("off")
 
     def label(x, y, s, size=11, c=ink, b=False, ha="left"):
@@ -60,24 +60,34 @@ def draw():
         )
 
     label(46, 38, "KVPARETO    /    QC7     +     RTX 4080 SUPER", 10, teal, True)
-    label(46, 84, "Shared projections and layer scheduling", 23, ink, True)
+    label(46, 84, "Decode every 14 layers during prefill", 23, ink, True)
     label(
         46,
-        129,
-        "A    /    Mixed execution within one transformer layer",
+        136,
+        "A    /    Repeat for each 4,032-token half of the prompt",
         12,
         blue,
         True,
     )
-    box(46, 206, 189, "Prompt + decode", ink)
-    box(273, 206, 205, "Norm + QKV", blue)
-    box(546, 176, 267, "BF16 causal attention", teal)
-    box(546, 236, 267, "QC7 paged attention", teal)
-    box(886, 206, 268, "Output + residual + FFN", blue)
-    arrow(236, 206, 270, 206)
-    for y in (176, 236):
-        arrow(479, 206, 544, y)
-        arrow(815, y, 884, 206)
+    for i, (name, color) in enumerate(
+        [
+            ("Layers 1–14", blue),
+            ("Graph decode", teal),
+            ("Layers 15–28", blue),
+            ("Graph decode", teal),
+        ]
+    ):
+        x = 46 + 290 * i
+        box(x, 199, 236, name, color)
+        if i < 3:
+            arrow(x + 237, 199, x + 288, 199)
+    label(
+        46,
+        255,
+        "Only requests with completed prompts enter decode. Prefill resumes from the saved hidden state and residual.",
+        10,
+        muted,
+    )
     label(46, 307, "B    /    Measured schedules", 12, blue, True)
     label(
         1154,
@@ -91,12 +101,8 @@ def draw():
     labels = [
         ("Original QC7", old["serial"]),
         ("Previous 2,016", old["quarter"]),
-        ("Separate 2,016", rows["split"]),
-        ("Shared 2,016", rows["mixed"]),
-        ("Joint grid 2,016", rows["pod"]),
-        ("Every 7 layers", rows["layer7"]),
+        ("2,016 × 28 layers", rows["split"]),
         ("4,032 × 14 layers", rows["tile"]),
-        ("Balanced cuts", rows["balanced"]),
     ]
     for x, t in [
         (46, "Schedule"),
@@ -108,7 +114,7 @@ def draw():
         label(x, 355, t, 10, muted, True)
     for i, (s, r) in enumerate(labels):
         y = 397 + 44 * i
-        color = muted if i < 2 else (blue if i < 5 else teal)
+        color = muted if i < 2 else (blue if i < 3 else teal)
         if i % 2 == 0:
             a.axhspan(y - 21, y + 21, xmin=0.028, xmax=0.972, color="#f1f6fa")
         label(46, y, s, 11, ink, True)
@@ -127,7 +133,7 @@ def draw():
         label(1040, y, f"{100 * r.get('agreement', 1):.2f}%", 11, ink, False, "center")
     label(
         46,
-        763,
+        583,
         "Three warm runs · median rate and TTFT, worst gap. Top-1 vs QC7 at 3,072 positions. First two rows use prior runs.",
         10,
         muted,

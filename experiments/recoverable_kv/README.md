@@ -2,9 +2,9 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
-## QC7 unified execution
+## QC7 layer scheduling
 
-[Shared GEMMs, joint attention and layer scheduling](UNIFIED.md) · [Reproduce](unified_runs.sh) · [Timelines](results/unified_execution) · [Streaming API](unified_serve.py)
+[Decode every 14 layers during prefill](UNIFIED.md) · [Reproduce](unified_runs.sh) · [Timelines](results/unified_execution) · [Streaming API](unified_serve.py)
 
 ![QC7 schedule comparison](../../assets/research/unified.svg)
 

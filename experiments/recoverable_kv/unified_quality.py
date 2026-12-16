@@ -11,7 +11,6 @@ from interleave_quality import measure
 from portable_search import read, save
 from snapshot import tokens_from_file
 from unified_engine import B, P, T, Unified
-from unified_plan import Replay
 
 
 def compare(ref, s, ids):
@@ -51,23 +50,17 @@ def main():
     for name in sys.argv[1:]:
         if name in results:
             continue
-        plans = [None]
-        if name.startswith("adaptive") or name == "balanced":
-            plans = [row["actions"] for row in read(root / f"{name}.json")[1:]]
-        scores = []
-        for actions in plans:
-            seen = torch.zeros(B, T, dtype=torch.bool)
+        seen = torch.zeros(B, T, dtype=torch.bool)
 
-            def collect(slots, steps, lp, seen=seen):
-                assert not seen[slots, steps].any()
-                s[slots, steps] = lp
-                seen[slots, steps] = True
+        def collect(slots, steps, lp, seen=seen):
+            assert not seen[slots, steps].any()
+            s[slots, steps] = lp
+            seen[slots, steps] = True
 
-            u.run(ids, name, collect, Replay(actions) if actions else None)
-            assert seen.all() and u.outputs == ids[:, P:].tolist()
-            scores.append(compare(ref, s, ids))
-        results[name] = scores
-        print(name, scores, flush=True)
+        u.run(ids, name, collect)
+        assert seen.all() and u.outputs == ids[:, P:].tolist()
+        results[name] = [compare(ref, s, ids)]
+        print(name, results[name], flush=True)
         save(path, results)
 
 

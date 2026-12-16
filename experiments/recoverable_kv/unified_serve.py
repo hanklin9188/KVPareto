@@ -7,7 +7,6 @@ import torch
 
 from execution_bench import setup
 from unified_engine import B, P, Unified
-from unified_plan import make_policy
 from unified_report import ROOT, summarize
 
 
@@ -36,7 +35,6 @@ class UnifiedQC7:
             self.runner.run(
                 data,
                 self.name,
-                policy=make_policy(self.name, self.root),
                 on_tokens=on_tokens,
             )
             return self.runner.outputs

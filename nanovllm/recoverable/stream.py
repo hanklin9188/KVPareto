@@ -305,7 +305,7 @@ class StreamWindow:
     def prefill(self, k, v):
         self.seal(k, v, get_context().cu_seqlens_q, None)
 
-    def prepare_decode(self, q, k, v, lengths):
+    def decode(self, q, k, v, lengths):
         r = self.reader
         c = r.cache
         self.seal(k, v, None, lengths)
@@ -329,7 +329,4 @@ class StreamWindow:
         )
         r.q = q.contiguous()
         r.lengths = lengths
-        return r
-
-    def decode(self, q, k, v, lengths):
-        return self.prepare_decode(q, k, v, lengths).run().to(q.dtype)
+        return r.run().to(q.dtype)

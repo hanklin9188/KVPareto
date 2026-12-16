@@ -12,9 +12,6 @@ if [[ ! -e "$QC/geometry.pt" ]];then
 fi
 if [[ ! -e "$QC/decision.json" ]];then cp results/qc/decision.json "$QC/";fi
 "$GPU" unified_prefill.py
-"$GPU" unified_bench.py mixed layer7 split mixed4k tile serial
-"$GPU" unified_bench.py pod layer14
-"$GPU" unified_bench.py layer10 third adaptive100 adaptive200
-"$GPU" unified_bench.py balanced
-"$GPU" unified_quality.py tile third mixed mixed4k layer10 serial layer7 layer14 split pod adaptive100 adaptive200 balanced
+"$GPU" unified_bench.py split tile
+"$GPU" unified_quality.py tile split
 "$GPU" unified_report.py "$OUT"
