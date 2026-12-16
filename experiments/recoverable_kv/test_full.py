@@ -3,17 +3,17 @@
 from types import SimpleNamespace
 
 import torch
-from corpus_eval import encode
-
 from nanovllm.recoverable.stream import StreamWindow
+
+from corpus_eval import encode
 
 
 @torch.inference_mode()
 def check(kb, vb, delay):
     n = 256 * 10
-    cfg = SimpleNamespace(max_num_seqs=2, max_model_len=n, metric_bits=16)
+    cfg = SimpleNamespace(max_num_seqs=2, max_model_len=n)
     slots = torch.tensor([1, 0], device="cuda")
-    w = StreamWindow(cfg, {}, {}, 7, slots, kb, vb, delay)
+    w = StreamWindow(cfg, slots, kb, vb, delay)
     k, v = torch.randn(2, 2, n, 8, 128, device="cuda", dtype=torch.bfloat16)
     v[:, 300, 1] = 0
     q = torch.randn(2, 16, 128, device="cuda", dtype=k.dtype)
@@ -46,7 +46,7 @@ def check(kb, vb, delay):
                         x[256:stop].view(-1, 256, 8, 128).permute(2, 0, 1, 3)
                         for x in (keys, values)
                     ]
-                    ck, cv = encode(*pages, {}, 128, kb, vb)
+                    ck, cv = encode(*pages, kb, vb)
                     for page, data in zip(pages, (ck, cv), strict=True):
                         page.copy_(data)
                 scores = (keys.float().repeat_interleave(2, 1) * q[i].float()).sum(

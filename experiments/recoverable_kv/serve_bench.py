@@ -8,12 +8,12 @@ from statistics import median
 from time import perf_counter
 
 import torch
-from serving_modes import MODES, resolve
-from snapshot import tokens_from_file
-
 from nanovllm import LLM, SamplingParams
 from nanovllm.engine.model_runner import ModelRunner
-from nanovllm.recoverable.serving import Window
+from nanovllm.recoverable.stream import StreamWindow as target
+
+from serving_modes import MODES, resolve
+from snapshot import tokens_from_file
 
 
 def main():
@@ -43,10 +43,6 @@ def main():
         capture.append(perf_counter() - t)
 
     ModelRunner.capture_cudagraph = capture_graph
-    if stream:
-        from nanovllm.recoverable.stream import StreamWindow as target
-    else:
-        target = Window
     prefill = target.prefill
 
     def record(window, k, v):
@@ -67,9 +63,7 @@ def main():
         max_model_len=n,
         max_num_batched_tokens=b * n,
         metric_cache=str(folder) if args.mode != "dense" else None,
-        metric_mma=args.mode == "kl_mma",
         metric_stream=stream,
-        metric_bits=int(args.mode[6:]) if args.mode.startswith("stream") else 16,
     )
     torch.cuda.synchronize()
     init = perf_counter() - t
@@ -124,15 +118,7 @@ def main():
         else:
             r = m.window.reader
             workspace += r.workspace_bytes()
-            encoder = getattr(m.window, "encoder", None)
-            if encoder is not None:
-                kv += encoder.numel() * encoder.element_size()
             kv += r.cache.memory()["persistent_cache_bytes"]
-            kv += sum(
-                x.numel() * x.element_size()
-                for x in (r.features, r.weight)
-                if x is not None
-            )
     report = {
         "kv_bytes": kv,
         "reader_workspace_bytes": workspace,

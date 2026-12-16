@@ -1,30 +1,22 @@
-"""Measure rank and precision candidates on validation, separately from evaluation."""
+"""Measure precision candidates on validation, separately from evaluation."""
 
 import itertools
 import json
-import os
 from statistics import median
 from types import SimpleNamespace
 
 import torch
-from corpus_eval import encode
-from depth import N, digest, flash, setup, trace
 from flash_attn import flash_attn_func
-from unified import distortion
-
-from nanovllm.recoverable.packing import STREAM_MENU
 from nanovllm.recoverable.stream import StreamWindow
 
-OPTIONS = [(0, 16, 16, 0)] + list(
-    itertools.product((1, 2, 3), (16, 8, 4), (16, 8, 4), (0,))
-)
-if os.getenv("FULL_WIDTH") == "1":
-    OPTIONS += [
-        (7, k, v, d)
-        for k, v, d in itertools.product((16, 8, 4), (16, 8, 4), (0, 3))
-        if (k, v) != (16, 16)
-    ]
-    OPTIONS += [(3, k, v, 3) for k, v in itertools.product((16, 8, 4), (8, 4))]
+from calibration import N, digest, flash, setup, trace
+from corpus_eval import encode
+
+OPTIONS = [(0, 16, 16, 0)] + [
+    (7, k, v, d)
+    for k, v, d in itertools.product((16, 8, 4), (16, 8, 4), (0, 3))
+    if (k, v) != (16, 16)
+]
 
 
 def time_graph(fn, flush):
@@ -53,10 +45,10 @@ def time_graph(fn, flush):
     return median(a.elapsed_time(b) * 1000 for a, b in events)
 
 
-def costs(t, geo, head):
+def costs(t):
     k, v, q = t
     b = 4
-    cfg = SimpleNamespace(max_num_seqs=b, max_model_len=N, metric_bits=16)
+    cfg = SimpleNamespace(max_num_seqs=b, max_model_len=N)
     slots = torch.arange(b, device="cuda")
     query = q[-b:].contiguous()
     lengths = torch.full((b,), N, device="cuda", dtype=torch.int32)
@@ -67,15 +59,13 @@ def costs(t, geo, head):
     results = []
     for opt, kb, vb, delay in OPTIONS:
         if opt:
-            w = StreamWindow(cfg, geo, head, opt, slots, kb, vb, delay)
+            w = StreamWindow(cfg, slots, kb, vb, delay)
             w.seal(keys, values, cu, None)
             r = w.reader
             r.q = query
             us = time_graph(r.run, flush)
             size = r.cache.memory()["persistent_cache_bytes"]
             size += r.workspace_bytes()
-            if w.encoder is not None:
-                size += w.encoder.numel() * w.encoder.element_size()
         else:
             us = time_graph(lambda: flash(query, keys, values, lengths, table), flush)
             size = keys.numel() * 4
@@ -87,21 +77,17 @@ def costs(t, geo, head):
 @torch.inference_mode()
 def main():
     args, model, read = setup()
-    src = args.out.parent / "kl"
-    geos = torch.load(src / "metric_geo.pt", weights_only=True)
-    heads = torch.load(src / "fit.pt", weights_only=True)["heads"]
     ids = read("validation", 2 * N)[N:]
     traces, _ = trace(model, ids)
-    timing = costs(traces[0], geos[0], heads[0])
+    timing = costs(traces[0])
     rows = []
-    for i, ((k, v, q), g, head) in enumerate(zip(traces, geos, heads, strict=True)):
+    for i, (k, v, q) in enumerate(traces):
 
         def attn(a, b, q=q):
             return flash_attn_func(q[None], a[None], b[None], causal=True)[0].float()
 
         y = attn(k, v)
         wo = model.model.layers[i].self_attn.o_proj.weight.float()
-        norm = distortion(head, q, y).sum().clamp_min(1e-20)
         out_norm = (y.flatten(1) @ wo.T).square().sum().clamp_min(1e-20)
 
         def pages(t, stop):
@@ -112,14 +98,11 @@ def main():
 
         options = []
         for (opt, kb, vb, delay), (us, size) in zip(OPTIONS, timing, strict=True):
-            m = o = 0.0
+            o = 0.0
             if opt:
                 stop = N - 256 * (delay + 1)
-                ck, cv = encode(
-                    pages(k, stop), pages(v, stop), g, STREAM_MENU[opt][1], kb, vb
-                )
+                ck, cv = encode(pages(k, stop), pages(v, stop), kb, vb)
                 error = attn(restore(k, ck, stop), restore(v, cv, stop)) - y
-                m = (distortion(head, q, error).sum() / norm).item()
                 o = ((error.flatten(1) @ wo.T).square().sum() / out_norm).item()
             options.append(
                 {
@@ -127,7 +110,6 @@ def main():
                     "delay": delay,
                     "k": kb,
                     "v": vb,
-                    "metric": m,
                     "projected": o,
                     "us": us,
                     "bytes": size,

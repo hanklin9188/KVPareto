@@ -8,15 +8,10 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
-def solve(rows, capacity, latency, objective="max", *, epsilon=None):
+def solve(rows, capacity, latency, objective="projected", *, epsilon=None):
     n, m = len(rows), len(rows[0])
     flat = [opt for row in rows for opt in row]
-    cost = np.array(
-        [
-            max(x["metric"], x["projected"]) if objective == "max" else x[objective]
-            for x in flat
-        ]
-    )
+    cost = np.array([x[objective] for x in flat])
     size = np.array([x["bytes"] for x in flat], float) / rows[0][0]["bytes"]
     us = np.array([x["us"] for x in flat]) / rows[0][0]["us"]
     limits = np.array([capacity, latency]) * n
@@ -67,13 +62,9 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("--capacity", type=float, default=0.82)
     p.add_argument("--latency", type=float, default=0.875)
-    p.add_argument("--objective", choices=["max", "metric", "projected"], default="max")
     args = p.parse_args()
     rows = json.loads((args.folder / "candidates.json").read_text())["rows"]
-    plan = solve(rows, args.capacity, args.latency, args.objective)
-    plan["objective"] = args.objective
+    plan = solve(rows, args.capacity, args.latency)
+    plan["objective"] = "projected"
     print(plan)
-    path = args.folder / (
-        "allocation.json" if args.objective == "max" else args.objective + ".json"
-    )
-    path.write_text(json.dumps(plan, indent=2))
+    (args.folder / "projected.json").write_text(json.dumps(plan, indent=2))

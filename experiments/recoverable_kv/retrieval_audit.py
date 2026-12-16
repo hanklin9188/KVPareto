@@ -4,8 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
-from report_predictive import evaluate
 from scipy.stats import beta
+
+from report_predictive import evaluate
 
 
 def bound(losses, total, alpha=0.05):

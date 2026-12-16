@@ -81,11 +81,7 @@ def main():
     from nanovllm import LLM
 
     model, root, mode = sys.argv[1:4]
-    head = sys.argv[4:] == ["--head"]
-    if sys.argv[4:] and not head:
-        raise ValueError("Expected --head")
-    test = range(104, 200) if head else TEST
-    prefix = "head" if head else "retrieval"
+    test, prefix = TEST, "retrieval"
     root = Path(root)
     llm = LLM(
         model,

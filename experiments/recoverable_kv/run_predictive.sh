@@ -11,7 +11,7 @@ if [[ "${RECALIBRATE:-0}" == 1 ]]; then
     python predictive_calibrate.py "$MODEL" "$DATA" "$P"
     "$SOLVER_PYTHON" predictive_plan.py "$P"
     for m in predictive guarded; do
-        python export_stream.py "$P/../kl" "$P/$m" "$P/$m.json"
+        python export_stream.py "$P/$m" "$P/$m.json"
     done
 else
     cp -r results/predictive/{sensitivities.json,predictive.json,guarded.json,predictive,guarded} "$P/"
@@ -26,14 +26,3 @@ for m in predictive guarded; do
 done
 python predictive_validate.py "$MODEL" "$DATA" "$P"
 "$SOLVER_PYTHON" report_predictive.py "$P"
-"$SOLVER_PYTHON" head_ablation.py "$P"
-if [[ "${RECALIBRATE:-0}" == 1 ]]; then
-    python export_stream.py "$P/../kl" "$P/nohead" "$P/nohead.json"
-else
-    cp -r results/predictive/nohead "$P/"
-fi
-python ablate_pg.py "$MODEL" "$P" head
-for m in compact nohead; do
-    python retrieval_probe.py "$MODEL" "$P" "$m" --head
-done
-"$SOLVER_PYTHON" report_head.py "$P"

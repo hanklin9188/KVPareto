@@ -7,7 +7,7 @@ import triton.language as tl
 from nanovllm.utils.context import get_context
 
 from .kernels import Reader
-from .packing import STREAM_MENU, PackedCache
+from .packing import PackedCache
 
 
 @triton.jit
@@ -25,7 +25,6 @@ def _pack(
     off = ci * 256 * R
     if BITS == 16:
         tl.store(Codes + off + t[:, None] * R + r[None, :], z)
-        restored = z
     else:
         limit: tl.constexpr = (1 << (BITS - 1)) - 1
         if TOKEN:
@@ -51,8 +50,6 @@ def _pack(
                 Codes + off // 2 + t[:, None] * (R // 2) + j[None, :],
                 (lo & 15) | ((hi & 15) << 4),
             )
-        restored = (q.to(tl.float32) * broadcast).to(tl.bfloat16)
-    return restored
 
 
 @triton.jit
@@ -70,20 +67,12 @@ def _seal(
     Codes,
     Scales,
     Offsets,
-    Ranks,
-    Mean,
-    Encoder,
-    Decoder,
-    Basis,
-    Features,
+    Packed,
     KS: tl.constexpr,
     VS: tl.constexpr,
     P: tl.constexpr,
     E: tl.constexpr,
-    R: tl.constexpr,
-    BASE: tl.constexpr,
     BITS: tl.constexpr,
-    EPS: tl.constexpr,
 ):
     # Prefill loads from packed QKV. On rollover load only the previous tail.
     b, h = tl.program_id(0), tl.program_id(1)
@@ -122,7 +111,7 @@ def _seal(
             ) * 32768
             tl.store(Edges + edge + t[:, None] * 128 + d[None, :], v)
             idx = (slot * 8 + h) * P + page
-            tl.store(Ranks + idx, 0)
+            tl.store(Packed + idx, 0)
             tl.store(Offsets + idx, edge)
             return
     else:
@@ -145,38 +134,9 @@ def _seal(
     ci = (slot * 8 + h) * (P - E) + page - 1
     if KB != 16:
         _pack(k, KeyCodes, KeyScales, ci, t, d, 128, KB)
-    if R == 128:
-        _pack(v, Codes, Scales, ci, t, d, 128, BITS, True)
-        tl.store(Offsets + idx, ci * 32768)
-        tl.store(Ranks + idx, 128)
-    else:
-        mu = tl.sum(v.to(tl.float32), 0) * (1.0 / 256)
-        tl.store(Mean + idx * 128 + d, mu)
-        x = v.to(tl.float32) - mu[None, :]
-        r = tl.arange(0, R)
-        enc = tl.load(Encoder + (h * 128 + d[:, None]) * R + r[None, :])
-        z = tl.dot(x.to(tl.bfloat16), enc).to(tl.bfloat16)
-        off = ci * 256 * R
-        restored = _pack(z, Codes, Scales, ci, t, r, R, BITS)
-        tl.store(Offsets + idx, off)
-        tl.store(Ranks + idx, R)
-        if Features is not None:
-            # Difference of squared projection errors for base and corrected pages.
-            u = tl.arange(0, 32)
-            basis = tl.load(Basis + d[:, None] * 32 + u[None, :])
-            dec = tl.load(Decoder + (h * R + r[:, None]) * 128 + d[None, :]).to(
-                tl.bfloat16
-            )
-            base = tl.where(r[None, :] < BASE, restored, 0.0).to(tl.bfloat16)
-            e0 = x - tl.dot(base, dec)
-            e1 = x - tl.dot(restored, dec)
-            a0 = tl.dot(e0.to(tl.bfloat16), basis)
-            a1 = tl.dot(e1.to(tl.bfloat16), basis)
-            tl.store(Features + idx * 33 + u, tl.sum(a0 * a0 - a1 * a1, 0) / 256)
-            tl.store(
-                Features + idx * 33 + 32,
-                EPS * tl.sum(tl.sum(e0 * e0 - e1 * e1, 1), 0) / 256,
-            )
+    _pack(v, Codes, Scales, ci, t, d, 128, BITS, True)
+    tl.store(Offsets + idx, ci * 32768)
+    tl.store(Packed + idx, 1)
 
 
 @triton.jit
@@ -187,7 +147,7 @@ def _write(
     Keys,
     Edges,
     Offsets,
-    Ranks,
+    Packed,
     Lengths,
     KS: tl.constexpr,
     VS: tl.constexpr,
@@ -215,25 +175,17 @@ def _write(
         ring = tl.where(page == 0, 0, 1 + (page - 1) % (E - 1))
         h = tl.arange(0, 8)
         tl.store(Offsets + (b * 8 + h) * P + page, ((b * 8 + h) * E + ring) * 32768)
-        tl.store(Ranks + (b * 8 + h) * P + page, 0)
+        tl.store(Packed + (b * 8 + h) * P + page, 0)
 
 
 class StreamWindow:
-    def __init__(
-        self, cfg, geo, head, opt, slots, key_bits=16, value_bits=None, delay_pages=0
-    ):
+    def __init__(self, cfg, slots, key_bits, value_bits, delay_pages=0):
         b, p = cfg.max_num_seqs, cfg.max_model_len // 256
-        base, r, budget = STREAM_MENU[opt]
         edges = 2 + delay_pages
-        if not 2 <= edges < p or (delay_pages and budget):
+        if not 2 <= edges < p:
             raise ValueError("Unsupported history window")
-        bits = value_bits or cfg.metric_bits
+        bits = value_bits
         self.slots = slots
-        self.encoder = (
-            None if r == 128 else geo["encoder"][:, :, :r].bfloat16().contiguous()
-        )
-        self.basis = head["basis"].bfloat16().contiguous() if budget else None
-        self.eps = head.get("eps", 0.0)
 
         def zeros(*shape, dtype=torch.float32):
             return torch.zeros(shape, device="cuda", dtype=dtype)
@@ -244,21 +196,11 @@ class StreamWindow:
             zeros(b, 8, edges, 256, 128, dtype=bf),
             zeros(b, 8, p, dtype=torch.int64),
             zeros(b, 8, p, dtype=torch.int32),
-            zeros(0) if r == 128 else geo["decoder"][:, :r].contiguous(),
-            zeros(0) if r == 128 else zeros(b, 8, p, 128),
-            torch.ones(b, 8, p, device="cuda", dtype=torch.float32),
-            zeros(b, 8, p),
-            p * 256,
-            8,
-            128,
-            p,
-            256,
-            base,
-            r,
-            has_bounds=False,
+            pages=p,
             edges=edges,
+            key_bits=key_bits,
+            bits=bits,
         )
-        c.key_bits = key_bits
         if key_bits != 16:
             c.key_codes = zeros(
                 b,
@@ -269,27 +211,19 @@ class StreamWindow:
                 dtype={8: torch.int8, 4: torch.uint8}[key_bits],
             )
             c.key_scales = zeros(b, 8, p - edges, 128)
-        c.bits = bits
         c.codes = zeros(
             b,
             8,
             p - edges,
             256,
-            r // 2 if bits == 4 else r,
+            64 if bits == 4 else 128,
             dtype={16: bf, 8: torch.int8, 4: torch.uint8}[bits],
         )
-        c.scales = zeros(b, 8, p - edges, 256 if r == 128 else r) if bits < 16 else None
-        route = (head["weight"], zeros(b * 8, p, 33)) if budget else None
+        c.scales = zeros(b, 8, p - edges, 256) if bits < 16 else None
         self.reader = Reader(
             c,
             zeros(b, 16, 128, dtype=bf),
             torch.full((b,), p * 256, device="cuda", dtype=torch.int32),
-            budget,
-            0.0,
-            mode="utility" if budget else "mass",
-            routing=route,
-            tensor_core=True,
-            fused=(r == 128),
         )
 
     def seal(self, k, v, cu, lengths):
@@ -310,20 +244,12 @@ class StreamWindow:
             c.codes,
             c.scales,
             c.offsets,
-            c.ranks,
-            c.mean,
-            self.encoder,
-            c.decoder,
-            self.basis,
-            reader.features,
+            c.packed,
             k.stride(0),
             v.stride(0),
             c.pages,
             c.edges,
-            c.max_rank,
-            c.base_rank,
             c.bits,
-            self.eps,
             num_warps=8,
         )
 
@@ -341,7 +267,7 @@ class StreamWindow:
             c.k,
             c.payload,
             c.offsets,
-            c.ranks,
+            c.packed,
             lengths,
             k.stride(0),
             v.stride(0),

@@ -3,13 +3,11 @@
 import json
 import subprocess
 import sys
-import tempfile
 from html import escape
 from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import pymupdf
 import typst
 
 HERE = Path(__file__).resolve().parent
@@ -107,13 +105,13 @@ def architecture():
     g.text(34, 46, "01    OFFLINE     /     Choose one format per layer", 25, BLUE, 700)
     for i, (a, b, c) in enumerate(
         [
-            ("Calibration", "Validation queries", "50 options × 28 layers"),
+            ("Calibration", "Validation queries", "17 options × 28 layers"),
             (
                 "Score candidates",
-                "Metric Head + output error",
+                "Output error or Fisher",
                 "Bytes + GPU reader time",
             ),
-            ("Solve budgets", "MILP selects K bits, V bits,", "rank and recent pages"),
+            ("Solve budgets", "MILP selects K bits, V bits,", "and recent pages"),
         ]
     ):
         x = 34 + i * 391
@@ -247,21 +245,5 @@ def main():
         format="svg",
         root=str(ROOT),
     )
-    with tempfile.TemporaryDirectory() as tmp:
-        for _ in range(2):
-            subprocess.run(
-                [
-                    "pdflatex",
-                    "-halt-on-error",
-                    "-interaction=batchmode",
-                    HERE / "metric.tex",
-                ],
-                cwd=tmp,
-                check=True,
-            )
-        with pymupdf.open(Path(tmp) / "metric.pdf") as pdf:
-            (OUT / "metric.svg").write_text(pdf[0].get_svg_image())
-
-
 if __name__ == "__main__":
     main()

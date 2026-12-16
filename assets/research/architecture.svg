@@ -4,17 +4,17 @@
 <rect x="34" y="69" width="348" height="123" rx="13" fill="#E4EBFE"/>
 <text x="54" y="106" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Calibration</text>
 <text x="54" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Validation queries</text>
-<text x="54" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">50 options × 28 layers</text>
+<text x="54" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">17 options × 28 layers</text>
 <path d="M387 131h32m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
 <rect x="425" y="69" width="348" height="123" rx="13" fill="#E4EBFE"/>
 <text x="445" y="106" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Score candidates</text>
-<text x="445" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Metric Head + output error</text>
+<text x="445" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Output error or Fisher</text>
 <text x="445" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">Bytes + GPU reader time</text>
 <path d="M778 131h32m-9 -8l9 8 -9 8" stroke="#445F77" stroke-width="3" fill="none" stroke-linejoin="round"/>
 <rect x="816" y="69" width="348" height="123" rx="13" fill="#E4EBFE"/>
 <text x="836" y="106" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#10253D">Solve budgets</text>
 <text x="836" y="141" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">MILP selects K bits, V bits,</text>
-<text x="836" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">rank and recent pages</text>
+<text x="836" y="170" text-anchor="start" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#10253D">and recent pages</text>
 <path d="M990 192v63m-8 -9l8 9 8 -9" stroke="#395BB5" stroke-width="3" fill="none" stroke-linejoin="round"/>
 <text x="34" y="245" text-anchor="start" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#007967">02    ONLINE     /     Stream into fixed GPU buffers</text>
 <rect x="34" y="268" width="255" height="181" rx="12" fill="white"/>

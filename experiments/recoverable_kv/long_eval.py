@@ -12,7 +12,6 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 import torch
-
 from nanovllm import LLM, SamplingParams
 
 
@@ -98,7 +97,7 @@ def main():
     if sys.argv[4:] and not passage_only:
         raise ValueError("Expected --passage-only")
     folder = Path(folder)
-    path = folder / ("checkpoint" if mode == "mixed" else mode)
+    path = folder / mode
     llm = LLM(
         model,
         max_model_len=16384,

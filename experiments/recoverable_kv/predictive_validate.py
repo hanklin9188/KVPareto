@@ -7,9 +7,10 @@ import sys
 from pathlib import Path
 
 import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
 from corpus_eval import encode
 from snapshot import tokens_from_file
-from transformers import AutoModelForCausalLM, AutoTokenizer
 
 WIDTHS = ((8, 8), (8, 4), (4, 8))
 
@@ -30,7 +31,7 @@ def measure(model, ids):
                 buf = getattr(layer, name).contiguous().clone()
                 setattr(layer, name, buf)
                 pages.append(buf[0, :, 256:stop].view(8, -1, 256, 128))
-            k, v = encode(*pages, {}, 128, *widths)
+            k, v = encode(*pages, *widths)
             pages[0].copy_(k)
             pages[1].copy_(v)
         logits = model(

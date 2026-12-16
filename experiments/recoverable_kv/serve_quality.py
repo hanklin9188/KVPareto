@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 
 import torch
+from nanovllm import LLM, SamplingParams
+
 from serving_modes import MODES, resolve
 from snapshot import tokens_from_file
-
-from nanovllm import LLM, SamplingParams
 
 
 @torch.inference_mode()
@@ -29,9 +29,7 @@ def main():
         max_model_len=n,
         max_num_batched_tokens=b * n,
         metric_cache=None if args.mode == "dense" else str(folder),
-        metric_mma=args.mode == "kl_mma",
         metric_stream=stream,
-        metric_bits=int(args.mode[6:]) if args.mode.startswith("stream") else 16,
     )
     measure_quality(args, llm)
 

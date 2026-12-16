@@ -12,11 +12,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import torch
 from flash_attn import flash_attn_func
-from safetensors.torch import load_file
+from nanovllm.recoverable.serving import read_plan
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb
-
-from nanovllm.recoverable.packing import STREAM_MENU
 
 
 def quant(x, bits):
@@ -27,15 +25,8 @@ def quant(x, bits):
     return (((x.float() / scale + 0.5).floor().clamp(-limit, limit)) * scale).bfloat16()
 
 
-def encode(k, v, g, r, kb, vb):
-    # [heads, pages, 256, dim]
-    if r == 128:
-        return quant(k, kb), quant(v.transpose(-1, -2), vb).transpose(-1, -2)
-    mu = v.float().mean(-2, keepdim=True)
-    x = (v.float() - mu).bfloat16()
-    z = x @ g["encoder"][:, None, :, :r].bfloat16()
-    decoded = quant(z, vb) @ g["decoder"][:, None, :r].bfloat16()
-    return quant(k, kb), (decoded.float() + mu).bfloat16()
+def encode(k, v, kb, vb):
+    return quant(k, kb), quant(v.transpose(-1, -2), vb).transpose(-1, -2)
 
 
 def forward(self, hidden_states, position_embeddings, **kwargs):
@@ -51,13 +42,12 @@ def forward(self, hidden_states, position_embeddings, **kwargs):
     out = []
     stop = ((n - 1) // 256) * 256
     if self.codec and stop >= 512:
-        g, r, kb, vb = self.codec
+        kb, vb = self.codec
 
         def pages(a):
             return a[0, 256:stop].view(-1, 256, 8, 128).permute(2, 0, 1, 3)
 
-        codec_fn = getattr(self, "codec_fn", encode)
-        ck, cv = codec_fn(pages(k), pages(v), g, r, kb, vb)
+        ck, cv = encode(pages(k), pages(v), kb, vb)
     for start in range(0, n, 256):
         end = min(n, start + 256)
         out.append(
@@ -73,27 +63,12 @@ def forward(self, hidden_states, position_embeddings, **kwargs):
 
 
 def configure(model, path, mode):
-    if mode != "dense":
-        config = json.loads((path / "allocation.json").read_text())
-        tensors = load_file(path / "codec.safetensors", device="cuda")
-    for i, layer in enumerate(model.model.layers):
+    plan = read_plan(path) if mode != "dense" else [(0, 16, 16, 0)] * 28
+    for layer, (opt, k, v, delay) in zip(model.model.layers, plan, strict=True):
         a = layer.self_attn
         a.forward = types.MethodType(forward, a)
-        a.codec = None
-        a.delay_pages = 0
-        if mode != "dense" and (opt := config["plan"][i]):
-            _, r, budget = STREAM_MENU[opt]
-            assert not budget, "blocked evaluator requires fixed rank"
-            a.delay_pages = config.get("delay_pages", [0] * 28)[i]
-            g = (
-                {}
-                if r == 128
-                else {x: tensors[f"{i}.{x}"] for x in ("encoder", "decoder")}
-            )
-            kb, vb = config["key_bits"][i], config["value_bits"][i]
-            if mode == "vonly":
-                kb = 16
-            a.codec = g, r, kb, vb
+        a.codec = (k, v) if opt else None
+        a.delay_pages = delay
 
 
 def corpora(data, folder, tok):
@@ -126,11 +101,7 @@ def main():
         .cuda()
         .eval()
     )
-    configure(
-        model,
-        folder / ("checkpoint" if mode in ("dense", "mixed", "vonly") else mode),
-        mode,
-    )
+    configure(model, folder / mode, mode)
     report = {}
     for name, docs, window in corpora(Path(data), folder, tok):
         counts = []

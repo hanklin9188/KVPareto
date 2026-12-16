@@ -19,7 +19,6 @@ def intervals(report):
         ("adaptive", "dense"),
         ("compact", "dense"),
         ("adaptive", "projected"),
-        ("metric_full", "projected"),
     ]:
         delta = [a - b for a, b in zip(losses[mode], losses[baseline], strict=True)]
         samples = sorted(

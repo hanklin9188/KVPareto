@@ -38,7 +38,7 @@ if __name__ == "__main__":
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
     sources = json.loads(
-        (Path(__file__).parent / "results/mixed/sources.json").read_text()
+        (Path(__file__).parent / "results/full/sources.json").read_text()
     )
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         jobs = [

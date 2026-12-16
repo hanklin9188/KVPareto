@@ -7,19 +7,16 @@ from statistics import median
 from time import perf_counter
 
 import torch
-
 from nanovllm import LLM, SamplingParams
 
 
 def main():
     folder = Path(sys.argv[2])
-    bits = "mixed" if sys.argv[3] == "mixed" else int(sys.argv[3])
     llm = LLM(
         sys.argv[1],
         metric_cache=str(folder),
         metric_stream=True,
-        metric_bits=16 if bits == "mixed" else bits,
-        max_model_len=1024,
+        max_model_len=1536,
         max_num_seqs=2,
         max_num_batched_tokens=2048,
     )
@@ -30,7 +27,7 @@ def main():
     ]
     params = [SamplingParams(max_tokens=m, ignore_eos=True) for _, m in cases]
     try:
-        llm.add_request([10] * 1024, SamplingParams(max_tokens=2))
+        llm.add_request([10] * 1536, SamplingParams(max_tokens=2))
         raise AssertionError("overflow admitted")
     except ValueError:
         assert llm.is_finished()
@@ -130,7 +127,7 @@ def main():
             torch.cuda.synchronize()
             trials[fn.__name__].append(perf_counter() - t)
     result = {
-        "bits": bits,
+        "plan": folder.name,
         "requests": cases,
         "agreement": agreement,
         "same_prefill": same_prefill,
@@ -141,7 +138,9 @@ def main():
         },
     }
     print(result)
-    (folder.parent / f"continuous_{bits}.json").write_text(json.dumps(result, indent=2))
+    (folder.parent / f"continuous_{folder.name}.json").write_text(
+        json.dumps(result, indent=2)
+    )
 
 
 if __name__ == "__main__":

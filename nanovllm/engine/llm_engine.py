@@ -44,32 +44,15 @@ class LLMEngine:
     def add_request(self, prompt: str | list[int], sampling_params: SamplingParams):
         if isinstance(prompt, str):
             prompt = self.tokenizer.encode(prompt)
-        if self.metric_config and self.metric_config.metric_stream:
+        if self.metric_config:
             if (not prompt or type(sampling_params.max_tokens) is not int
                     or sampling_params.max_tokens < 1
                     or len(prompt) + sampling_params.max_tokens - 1 > self.metric_config.max_model_len):
                 raise ValueError("Request exceeds the streaming KV window or has invalid lengths")
-        elif self.metric_config:
-            cfg = self.metric_config
-            queued = self.scheduler.waiting
-            if self.scheduler.running or len(queued) >= cfg.max_num_seqs:
-                raise ValueError("Metric cache only accepts one fixed batch at a time")
-            if not (type(sampling_params.max_tokens) is int
-                    and cfg.max_model_len - 256 <= len(prompt) < cfg.max_model_len
-                    and 1 <= sampling_params.max_tokens <= cfg.max_model_len - len(prompt) + 1):
-                raise ValueError("Metric cache requires all decode writes in the final page")
-            if cfg.max_num_seqs > 1 and not sampling_params.ignore_eos:
-                raise ValueError("Batched metric cache requires ignore_eos=True")
-            if queued and (len(queued[0]), queued[0].max_tokens) != (len(prompt), sampling_params.max_tokens):
-                raise ValueError("Metric batch needs equal prompt and generation lengths")
-            self.scheduler.block_manager.hash_to_block_id.clear()
         seq = Sequence(prompt, sampling_params)
         self.scheduler.add(seq)
 
     def step(self):
-        if (self.metric_config and not self.metric_config.metric_stream
-                and self.scheduler.waiting and len(self.scheduler.waiting) != self.metric_config.max_num_seqs):
-            raise ValueError("Metric cache requires exactly max_num_seqs requests")
         seqs, is_prefill = self.scheduler.schedule()
         num_tokens = sum(seq.num_scheduled_tokens for seq in seqs) if is_prefill else -len(seqs)
         token_ids = self.model_runner.call("run", seqs, is_prefill)
@@ -92,8 +75,6 @@ class LLMEngine:
         if self.metric_config:
             if not self.is_finished() or len(sampling_params) != len(prompts):
                 raise ValueError("Use generate on an idle engine with matching sampling parameters")
-            if not self.metric_config.metric_stream and len(prompts) != self.metric_config.max_num_seqs:
-                raise ValueError("Supply a full fixed batch or enable metric_stream")
         try:
             for prompt, sp in zip(prompts, sampling_params):
                 self.add_request(prompt, sp)

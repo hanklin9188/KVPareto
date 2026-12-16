@@ -6,14 +6,13 @@ import sys
 from pathlib import Path
 
 import torch
-from corpus_eval import encode, quant
 from flash_attn import flash_attn_func
-from retrieval_probe import CAL, digit_ids, probes
-from snapshot import tokens_from_file
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb
 
-from nanovllm.recoverable.packing import STREAM_MENU
+from corpus_eval import encode, quant
+from retrieval_probe import CAL, digit_ids, probes
+from snapshot import tokens_from_file
 
 ROOT = Path(__file__).parent / "results/full"
 
@@ -77,7 +76,7 @@ def linearize(model, ids, digits, gold):
 
 
 @torch.no_grad()
-def deltas(trace, geo, options):
+def deltas(trace, options):
     q, k, v = trace
 
     def attn(keys, values):
@@ -102,7 +101,7 @@ def deltas(trace, geo, options):
         if (opt, vb, delay) not in values:
             vt = v.clone()
             part = vt[0, 256:stop].view(-1, 256, 8, 128).permute(2, 0, 1, 3)
-            _, restored = encode(part, part, geo, STREAM_MENU[opt][1], 16, vb)
+            _, restored = encode(part, part, 16, vb)
             part.copy_(restored)
             values[opt, vb, delay] = vt
         out.append(attn(keys[kb, delay], values[opt, vb, delay]) - dense)
@@ -122,10 +121,8 @@ def main():
         .eval()
         .requires_grad_(False)
     )
-    geos = torch.load(
-        root.parent / "kl/metric_geo.pt", map_location="cuda", weights_only=True
-    )
-    raw = (ROOT / "candidates.json").read_bytes()
+    table = root / "candidates.json"
+    raw = (table if table.exists() else ROOT / "candidates.json").read_bytes()
     rows = json.loads(raw)["rows"]
     digits = digit_ids(tok)
     wiki = tokens_from_file(
@@ -144,8 +141,8 @@ def main():
     for i, ids, gold in cases:
         traces, g, meta = linearize(model, ids, digits, gold)
         shifts = []
-        for layer, (tr, geo, row) in enumerate(zip(traces, geos, rows, strict=True)):
-            e = deltas(tr, geo, row)
+        for layer, (tr, row) in enumerate(zip(traces, rows, strict=True)):
+            e = deltas(tr, row)
             shifts.append(g[:, layer] @ e.T)
         shift = torch.stack(shifts, 1)
         assert torch.isfinite(shift).all() and (shift[:, :, 0] == 0).all()

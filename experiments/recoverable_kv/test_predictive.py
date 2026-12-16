@@ -1,10 +1,11 @@
 """Small exact oracles for the three-budget selection problem."""
 
 import itertools
+import json
 import unittest
 
 from mixed_plan import solve
-from predictive_plan import metrics, search
+from predictive_plan import BASE, FIELDS, costs, metrics, search
 from retrieval_audit import audit, bound
 
 
@@ -27,6 +28,26 @@ def row():
 
 
 class TestPlan(unittest.TestCase):
+    def test_published_layouts(self):
+        folder = BASE.parent / "predictive"
+        rows = costs(folder)
+        self.assertEqual(len(rows), 28)
+        expected = {(0, 16, 16, 0)} | {
+            (7, k, v, delay)
+            for k, v, delay in itertools.product((4, 8, 16), (4, 8, 16), (0, 3))
+            if (k, v) != (16, 16)
+        }
+        for layer in rows:
+            self.assertEqual(len(layer), len(expected))
+            self.assertEqual(
+                {(x["opt"], x["k"], x["v"], x["delay"]) for x in layer}, expected
+            )
+        for mode, plan in zip(
+            ("predictive", "guarded"), search(rows, 0.60, 0.78), strict=True
+        ):
+            saved = json.loads((folder / mode / "allocation.json").read_text())
+            self.assertEqual(saved, {key: plan[key] for key in FIELDS})
+
     def test_oracle(self):
         rows = [row(), row()]
         raw, guard = search(rows, 0.6, 0.6, 7.0)

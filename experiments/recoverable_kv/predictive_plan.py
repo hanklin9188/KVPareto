@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+
 from mixed_plan import solve
 
 BASE = Path(__file__).parent / "results/full"
@@ -13,7 +14,8 @@ FIELDS = ("plan", "key_bits", "value_bits", "delay_pages")
 
 
 def costs(root):
-    raw = (BASE / "candidates.json").read_bytes()
+    table = root / "candidates.json"
+    raw = (table if table.exists() else BASE / "candidates.json").read_bytes()
     rows = json.loads(raw)["rows"]
     data = json.loads((root / "sensitivities.json").read_text())
     if data["table_sha256"] != hashlib.sha256(raw).hexdigest():

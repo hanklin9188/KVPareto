@@ -1,18 +1,18 @@
-"""Render the risk experiment and the matched score ablation from raw measurements."""
+"""Render the risk experiment from raw measurements."""
 
 import sys
 from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from report_head import main as head_report
+
 from report_predictive import evaluate
 
 
 def main(root, out):
     study = evaluate(root)
     modes = study["modes"]
-    ablation = head_report(root)
+
     mpl.rcParams.update(
         {
             "svg.hashsalt": "kv-risk",
@@ -20,8 +20,8 @@ def main(root, out):
             "text.color": "#10253D",
         }
     )
-    fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), facecolor="#F5F8FC")
-    fig.subplots_adjust(left=0.103, right=0.975, bottom=0.19, top=0.71, wspace=0.58)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), facecolor="#F5F8FC")
+    fig.subplots_adjust(left=0.15, right=0.975, bottom=0.19, top=0.71, wspace=0.58)
     fig.text(
         0.025,
         0.88,
@@ -49,26 +49,11 @@ def main(root, out):
             ax.text(
                 v + 0.001, 2 - i, f"{v:.4f}", va="center", fontsize=11, weight="bold"
             )
-    ax = axes[2]
-    ax.set_title("Metric Head effect on PPL", fontsize=14, weight="bold")
-    pg = ablation["pg19"]
-    lo, hi = pg["paired_ci95_pct"]
-    point = pg["relative_pct"]
-    limit = 1.22 * max(abs(lo), abs(hi))
-    ax.set(xlim=(-limit, limit), ylim=(-1, 1))
-    ax.axis("off")
-    ax.axvline(0, ymin=0.22, ymax=0.84, color="#8E9CB2", ls="--")
-    ax.plot([lo, hi], [0, 0], lw=3, color="#395BB5")
-    ax.scatter([point], [0], s=100, color="#007967", zorder=5)
-    ax.text(point, 0.38, f"{point:+.4f}%", fontsize=13, weight="bold", ha="center")
-    for x in (lo, hi):
-        ax.text(x, -0.38, f"{x:+.4f}%", ha="center", fontsize=11)
     for x, label in zip(
-        (0.034, 0.36, 0.696),
+        (0.06, 0.54),
         (
             "16 calibration prompts",
             "64 test prompts   /   37 hits each",
-            "60 books   /   paired 95% interval",
         ),
         strict=True,
     ):

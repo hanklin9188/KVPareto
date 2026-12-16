@@ -1,6 +1,14 @@
 {
-  "c4.json.gz": "https://huggingface.co/datasets/allenai/c4/resolve/1588ec454efa1a09f29cd18ddd04fe05fc8653a2/en/c4-validation.00000-of-00008.json.gz",
-  "pg.parquet": "https://huggingface.co/datasets/emozilla/pg19/resolve/d2f3c93e25bc848bd62bec2aa27a6bec14f4faf4/data/test-00000-of-00001-29a571947c0b5ccc.parquet",
-  "long.zip": "https://huggingface.co/datasets/THUDM/LongBench/resolve/5e628be450b7e67fb7ae6e201bd6d8f7056f7672/data.zip",
-  "hella.parquet": "https://huggingface.co/datasets/Rowan/hellaswag/resolve/218ec52e09a7e7462a5400043bb9a69a41d06b76/data/validation-00000-of-00001.parquet"
+  "c4.json.gz": {
+    "url": "https://huggingface.co/datasets/allenai/c4/resolve/1588ec454efa1a09f29cd18ddd04fe05fc8653a2/en/c4-validation.00000-of-00008.json.gz",
+    "sha256": "1f25b6af12da84115301d4ee93ea5246c8fea5bb4a2008472794d95b917cc97f"
+  },
+  "pg.parquet": {
+    "url": "https://huggingface.co/datasets/emozilla/pg19/resolve/d2f3c93e25bc848bd62bec2aa27a6bec14f4faf4/data/test-00000-of-00001-29a571947c0b5ccc.parquet",
+    "sha256": "9aae5ddf035760257458cff08d2575d78a15f84eff867af7a87eff0681b01bfc"
+  },
+  "long.zip": {
+    "url": "https://huggingface.co/datasets/THUDM/LongBench/resolve/5e628be450b7e67fb7ae6e201bd6d8f7056f7672/data.zip",
+    "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+  }
 }
