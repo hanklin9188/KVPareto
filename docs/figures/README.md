@@ -6,8 +6,8 @@ KVPareto uses the committed benchmark files. Rendering needs no GPU or model wei
 
 | Figure | Source | What to check |
 |---|---|---|
-| [KVPareto headline](../../assets/research/overview.svg) | [Python SVG](build.py) | QC 31 vs Compact, native PPL, throughput and KV. The 64 cells encode the calibration decisions. |
-| [Throughput and KL](../../assets/research/frontier.svg) | [Matplotlib](frontier.py) | Process medians and cumulative KL from four sequences, sampled every eight positions. |
+| [KVPareto headline](../../assets/research/overview.svg) | [Python SVG](build.py) | QC 31 vs uncompressed BF16 CUDA Graph, end-to-end and decode throughput and resident KV. The 64 cells encode the calibration decisions. |
+| [Throughput and KL](../../assets/research/frontier.svg) | [Matplotlib](frontier.py) | One BF16 process and three per compressed layout. Cumulative KL from four sequences sampled every eight positions. BF16 self-KL is zero and omitted on the log scale. |
 | [Search workflow](../../assets/research/qc_pipeline.svg) | [Python SVG](build.py) | Candidate count, constraints, decision and native audit. |
 | [Feasibility map](../../assets/research/search.svg) | [LaTeX TikZ](search.tex) · [data and export](frontier.py) | Check every cell against all nine constraints. Highlight mask 13 and value 8. |
 | [Architecture](../../assets/research/architecture.svg) | [Python SVG](build.py) | Illustrative 256-token pages, with an extra three pages of recent context. |

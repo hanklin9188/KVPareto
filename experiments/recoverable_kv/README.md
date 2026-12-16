@@ -4,7 +4,7 @@
 
 ## Main result
 
-[Quality-constrained GPU search](QC.md) tests six interacting layer groups. QC 31 improves 8K throughput by 4.25% over Compact but misses the native PPL limit. [Mathematical derivation](QC_THEORY.md) · [Solver](qc_solve.py) · [Decision](results/qc/decision.json) · [Audit](results/qc/summary.json)
+[Quality-constrained GPU search](QC.md) tests six interacting layer groups. Against BF16 CUDA Graph at 8K, QC 31 gains 22.80% end-to-end throughput and 40.89% decode throughput while reducing resident KV by 49.11%. The incremental gain over Compact is 4.25% end-to-end, with PPL above the Compact-relative limit. [Mathematical derivation](QC_THEORY.md) · [Solver](qc_solve.py) · [Decision](results/qc/decision.json) · [Audit](results/qc/summary.json)
 
 ![Native performance and cumulative KL](../../assets/research/frontier.svg)
 

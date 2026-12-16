@@ -121,6 +121,7 @@ def report(root):
                 profile["batch"],
                 len(profile["samples"]),
             ) == (mode, 8192, 4, 4)
+            assert profile["capture_s"] > 0
             assert profile["kv_bytes"] == (table[key]["bytes"] if key else FULL)
             for sample in profile["samples"]:
                 assert math.isclose(sample["total_s"] * sample["tps"], 512)
@@ -156,6 +157,13 @@ def report(root):
     return {
         "holdout": holdout,
         "native": native,
+        "qc_change_pct": {
+            base: {
+                k: 100 * (x[k] / native[base][k] - 1)
+                for k in ("tps", "decode_tps", "MiB", "p95_ms", "ppl")
+            }
+            for base in ("dense", "compact")
+        },
         "release_gate": gate,
         "cuts": cuts,
         "routing_model": exposure(native, holdout, d["robust"]),
@@ -164,6 +172,7 @@ def report(root):
 
 def plot(root, result, path):
     import matplotlib.pyplot as plt
+
     plt.rcParams["svg.hashsalt"] = "qc-kv"
 
     from qc_solve import approximation
@@ -221,17 +230,20 @@ def plot(root, result, path):
             weight="bold",
             arrowprops={"arrowstyle": "-"},
         )
-    right.set_yticks([2, 1, 0], ["Compact", "QC " + choice["robust"], "GPU Tight"])
+    right.set_yticks(
+        [3, 2, 1, 0], ["BF16", "Compact", "QC " + choice["robust"], "GPU Tight"]
+    )
     right.set_xlim(0, 460)
     right.set_xlabel("End-to-end throughput  /  tok/s")
     for y, mode, c in [
-        (2, "compact", "#6683a9"),
-        (1, "qc", "#007867"),
+        (3, "dense", "#768BA3"),
+        (2, "compact", "#007967"),
+        (1, "qc", "#395BB5"),
         (0, "gpu_tight", "#b25743"),
     ]:
         v = result["native"][mode]
         right.barh(y, v["tps"], 0.42, color=c)
-        right.scatter(v["replicates"], [y + 0.33] * 3, color=c, s=18)
+        right.scatter(v["replicates"], [y + 0.33] * len(v["replicates"]), color=c, s=18)
         right.text(v["tps"] + 9, y, f"{v['tps']:.1f}", va="center", weight="bold")
     fig.savefig(path, metadata={"Date": None})
     path.write_text("\n".join(x.rstrip() for x in path.read_text().splitlines()) + "\n")

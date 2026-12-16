@@ -1,22 +1,25 @@
-<img src="assets/research/overview.svg" width="100%" alt="KVPareto。8K 下 QC 31 相對 Compact 的吞吐提高 4.25%，常駐 KV 減少 14.02%，原生 PPL 增加 0.694%。">
+<img src="assets/research/overview.svg" width="100%" alt="KVPareto · 8K 下 QC 31 相對 BF16 CUDA Graph 的端到端吞吐提高 22.80%，解碼吞吐提高 40.89%，常駐 KV 減少 49.11%。">
 
 [English](README.md) · [本機執行](#本機執行) · [研究索引](experiments/recoverable_kv) · [原始數據](experiments/recoverable_kv/results) · [繪圖原始碼](docs/figures)
 
 ## KVPareto · 在品質限制下選擇 KV 配置
 
-**能否在保留 Compact 品質的同時，提高 CUDA Graph 推論吞吐？** KVPareto 基於 [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm)，量測跨層壓縮的交互作用，把不合格的組合轉成線性限制，再用混合整數線性規劃（MILP）選出記憶體預算內預估 GPU 耗時最低的配置。
+**相較原生 BF16 CUDA Graph，QC 31 將端到端吞吐從 271.2 提升至 333.1 tok/s。** 兩者均使用同一份 [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) 分支與 CUDA Graph 重播。基準保留未壓縮的 BF16 K、V，KVPareto 則離線選擇層群配置，並用融合 Triton 核心打包 KV 頁面。
 
-| 8K · Batch 4 | 端到端吞吐 ↑ | KV MiB ↓ | 原生 KL ↓ | 檢索流失 ↓ |
-|---|---:|---:|---:|---:|
-| Compact · 基準 | 319.5 tok/s | 2,121 | 0.00130 | 0/78 |
-| **QC 31 · 聯合搜尋** | **333.1 tok/s** | **1,824** | **0.00159** | **3/78** |
-| GPU Tight · 速度最高 | 382.3 tok/s | 1,075 | 0.08272 | 41/78 |
+| 8K · Batch 4 | 端到端吞吐 ↑ | 解碼吞吐 ↑ | KV MiB ↓ | 原生 PPL ↓ | KL ↓ |
+|---|---:|---:|---:|---:|---:|
+| BF16 CUDA Graph | 271.2 tok/s | 432.7 tok/s | 3,584 | 16.6579 | 0 |
+| Compact | 319.5 tok/s | 568.1 tok/s | 2,121 | 16.6195 | 0.00130 |
+| **QC MILP · 31** | **333.1 tok/s** | **609.6 tok/s** | **1,824** | **16.7349** | **0.00159** |
+| GPU Tight | 382.3 tok/s | 804.6 tok/s | 1,075 | 17.8501 | 0.08272 |
 
-<img src="assets/research/frontier.svg" width="100%" alt="左圖比較三輪端到端吞吐，右圖顯示 128 個預測位置的累積平均 KL。GPU Tight 最終達 0.08272，超過 0.002 上限。">
+<img src="assets/research/frontier.svg" width="100%" alt="BF16 CUDA Graph 端到端吞吐為 271.2 tok/s，QC 31 達 333.1 tok/s，相對 BF16 的最終平均 KL 為 0.00159。">
 
-左圖圓點為三個程序各自的中位數，長條取三者中位數。右圖以對數刻度呈現四條固定序列的累積平均 KL，每八個預測位置取樣一次。虛線是最終平均值的上限。檢索測試另取 LongBench 128 題，計算 Compact 答對的 78 題中有多少流失。
+[BF16](experiments/recoverable_kv/results/qc/serving_8192_4_dense.json) 測一個獨立程序，其餘各三個。圓點為各程序暖機後三次計時的中位數，長條再取程序間中位數。每筆請求輸入 8,064、輸出 128 tokens，計時包含 prefill、打包與解碼，排除 graph capture。右圖呈現四條固定序列的累積平均 KL。BF16 對自身的 KL 為零，無法畫在對數軸上。[QC 31 紀錄](experiments/recoverable_kv/results/qc/serving_8192_4_qc.json) · [比較數據](experiments/recoverable_kv/results/qc/summary.json)
 
-**GPU Tight 最快，但流失 41 題。QC 31 只流失 3 題**，相對 Compact 吞吐提高 4.25%，KV 減少 14.02%。不過原生 PPL 增幅 0.694% 超過 0.5% 目標，檢索流失率的單側 95% 上界 9.64% 也高於 5%。建議先以 Compact 作為實測起點。
+**系統與配置的收益分開看。** 相對 BF16 的 22.80% 提升來自整套快取設計。以已經壓縮的 Compact 為對照，QC 31 再提高 4.25% 吞吐，常駐 KV 再減少 14.02%。
+
+**品質限制。** 原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，未能同時滿足兩者的 0.5% 上限。128 題檢索中，Compact 答對 78 題，QC 31 流失其中 3 題，GPU Tight 流失 41 題。QC 31 流失率的單側 95% 上界 9.64% 高於 5% 目標。本輪未測 BF16 檢索。
 
 ## 為什麼要量測跨層交互作用？
 

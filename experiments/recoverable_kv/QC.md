@@ -4,11 +4,13 @@
 
 [理論與證明](QC_THEORY.md) · [配置](qc_design.py) · [求解器](qc_solve.py) · [校準](results/qc/cal.json) · [決策](results/qc/decision.json) · [留出測試](results/qc/test.json) · [結果摘要](results/qc/summary.json)
 
-**維持 Compact 作為預設。** 配置 31 減少 14.02% 常駐 KV，端到端吞吐增加 4.25%。它只取得 GPU Tight 相對 Compact 額外吞吐的 21.63%，原生 PPL 也超過預算。這次最有用的發現是如何辨認單層成本加總會錯過的品質交互作用。
+**QC 31 相對原生 BF16 CUDA Graph 的端到端吞吐提高 22.80%，解碼吞吐提高 40.89%，常駐 KV 減少 49.11%。** [同輪 BF16 紀錄](results/qc/serving_8192_4_dense.json)與 [QC 31 紀錄](results/qc/serving_8192_4_qc.json)皆使用 CUDA Graph。[基準路徑](serve_bench.py)使用同一分支的 dense 模式，關閉壓縮。P95 解碼步耗時由 9.60 降到 6.94 ms，減少 27.70%。
 
-![左圖比較一階預測與校準實測 KL，右圖列出三輪原生端到端吞吐](../../assets/research/qc.svg)
+以 Compact 隔離既有壓縮帶來的收益後，QC 31 另外提高 4.25% 吞吐並減少 14.02% 常駐 KV。原生 PPL 相對 BF16 增加 0.462%，相對 Compact 增加 0.694%，因此保留較嚴格的原始品質判定，仍建議先用 Compact。
 
-左圖虛線是 KL 上限，顏色依所有限制共同判定。右圖圓點是各程序的中位數，長條是三個中位數的中位數。兩圖使用不同評估流程。
+![左圖比較一階預測與校準實測 KL，右圖比較原生 BF16 CUDA Graph 與三組壓縮方案](../../assets/research/qc.svg)
+
+左圖虛線是 KL 上限，顏色依所有限制共同判定。右圖圓點是各程序的中位數，長條取各程序中位數的中位數，BF16 一個程序，其餘各三個。兩圖使用不同評估流程。
 
 ## 選擇流程
 

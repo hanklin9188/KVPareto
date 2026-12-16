@@ -15,10 +15,21 @@ from qc_solve import (
     optimize,
     vector,
 )
-from report_qc import upper
+from report_qc import report, upper
 
 
 class TestQC(unittest.TestCase):
+    def test_published_baselines(self):
+        result = report(ROOT / "qc")
+        changes = result["qc_change_pct"]
+        dense = changes["dense"]
+        for key, expected in (("tps", 22.80), ("decode_tps", 40.89), ("MiB", -49.11)):
+            self.assertAlmostEqual(dense[key], expected, places=2)
+        self.assertAlmostEqual(changes["compact"]["tps"], 4.25, places=2)
+        self.assertLess(dense["ppl"], 0.5)
+        self.assertGreater(changes["compact"]["ppl"], 0.5)
+        self.assertFalse(result["release_gate"])
+
     def test_interactions(self):
         v = np.random.default_rng(42).normal(size=(COUNT, 3))
         np.testing.assert_allclose(approximation(v, K), v, atol=1e-12)

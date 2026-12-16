@@ -64,8 +64,8 @@ class Drawing:
 
 def overview():
     data = json.loads((EXP / "results/qc/summary.json").read_text())
-    compact, qc = (data["native"][k] for k in ("compact", "qc"))
-    g = Drawing("overview", 337, "KVPareto / QC 31 vs Compact", INK)
+    changes = data["qc_change_pct"]["dense"]
+    g = Drawing("overview", 337, "KVPareto / QC 31 vs BF16 CUDA Graph", INK)
     g.text(
         40,
         45,
@@ -90,7 +90,7 @@ def overview():
     g.text(
         42,
         226,
-        "QC 31 vs Compact    /    Experimental layout    /    Native PPL exceeds the 0.5% limit",
+        "QC MILP 31 vs BF16 CUDA Graph    /    128 output tokens per request",
         20,
         MUTED,
         700,
@@ -98,20 +98,20 @@ def overview():
     for i, (title, key) in enumerate(
         [
             ("End-to-end throughput", "tps"),
+            ("Decode throughput", "decode_tps"),
             ("Resident KV memory", "MiB"),
-            ("Native perplexity", "ppl"),
         ]
     ):
         x = 42 + 397 * i
-        delta = qc[key] / compact[key] - 1
+        delta = changes[key] / 100
         if i:
             g.rect(x - 28, 245, 2, 74, "#CBD8E7")
         g.text(
             x,
             283,
-            format(delta, "+.3%" if i == 2 else "+.2%").replace("-", "−"),
+            format(delta, "+.2%").replace("-", "−"),
             43,
-            TEAL if i < 2 else "#AC422B",
+            TEAL,
             700,
         )
         g.text(x, 316, title, 22, INK, 700)

@@ -1,22 +1,25 @@
-<img src="assets/research/overview.svg" width="100%" alt="KVPareto. QC 31 vs Compact at 8K. Throughput +4.25%, resident KV −14.02%, native perplexity +0.694%.">
+<img src="assets/research/overview.svg" width="100%" alt="KVPareto · QC 31 vs BF16 CUDA Graph at 8K. End-to-end throughput +22.80%, decode +40.89%, resident KV −49.11%.">
 
 [繁體中文](README.zh-TW.md) · [Run locally](#run-locally) · [Research index](experiments/recoverable_kv) · [Raw data](experiments/recoverable_kv/results) · [Figure sources](docs/figures)
 
 ## KVPareto · Quality-constrained GPU search
 
-**Can we choose a faster KV layout while preserving Compact quality?** This [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) fork measures how groups of layers interact, converts failed combinations into linear constraints and minimizes estimated GPU time under a memory budget.
+**QC 31 raises end-to-end throughput from 271.2 to 333.1 tokens/s over BF16 CUDA Graph.** Both paths use CUDA Graph replay in this [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) fork. The baseline keeps uncompressed BF16 keys and values. KVPareto selects layer groups offline and packs KV pages with fused Triton kernels.
 
-| 8K · batch 4 | End-to-end ↑ | KV MiB ↓ | Native KL ↓ | Retrieval losses ↓ |
-|---|---:|---:|---:|---:|
-| Compact · reference | 319.5 tok/s | 2,121 | 0.00130 | 0/78 |
-| **QC 31 · joint search** | **333.1 tok/s** | **1,824** | **0.00159** | **3/78** |
-| GPU Tight · fastest | 382.3 tok/s | 1,075 | 0.08272 | 41/78 |
+| 8K · batch 4 | End-to-end ↑ | Decode ↑ | KV MiB ↓ | Native PPL ↓ | KL ↓ |
+|---|---:|---:|---:|---:|---:|
+| BF16 CUDA Graph | 271.2 tok/s | 432.7 tok/s | 3,584 | 16.6579 | 0 |
+| Compact | 319.5 tok/s | 568.1 tok/s | 2,121 | 16.6195 | 0.00130 |
+| **QC MILP · 31** | **333.1 tok/s** | **609.6 tok/s** | **1,824** | **16.7349** | **0.00159** |
+| GPU Tight | 382.3 tok/s | 804.6 tok/s | 1,075 | 17.8501 | 0.08272 |
 
-<img src="assets/research/frontier.svg" width="100%" alt="At 8K Compact achieves 319.5 tokens/s, QC 31 reaches 333.1 and GPU Tight reaches 382.3. GPU Tight ends at KL 0.08272, above the 0.002 target.">
+<img src="assets/research/frontier.svg" width="100%" alt="BF16 CUDA Graph reaches 271.2 tokens/s and QC 31 reaches 333.1. QC 31 ends at KL 0.00159 against BF16, below the 0.002 target.">
 
-Bars show the median of three process medians (dots). The line chart tracks cumulative mean KL across four fixed sequences, sampled every eight predictions. The dashed target applies at the final position. Retrieval losses count previously correct answers on 128 LongBench prompts.
+[BF16](experiments/recoverable_kv/results/qc/serving_8192_4_dense.json) ran in one process and each other layout in three. Dots show process medians from three timed batches after warm-up. Bars show the median across processes. Each request uses 8,064 input and 128 output tokens. Timing includes prefill, packing and decode, excluding graph capture. KL is the cumulative mean over four fixed sequences. BF16 has zero self-KL, outside the log scale. [QC 31 run](experiments/recoverable_kv/results/qc/serving_8192_4_qc.json) · [All comparisons](experiments/recoverable_kv/results/qc/summary.json)
 
-**GPU Tight was fastest**, but lost 41 of the 78 retrieval answers Compact got right. **QC 31** gained 4.25% throughput and saved 14.02% KV over Compact. Its native PPL rose 0.694% against a 0.5% limit. Observed retrieval loss was 3/78 with a one-sided 95% upper bound of 9.64%, above the 5% target. Compact remains the recommended starting point.
+**System gain vs search gain.** The 22.80% speedup includes the entire cache implementation. Relative to Compact, QC 31 adds 4.25% throughput and saves another 14.02% of resident KV.
+
+**Quality limits.** Native PPL rose 0.462% vs BF16 and 0.694% vs Compact. The stricter 0.5% limit applies to both. On 128 retrieval prompts, QC 31 lost 3 of Compact’s 78 correct answers and GPU Tight lost 41. The one-sided 95% upper bound for QC 31 was 9.64%, above the 5% target. BF16 retrieval was not measured in this run.
 
 ## Why layer interactions matter
 
