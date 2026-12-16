@@ -82,3 +82,7 @@ Run `python portable_report.py && python portable_plot.py` in `experiments/recov
 ### Layer-wise allocations
 
 Run `python layer_report.py && python layer_plot.py` in `experiments/recoverable_kv` to rebuild the [matched-capacity comparison](../../assets/research/layer.svg). Each colored cell comes from the corresponding mix12 allocation file.
+
+### Final-logit probes
+
+Run `python output_report.py && python output_plot.py` from `experiments/recoverable_kv` to rebuild the [probe and replay comparison](../../assets/research/output.svg).

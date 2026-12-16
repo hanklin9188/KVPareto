@@ -2,6 +2,12 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## End-to-end output sensitivity
+
+[Equal-cost exchanges and ablation](OUTPUT.md) · [Layer effects](results/output/summary.json) · [GPU probes](output_probe.py)
+
+![Predicted and native KL changes](../../assets/research/output.svg)
+
 ## Layer-wise precision at 4K
 
 [Four models including Llama 3.2 3B](LAYER.md) · [Measurements](results/layer) · [Runner](layer_runs.sh)
