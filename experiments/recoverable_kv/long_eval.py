@@ -95,7 +95,6 @@ def cases(folder, tok):
 def main():
     model, folder, mode = sys.argv[1:]
     folder = Path(folder)
-    assert mode in ("dense", "vonly", "mixed")
     path = folder / ("checkpoint" if mode == "mixed" else mode)
     llm = LLM(
         model,

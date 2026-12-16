@@ -2,9 +2,13 @@
 
 A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The native LLM.generate API supports optional fixed-batch and streaming metric caches. The separate research decoder remains available for controlled comparisons.
 
+## Full-width streaming KV
+
+[Native INT4/INT8 kernels, per-layer search and results](experiments/recoverable_kv/FULL.md) cover a rolling BF16 window and packed values with no rank reduction. On Qwen3-0.6B, RTX 4080 SUPER, batch 4 and 16K, the compact plan measured 149.65 generated tokens/s including prefill versus 131.63 with dense CUDA Graph replay. The workload's KV footprint fell from 7,168 to 4,112 MiB before reader scratch space. The numbers are medians of three warmed runs with 128 output tokens per request. See the report for quality trade-offs and the [inference configurations](experiments/recoverable_kv/results/full).
+
 ## Mixed-precision K/V
 
-[PG-19 diagnostics](experiments/recoverable_kv/PRIORITIES.md) compare rank reduction, full-width INT4 values and an extended BF16 window on two sets of book excerpts. The direct INT4 path is a quality simulation.
+[PG-19 diagnostics](experiments/recoverable_kv/PRIORITIES.md) compare rank reduction, full-width INT4 values and an extended BF16 window on two sets of book excerpts. Those early diagnostics used a quality simulation. The newer full-width study above includes the native reader.
 
 [Configuration, full WikiText-2 PPL and six evaluations](experiments/recoverable_kv/MIXED.md) cover per-layer key precision, value precision and rank selection. At 8K and batch 4 the mixed configuration used 2,935.78 MiB of KV versus 3,584 MiB for BF16. It saved another 251.25 MiB over the matched V-only configuration, with 0.84% lower measured end-to-end throughput. Full WikiText-2 PPL rose from 19.1674 to 19.1780. The PG-19 sample showed a larger increase of 3.11%.
 

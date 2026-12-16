@@ -1,12 +1,14 @@
 """Run each mode in its own process. Time the public generate API."""
 
 import argparse
+import itertools
 import json
 from pathlib import Path
 from statistics import median
 from time import perf_counter
 
 import torch
+from serving_modes import MODES, resolve
 from snapshot import tokens_from_file
 
 from nanovllm import LLM, SamplingParams
@@ -19,20 +21,7 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument(
-        "mode",
-        choices=[
-            "dense",
-            "gradient",
-            "kl",
-            "kl_mma",
-            "stream16",
-            "stream8",
-            "stream4",
-            "mixed",
-            "vonly",
-        ],
-    )
+    parser.add_argument("mode", choices=MODES)
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--quality", action="store_true")
@@ -40,10 +29,7 @@ def main():
     if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
-    folder = args.out.parent / "unified" if args.mode == "gradient" else args.out
-    if args.mode in ("mixed", "vonly"):
-        folder = args.out / ("checkpoint" if args.mode == "mixed" else args.mode)
-    stream = args.mode.startswith("stream") or args.mode in ("mixed", "vonly")
+    folder, stream = resolve(args.out, args.mode)
     torch.manual_seed(42)
     capture = []
     pack = []
@@ -118,12 +104,17 @@ def main():
         row = {
             "prefill_s": times[0] - t,
             "pack_ms": sum(a.elapsed_time(z) for a, z in pack),
+            "p95_ms": sorted(1000 * (b1 - a1) for a1, b1 in itertools.pairwise(times))[
+                120
+            ],
+            "tpot_ms": 1000 * (times[-1] - times[0]) / 127,
             "decode_tps": b * 127 / (times[-1] - times[0]),
             "total_s": elapsed,
             "tps": b * 128 / elapsed,
         }
         print(args.mode, j, row, flush=True)
         samples.append(row)
+    workspace = 0
     kv = 0
     for m in engine.model_runner.model.modules():
         if not hasattr(m, "window"):
@@ -132,6 +123,10 @@ def main():
             kv += b * n * 8 * 128 * 4
         else:
             r = m.window.reader
+            workspace += r.workspace_bytes()
+            encoder = getattr(m.window, "encoder", None)
+            if encoder is not None:
+                kv += encoder.numel() * encoder.element_size()
             kv += r.cache.memory()["persistent_cache_bytes"]
             kv += sum(
                 x.numel() * x.element_size()
@@ -140,6 +135,8 @@ def main():
             )
     report = {
         "kv_bytes": kv,
+        "reader_workspace_bytes": workspace,
+        "peak_allocated": torch.cuda.max_memory_allocated(),
         "mode": args.mode,
         "batch": b,
         "length": n,

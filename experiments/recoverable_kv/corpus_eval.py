@@ -16,7 +16,7 @@ from safetensors.torch import load_file
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.models.qwen3.modeling_qwen3 import apply_rotary_pos_emb
 
-from nanovllm.recoverable.packing import MENU
+from nanovllm.recoverable.packing import STREAM_MENU
 
 
 def quant(x, bits):
@@ -29,6 +29,8 @@ def quant(x, bits):
 
 def encode(k, v, g, r, kb, vb):
     # [heads, pages, 256, dim]
+    if r == 128:
+        return quant(k, kb), quant(v.transpose(-1, -2), vb).transpose(-1, -2)
     mu = v.float().mean(-2, keepdim=True)
     x = (v.float() - mu).bfloat16()
     z = x @ g["encoder"][:, None, :, :r].bfloat16()
@@ -78,10 +80,16 @@ def configure(model, path, mode):
         a = layer.self_attn
         a.forward = types.MethodType(forward, a)
         a.codec = None
+        a.delay_pages = 0
         if mode != "dense" and (opt := config["plan"][i]):
-            _, r, budget = MENU[opt]
+            _, r, budget = STREAM_MENU[opt]
             assert not budget, "blocked evaluator requires fixed rank"
-            g = {x: tensors[f"{i}.{x}"] for x in ("encoder", "decoder")}
+            a.delay_pages = config.get("delay_pages", [0] * 28)[i]
+            g = (
+                {}
+                if r == 128
+                else {x: tensors[f"{i}.{x}"] for x in ("encoder", "decoder")}
+            )
             kb, vb = config["key_bits"][i], config["value_bits"][i]
             if mode == "vonly":
                 kb = 16
@@ -118,8 +126,11 @@ def main():
         .cuda()
         .eval()
     )
-    assert mode in ("dense", "mixed", "vonly", "metric")
-    configure(model, folder / ("metric" if mode == "metric" else "checkpoint"), mode)
+    configure(
+        model,
+        folder / ("checkpoint" if mode in ("dense", "mixed", "vonly") else mode),
+        mode,
+    )
     report = {}
     for name, docs, window in corpora(Path(data), folder, tok):
         counts = []

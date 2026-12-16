@@ -38,6 +38,7 @@ def solve(rows, capacity, latency, objective="max"):
     used = np.array([size @ result.x, us @ result.x])
     assert (used <= limits + 1e-5).all()
     return {
+        "delay_pages": [x.get("delay", 0) for x in selected],
         "plan": [x["opt"] for x in selected],
         "key_bits": [x["k"] for x in selected],
         "value_bits": [x["v"] for x in selected],

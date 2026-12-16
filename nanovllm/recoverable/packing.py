@@ -12,6 +12,7 @@ MENU = [
     (16, 64, 4),
     (32, 64, 4),
 ]
+STREAM_MENU = MENU + [(128, 128, 0)]
 
 
 @dataclass
@@ -35,6 +36,7 @@ class PackedCache:
     codes: torch.Tensor | None = None
     scales: torch.Tensor | None = None
     bits: int = 16
+    edges: int = 2
     key_bits: int = 16
     key_codes: torch.Tensor | None = None
     key_scales: torch.Tensor | None = None
@@ -55,7 +57,7 @@ class PackedCache:
         )
         total = keys + payload + basis + metadata
         dense = (
-            2 * size(self.k) * self.pages // 2
+            2 * size(self.k) * self.pages // self.edges
             if self.key_codes is not None
             else 2 * size(self.k)
         )
@@ -68,7 +70,7 @@ class PackedCache:
             "dense_paged_kv_bytes": dense,
             "cache_ratio": total / dense,
             "page_counts": {
-                str(r): int((self.ranks == r).sum()) for r in (0, 16, 32, 64)
+                str(r): int((self.ranks == r).sum()) for r in (0, 16, 32, 64, 128)
             },
         }
 

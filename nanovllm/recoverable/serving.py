@@ -9,7 +9,7 @@ import triton
 import triton.language as tl
 
 from .kernels import Reader
-from .packing import MENU, PAGE, batch_pack, metadata
+from .packing import PAGE, STREAM_MENU, batch_pack, metadata
 
 
 @triton.jit
@@ -39,7 +39,7 @@ class Window:
         self.b = config.max_num_seqs
         self.n = config.max_model_len
         self.geo = SimpleNamespace(**geo)
-        self.base, self.rank, budget = MENU[opt]
+        self.base, self.rank, budget = STREAM_MENU[opt]
         self.head = head if budget else None
         k = torch.zeros(self.b, self.n, 8, 128, device="cuda", dtype=torch.bfloat16)
         c = batch_pack(k, k, self.geo, self.base, self.rank, bounds=False)
@@ -85,7 +85,9 @@ def allocate(runner):
     folder = Path(cfg.metric_cache)
     allocation = json.loads((folder / "allocation.json").read_text())
     plan = allocation["plan"]
-    if len(plan) != 28 or any(type(x) != int or not 0 <= x < len(MENU) for x in plan):
+    if len(plan) != 28 or any(
+        type(x) != int or not 0 <= x < len(STREAM_MENU) for x in plan
+    ):
         raise ValueError("Invalid Qwen3 layer plan")
     kb = allocation.get("key_bits", [16] * 28)
     vb = allocation.get("value_bits", [cfg.metric_bits] * 28)
@@ -104,15 +106,25 @@ def allocate(runner):
             for opt, k, v in zip(plan, kb, vb, strict=True)
         ):
             raise ValueError("Dense layers require BF16")
+    delays = allocation.get("delay_pages", [0] * 28)
+    if len(delays) != 28 or any(
+        type(x) != int or x < 0 or x + 2 >= cfg.max_model_len // PAGE for x in delays
+    ):
+        raise ValueError("Leave at least one page for packed history")
+    for opt, delay in zip(plan, delays, strict=True):
+        if (opt == 7 or delay) and not cfg.metric_stream:
+            raise ValueError("Full width and delayed sealing need streaming")
+        if delay and STREAM_MENU[opt][2]:
+            raise ValueError("Delayed sealing requires a fixed rank")
     if "epsilon" in allocation:
         from safetensors.torch import load_file
 
         state = load_file(folder / "codec.safetensors", device="cuda")
         geos, heads = [], []
         for i, opt in enumerate(plan):
-            _, rank, budget = MENU[opt]
+            _, rank, budget = STREAM_MENU[opt]
             g, h = {}, {}
-            if rank:
+            if rank and rank != 128:
                 g = {key: state[f"{i}.{key}"] for key in ("encoder", "decoder")}
                 if (
                     g["encoder"].shape != (8, 128, rank)
@@ -145,13 +157,13 @@ def allocate(runner):
             cfg.max_num_seqs, device="cuda", dtype=torch.long
         )
     layers = [m for m in runner.model.modules() if hasattr(m, "k_cache")]
-    for m, opt, g, h, key_width, value_width in zip(
-        layers, plan, geos, heads, kb, vb, strict=True
+    for m, opt, g, h, key_width, value_width, delay in zip(
+        layers, plan, geos, heads, kb, vb, delays, strict=True
     ):
         if opt:
             m.window = (
                 StreamWindow(
-                    cfg, g, h, opt, runner.metric_slots, key_width, value_width
+                    cfg, g, h, opt, runner.metric_slots, key_width, value_width, delay
                 )
                 if cfg.metric_stream
                 else Window(cfg, g, h, opt)

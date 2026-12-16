@@ -2,6 +2,7 @@
 
 import itertools
 import json
+import os
 from statistics import median
 from types import SimpleNamespace
 
@@ -11,9 +12,19 @@ from depth import N, digest, flash, setup, trace
 from flash_attn import flash_attn_func
 from unified import distortion
 
+from nanovllm.recoverable.packing import STREAM_MENU
 from nanovllm.recoverable.stream import StreamWindow
 
-OPTIONS = [(0, 16, 16)] + list(itertools.product((1, 2, 3), (16, 8, 4), (16, 8, 4)))
+OPTIONS = [(0, 16, 16, 0)] + list(
+    itertools.product((1, 2, 3), (16, 8, 4), (16, 8, 4), (0,))
+)
+if os.getenv("FULL_WIDTH") == "1":
+    OPTIONS += [
+        (7, k, v, d)
+        for k, v, d in itertools.product((16, 8, 4), (16, 8, 4), (0, 3))
+        if (k, v) != (16, 16)
+    ]
+    OPTIONS += [(3, k, v, 3) for k, v in itertools.product((16, 8, 4), (8, 4))]
 
 
 def time_graph(fn, flush):
@@ -54,18 +65,21 @@ def costs(t, geo, head):
     keys, values = [x.repeat(b, 1, 1) for x in (k, v)]
     cu = torch.arange(b + 1, device="cuda", dtype=torch.int32) * N
     results = []
-    for opt, kb, vb in OPTIONS:
+    for opt, kb, vb, delay in OPTIONS:
         if opt:
-            w = StreamWindow(cfg, geo, head, opt, slots, kb, vb)
+            w = StreamWindow(cfg, geo, head, opt, slots, kb, vb, delay)
             w.seal(keys, values, cu, None)
             r = w.reader
             r.q = query
             us = time_graph(r.run, flush)
             size = r.cache.memory()["persistent_cache_bytes"]
+            size += r.workspace_bytes()
+            if w.encoder is not None:
+                size += w.encoder.numel() * w.encoder.element_size()
         else:
             us = time_graph(lambda: flash(query, keys, values, lengths, table), flush)
             size = keys.numel() * 4
-        print(opt, kb, vb, us, size, flush=True)
+        print(opt, kb, vb, delay, us, size, flush=True)
         results.append((us, size))
     return results
 
@@ -90,23 +104,27 @@ def main():
         norm = distortion(head, q, y).sum().clamp_min(1e-20)
         out_norm = (y.flatten(1) @ wo.T).square().sum().clamp_min(1e-20)
 
-        def pages(t):
-            return t[256:-256].view(-1, 256, 8, 128).permute(2, 0, 1, 3)
+        def pages(t, stop):
+            return t[256:stop].view(-1, 256, 8, 128).permute(2, 0, 1, 3)
 
-        def restore(t, x):
-            return torch.cat((t[:256], x.permute(1, 2, 0, 3).flatten(0, 1), t[-256:]))
+        def restore(t, x, stop):
+            return torch.cat((t[:256], x.permute(1, 2, 0, 3).flatten(0, 1), t[stop:]))
 
         options = []
-        for (opt, kb, vb), (us, size) in zip(OPTIONS, timing, strict=True):
+        for (opt, kb, vb, delay), (us, size) in zip(OPTIONS, timing, strict=True):
             m = o = 0.0
             if opt:
-                ck, cv = encode(pages(k), pages(v), g, 2 ** (opt + 3), kb, vb)
-                error = attn(restore(k, ck), restore(v, cv)) - y
+                stop = N - 256 * (delay + 1)
+                ck, cv = encode(
+                    pages(k, stop), pages(v, stop), g, STREAM_MENU[opt][1], kb, vb
+                )
+                error = attn(restore(k, ck, stop), restore(v, cv, stop)) - y
                 m = (distortion(head, q, error).sum() / norm).item()
                 o = ((error.flatten(1) @ wo.T).square().sum() / out_norm).item()
             options.append(
                 {
                     "opt": opt,
+                    "delay": delay,
                     "k": kb,
                     "v": vb,
                     "metric": m,

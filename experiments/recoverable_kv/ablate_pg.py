@@ -41,7 +41,7 @@ def select(model, mode):
 def main():
     path, folder = sys.argv[1:3]
     experiment = sys.argv[3] if len(sys.argv) > 3 else "ablate"
-    assert experiment in ("ablate", "restore", "heldout")
+    assert experiment in ("ablate", "restore", "heldout", "full")
     folder = Path(folder)
     tok = AutoTokenizer.from_pretrained(path)
     model = (
@@ -52,10 +52,11 @@ def main():
         .eval()
     )
     books = pq.read_table(folder / "pg.parquet", columns=["text"])["text"]
-    start = 16 if experiment == "heldout" else 0
+    start = {"heldout": 16, "full": 24}.get(experiment, 0)
+    count = 16 if experiment == "full" else 8
     docs = [
         tok.encode(book.as_py(), add_special_tokens=False, verbose=False)[:16385]
-        for book in books[start : start + 8]
+        for book in books[start : start + count]
     ]
     hashes = [
         hashlib.sha256(torch.tensor(d).numpy().tobytes()).hexdigest() for d in docs
@@ -83,10 +84,14 @@ def main():
             )
             if opt
         ],
+        "full": ["dense", "adaptive", "compact", "projected", "metric_full"],
         "heldout": ["dense", "vonly", "direct4", "direct4_k", "recent"],
     }[experiment]
     for mode in modes:
-        select(model, mode)
+        if experiment == "full":
+            configure(model, folder / mode, mode)
+        else:
+            select(model, mode)
         losses = []
         for doc in docs:
             ids = torch.tensor(doc, device="cuda")

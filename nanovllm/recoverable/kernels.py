@@ -106,32 +106,35 @@ def _select(M, L, Errors, FineErrors, Ranks, Mass, Queue, Bounds, Counts, Tolera
 
 
 @tr.jit
-def _load_codes(Codes, Scales, offset, t, r, valid, R: tl.constexpr, BITS: tl.constexpr):
+def _load_codes(Codes, Scales, offset, t, r, valid, R: tl.constexpr, BITS: tl.constexpr, TOKEN: tl.constexpr=False):
     loc = offset + t[:, None] * R + r[None, :]
     if BITS == 16:
         return tl.load(Codes + loc, valid[:, None], 0.)
     else:
-        scale = tl.load(Scales + (offset // (256 * R)) * R + r)
+        if TOKEN:
+            scale = tl.load(Scales + offset // R + t)[:, None]
+        else:
+            scale = tl.load(Scales + (offset // (256 * R)) * R + r)[None, :]
         if BITS == 4:
             byte = tl.load(Codes + loc // 2, valid[:, None], 0).to(tl.int32)
             nibble = (byte >> (4 * (r[None, :] % 2))) & 15
             value = (nibble ^ 8) - 8
         else:
             value = tl.load(Codes + loc, valid[:, None], 0)
-        return (value.to(tl.float32) * scale[None, :]).to(tl.bfloat16)
+        return (value.to(tl.float32) * scale).to(tl.bfloat16)
 
 
 @tr.jit
-def _key_page(K,KeyCodes,KeyScales,Ranks,seq,kv,page,valid,t,d,P:tl.constexpr,H:tl.constexpr,T:tl.constexpr,D:tl.constexpr,KB:tl.constexpr):
+def _key_page(K,KeyCodes,KeyScales,Ranks,seq,kv,page,valid,t,d,P:tl.constexpr,H:tl.constexpr,T:tl.constexpr,D:tl.constexpr,KB:tl.constexpr,E:tl.constexpr=2):
     if KB==16:
         key=tl.load(K+(((seq*P+page)*T+t[:,None])*H+kv)*D+d[None,:],valid[:,None],0)
     else:
         rank=tl.load(Ranks+(seq*H+kv)*P+page)
         if rank==0:
-            phys=seq*2+tl.minimum(page,1)
+            phys=seq*E+tl.where(page==0,0,1+(page-1)%(E-1))
             key=tl.load(K+((phys*T+t[:,None])*H+kv)*D+d[None,:],valid[:,None],0)
         else:
-            ci=(seq*H+kv)*(P-2)+page-1
+            ci=(seq*H+kv)*(P-E)+page-1
             key=_load_codes(KeyCodes,KeyScales,ci*T*D,t,d,valid,D,KB)
     return key
 
@@ -189,7 +192,7 @@ def _merge(O, Mass, Queue, Correction, Output,
 
 @tr.jit
 def _mma_base(KeyCodes,KeyScales,KB:tl.constexpr,Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, Weights, Codes, Scales, BITS: tl.constexpr,
-              P: tl.constexpr, R: tl.constexpr, MAXR: tl.constexpr):
+              P: tl.constexpr, R: tl.constexpr, MAXR: tl.constexpr, E: tl.constexpr):
     # One KV head and its two query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
     batch, kv = group // 8, group % 8
@@ -198,7 +201,7 @@ def _mma_base(KeyCodes,KeyScales,KB:tl.constexpr,Q, K, Payload, Offsets, Ranks, 
     row = group * 2 + i
     valid = page * 256 + t < tl.load(Lengths + batch)
     q = tl.load(Q + row[:, None] * 128 + d[None, :], i[:, None] < 2, 0)
-    k = _key_page(K,KeyCodes,KeyScales,Ranks,batch,kv,page,valid,t,d,P,8,256,128,KB)
+    k = _key_page(K,KeyCodes,KeyScales,Ranks,batch,kv,page,valid,t,d,P,8,256,128,KB,E)
     scores = tl.dot(q, tl.trans(k)) * 0.08838834764831845
     scores = tl.where(valid[None, :], scores, -1.e30)
     m = tl.max(scores, 1)
@@ -212,14 +215,18 @@ def _mma_base(KeyCodes,KeyScales,KB:tl.constexpr,Q, K, Payload, Offsets, Ranks, 
         out = tl.dot(w.to(tl.bfloat16), v)
     else:
         r = tl.arange(0, R)
-        if Codes is not None:
+        if MAXR == 128:
+            v = _load_codes(Codes, Scales, off, t, r, valid, MAXR, BITS, True)
+            out = tl.dot(w.to(tl.bfloat16), v)
+        elif Codes is not None:
             z = _load_codes(Codes, Scales, off, t, r, valid, MAXR, BITS)
         else:
             z = tl.load(Payload + off + t[:, None] * rank + r[None, :], valid[:, None], 0)
-        code = tl.dot(w.to(tl.bfloat16), z)
-        dec = tl.load(Decoder + (kv * MAXR + r[:, None]) * 128 + d[None, :])
-        out = tl.dot(code.to(tl.bfloat16), dec.to(tl.bfloat16))
-        out += l[:, None] * tl.load(Mean + idx * 128 + d)[None, :]
+        if MAXR != 128:
+            code = tl.dot(w.to(tl.bfloat16), z)
+            dec = tl.load(Decoder + (kv * MAXR + r[:, None]) * 128 + d[None, :])
+            out = tl.dot(code.to(tl.bfloat16), dec.to(tl.bfloat16))
+            out += l[:, None] * tl.load(Mean + idx * 128 + d)[None, :]
     dst = row * P + page
     if Weights is not None:
         tl.store(Weights + dst[:, None] * 256 + t[None, :], w * inv[:, None], i[:, None] < 2)
@@ -249,11 +256,11 @@ class Reader:
         self.private = cache.k.ndim == 5
         if self.private and cache.k.shape[0] != q.size(0):
             raise ValueError("Private KV batches require one sequence per row")
-        if cache.key_codes is not None and (not tensor_core or fused):
+        if cache.key_codes is not None and (not tensor_core or (fused and budget)):
             raise ValueError("Packed keys need the streaming MMA reader")
         self.tensor_core = tensor_core
         if tensor_core and (not self.private or q.shape[1:] != (16,128) or cache.heads != 8
-                            or cache.page_size != 256 or cache.base_rank not in (16,32,64)
+                            or cache.page_size != 256 or cache.base_rank not in (16,32,64,128)
                             or any(t.dtype != torch.bfloat16 for t in (q,cache.k,cache.payload))):
             raise ValueError("MMA requires private Qwen3 BF16 pages")
         self.fused = fused
@@ -274,7 +281,7 @@ class Reader:
         self.tolerance = torch.tensor(tolerance, device=q.device, dtype=torch.float32)
         batch, self.hq, d = q.shape
         self.rows = batch * self.hq
-        opts = dict(device=q.device, dtype=torch.float32)
+        opts = {"device": q.device, "dtype": torch.float32}
         self.o = torch.empty((self.rows, cache.pages, d), **opts)
         self.m = torch.empty((self.rows, cache.pages), **opts)
         self.l = torch.empty_like(self.m)
@@ -295,7 +302,7 @@ class Reader:
         if self.tensor_core:
             self.compiled = _mma_base[(self.rows // 2, c.pages)](c.key_codes,c.key_scales,c.key_bits,
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, c.mean, self.lengths,
-                self.o, self.m, self.l, self.weights, c.codes, c.scales, c.bits, c.pages, c.base_rank, c.max_rank, num_warps=8 if c.key_bits<16 or c.base_rank>=32 else 4)
+                self.o, self.m, self.l, self.weights, c.codes, c.scales, c.bits, c.pages, c.base_rank, c.max_rank, c.edges, num_warps=8 if c.key_bits<16 or c.base_rank>=32 else 4)
         else:
             _base[(self.rows, c.pages)](
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, c.mean, self.lengths,

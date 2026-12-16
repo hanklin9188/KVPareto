@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import torch
+from serving_modes import MODES, resolve
 from snapshot import tokens_from_file
 
 from nanovllm import LLM, SamplingParams
@@ -17,27 +18,11 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument(
-        "mode",
-        choices=[
-            "dense",
-            "gradient",
-            "kl",
-            "kl_mma",
-            "stream16",
-            "stream8",
-            "stream4",
-            "mixed",
-            "vonly",
-        ],
-    )
+    parser.add_argument("mode", choices=MODES)
     parser.add_argument("--length", type=int, choices=[8192, 16384], default=16384)
     args = parser.parse_args()
     b, n = 4, args.length
-    folder = args.out.parent / "unified" if args.mode == "gradient" else args.out
-    if args.mode in ("mixed", "vonly"):
-        folder = args.out / ("checkpoint" if args.mode == "mixed" else args.mode)
-    stream = args.mode.startswith("stream") or args.mode in ("mixed", "vonly")
+    folder, stream = resolve(args.out, args.mode)
     llm = LLM(
         args.model,
         max_num_seqs=b,
