@@ -1,66 +1,29 @@
-<p align="center">
-<img width="300" src="assets/logo.png">
-</p>
+# Recoverable KV Graph
 
-<p align="center">
-<a href="https://trendshift.io/repositories/15323" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15323" alt="GeeeekExplorer%2Fnano-vllm | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
+A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The experimental decoder runs separately from the upstream serving API.
 
-# Nano-vLLM
+## Measured results
 
-A lightweight vLLM implementation built from scratch.
+On an RTX 4080 SUPER with Qwen3-0.6B BF16, the layer-wise configuration at batch 4 and 16,384 tokens reduced KV storage from 7,168 to 6,371 MiB and increased decode throughput from 255.17 to 275.22 tokens/s. The fused variant reached 275.34 tokens/s. Fusion had no consistent advantage across the tested shapes.
 
-## Key Features
+Measurements cover 128 greedy decode steps after prefill. They exclude packing, graph capture and serving overhead. Teacher-forced perplexity rose from 12.749 to 12.828 with the unfused configuration. Results are approximate and workload-specific.
 
-* 🚀 **Fast offline inference** - Comparable inference speeds to vLLM
-* 📖 **Readable codebase** - Clean implementation in ~ 1,200 lines of Python code
-* ⚡ **Optimization Suite** - Prefix caching, Tensor Parallelism, Torch compilation, CUDA graph, etc.
+## Explore the experiments
 
-## Installation
+- [Multi-request benchmarks and fusion](experiments/recoverable_kv/SCALE.md)
+- [All-layer calibration and decoding](experiments/recoverable_kv/DEPTH.md)
+- [Metric Head and routing ablations](experiments/recoverable_kv/ROUTING.md)
+- [Packed KV reader and correctness checks](experiments/recoverable_kv/README.md)
+- [Metric Head kernels](experiments/metric_head/README.md)
+
+Inspect the recorded data with Python alone.
 
 ```bash
-pip install git+https://github.com/GeeeekExplorer/nano-vllm.git
+cd experiments/recoverable_kv
+python report_depth.py results/depth
+python report_scale.py results/depth/scale.json
 ```
 
-## Model Download
+For GPU experiments install the project locally with `pip install -e .` and install PyArrow. See the linked instructions for model and dataset paths. Model weights, source datasets and private research materials are excluded.
 
-To download the model weights manually, use the following command:
-```bash
-huggingface-cli download --resume-download Qwen/Qwen3-0.6B \
-  --local-dir ~/huggingface/Qwen3-0.6B/ \
-  --local-dir-use-symlinks False
-```
-
-## Quick Start
-
-See `example.py` for usage. The API mirrors vLLM's interface with minor differences in the `LLM.generate` method:
-```python
-from nanovllm import LLM, SamplingParams
-llm = LLM("/YOUR/MODEL/PATH", enforce_eager=True, tensor_parallel_size=1)
-sampling_params = SamplingParams(temperature=0.6, max_tokens=256)
-prompts = ["Hello, Nano-vLLM."]
-outputs = llm.generate(prompts, sampling_params)
-outputs[0]["text"]
-```
-
-## Benchmark
-
-See `bench.py` for benchmark.
-
-**Test Configuration:**
-- Hardware: RTX 4070 Laptop (8GB)
-- Model: Qwen3-0.6B
-- Total Requests: 256 sequences
-- Input Length: Randomly sampled between 100–1024 tokens
-- Output Length: Randomly sampled between 100–1024 tokens
-
-**Performance Results:**
-| Inference Engine | Output Tokens | Time (s) | Throughput (tokens/s) |
-|----------------|-------------|----------|-----------------------|
-| vLLM           | 133,966     | 98.37    | 1361.84               |
-| Nano-vLLM      | 133,966     | 93.41    | 1434.13               |
-
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=GeeeekExplorer/nano-vllm&type=Date)](https://www.star-history.com/#GeeeekExplorer/nano-vllm&Date)
+[Upstream documentation](UPSTREAM.md) · [MIT license](LICENSE)

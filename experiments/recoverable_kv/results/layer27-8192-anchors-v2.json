@@ -1,0 +1,2514 @@
+{
+  "args": {
+    "snapshot": "artifacts/recoverable-kv/layer27-8192.pt",
+    "output": "experiments/recoverable_kv/results/layer27-8192-anchors-v2.json",
+    "distortions": [
+      0.05,
+      0.2
+    ],
+    "budgets": [
+      0,
+      4,
+      16
+    ],
+    "geometries": [
+      "pca",
+      "residual"
+    ],
+    "tolerance": 0.1,
+    "repeats": 5,
+    "iterations": 100
+  },
+  "snapshot": {
+    "model": "/path/to/models/Qwen3-0.6B",
+    "calibration_text": "/path/to/wikitext/wikitext-train.arrow",
+    "test_text": "/path/to/wikitext/wikitext-test.arrow",
+    "output": "artifacts/recoverable-kv/layer27-8192.pt",
+    "layer": 27,
+    "context": 8192,
+    "calibration_context": 2048,
+    "queries": 32
+  },
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "torch": "2.8.0+cu128",
+  "calibration_token_sha256": "b9c0520ff14026f09881b8b0404e55dfadaa2e7d01c47fc07a4affd0ebc931ec",
+  "test_token_sha256": "ed75087a6021fb18ec0b69e0c9638e023f4c18e25259ec6bfd1429cd7a906302",
+  "quality_queries": 32,
+  "timed_queries": 1,
+  "flash_before": {
+    "graph_hot": {
+      "median_us": 39.88480091094971,
+      "samples": [
+        {
+          "gpu_timeline_us": 39.88480091094971,
+          "wall_us": 42.09057005937211
+        },
+        {
+          "gpu_timeline_us": 39.90528106689453,
+          "wall_us": 41.80170006293338
+        },
+        {
+          "gpu_timeline_us": 39.83360052108765,
+          "wall_us": 41.66329999861773
+        },
+        {
+          "gpu_timeline_us": 39.88480091094971,
+          "wall_us": 41.71621003479231
+        },
+        {
+          "gpu_timeline_us": 38.60480070114136,
+          "wall_us": 40.37164995679632
+        }
+      ]
+    },
+    "eager_hot": {
+      "median_us": 42.91584014892578,
+      "samples": [
+        {
+          "gpu_timeline_us": 43.835201263427734,
+          "wall_us": 45.82204004691448
+        },
+        {
+          "gpu_timeline_us": 43.180480003356934,
+          "wall_us": 45.12696003075689
+        },
+        {
+          "gpu_timeline_us": 42.657599449157715,
+          "wall_us": 44.55516995221842
+        },
+        {
+          "gpu_timeline_us": 42.91584014892578,
+          "wall_us": 44.853470026282594
+        },
+        {
+          "gpu_timeline_us": 39.84224081039429,
+          "wall_us": 41.65467995335348
+        }
+      ]
+    },
+    "graph_flushed": {
+      "median_us": 79.00159694254398,
+      "samples": [
+        {
+          "gpu_timeline_us": 79.2063970118761,
+          "wall_us": 266.4309500687523
+        },
+        {
+          "gpu_timeline_us": 78.84799689054489,
+          "wall_us": 262.4782999191666
+        },
+        {
+          "gpu_timeline_us": 79.10399697721004,
+          "wall_us": 263.1284500239417
+        },
+        {
+          "gpu_timeline_us": 79.00159694254398,
+          "wall_us": 263.1118502904428
+        },
+        {
+          "gpu_timeline_us": 78.18239666521549,
+          "wall_us": 261.4377001009416
+        }
+      ]
+    }
+  },
+  "flash_after": {
+    "graph_hot": {
+      "median_us": 45.004801750183105,
+      "samples": [
+        {
+          "gpu_timeline_us": 47.07903861999512,
+          "wall_us": 49.59332996804733
+        },
+        {
+          "gpu_timeline_us": 45.004801750183105,
+          "wall_us": 47.466539981542155
+        },
+        {
+          "gpu_timeline_us": 45.91839790344238,
+          "wall_us": 48.32811995584052
+        },
+        {
+          "gpu_timeline_us": 43.558077812194824,
+          "wall_us": 45.868199958931655
+        },
+        {
+          "gpu_timeline_us": 41.353278160095215,
+          "wall_us": 43.48340000433382
+        }
+      ]
+    },
+    "eager_hot": {
+      "median_us": 80.23039817810059,
+      "samples": [
+        {
+          "gpu_timeline_us": 80.23039817810059,
+          "wall_us": 83.83858999877702
+        },
+        {
+          "gpu_timeline_us": 106.98495864868164,
+          "wall_us": 111.62276001414284
+        },
+        {
+          "gpu_timeline_us": 81.28512382507324,
+          "wall_us": 84.97189999616239
+        },
+        {
+          "gpu_timeline_us": 77.96768188476562,
+          "wall_us": 81.62177000485826
+        },
+        {
+          "gpu_timeline_us": 77.38048076629639,
+          "wall_us": 80.84319000772666
+        }
+      ]
+    },
+    "graph_flushed": {
+      "median_us": 78.18239666521549,
+      "samples": [
+        {
+          "gpu_timeline_us": 78.28479707241058,
+          "wall_us": 262.4029501021141
+        },
+        {
+          "gpu_timeline_us": 78.18239741027355,
+          "wall_us": 263.9032500155736
+        },
+        {
+          "gpu_timeline_us": 78.07999737560749,
+          "wall_us": 263.0447499541333
+        },
+        {
+          "gpu_timeline_us": 78.18239666521549,
+          "wall_us": 263.6383000208298
+        },
+        {
+          "gpu_timeline_us": 78.02879735827446,
+          "wall_us": 261.5423498355085
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "geometry": "residual",
+      "distortion": 0.05,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 117.21859200042672,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 37.611520290374756,
+          "samples": [
+            {
+              "gpu_timeline_us": 37.898240089416504,
+              "wall_us": 40.364380038226955
+            },
+            {
+              "gpu_timeline_us": 37.815680503845215,
+              "wall_us": 39.49956997530535
+            },
+            {
+              "gpu_timeline_us": 37.56767988204956,
+              "wall_us": 39.28543002984952
+            },
+            {
+              "gpu_timeline_us": 37.59104013442993,
+              "wall_us": 39.31002000172157
+            },
+            {
+              "gpu_timeline_us": 37.611520290374756,
+              "wall_us": 39.41262999433093
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 154.38719749450684,
+          "samples": [
+            {
+              "gpu_timeline_us": 160.45055389404297,
+              "wall_us": 166.77719002473168
+            },
+            {
+              "gpu_timeline_us": 150.25440216064453,
+              "wall_us": 156.20282996678725
+            },
+            {
+              "gpu_timeline_us": 157.08160400390625,
+              "wall_us": 163.26539000147022
+            },
+            {
+              "gpu_timeline_us": 154.38719749450684,
+              "wall_us": 160.42607996496372
+            },
+            {
+              "gpu_timeline_us": 148.8492774963379,
+              "wall_us": 154.74592997634318
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 88.01279999315739,
+          "samples": [
+            {
+              "gpu_timeline_us": 88.42240013182163,
+              "wall_us": 269.98409994121175
+            },
+            {
+              "gpu_timeline_us": 88.01279999315739,
+              "wall_us": 269.2353999009356
+            },
+            {
+              "gpu_timeline_us": 88.06400001049042,
+              "wall_us": 269.22295000986196
+            },
+            {
+              "gpu_timeline_us": 87.91039995849133,
+              "wall_us": 268.6658001039177
+            },
+            {
+              "gpu_timeline_us": 87.8591999411583,
+              "wall_us": 268.9299002668122
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 36.81983947753906,
+          "samples": [
+            {
+              "gpu_timeline_us": 36.80255889892578,
+              "wall_us": 38.80807002133224
+            },
+            {
+              "gpu_timeline_us": 36.81152105331421,
+              "wall_us": 38.459429997601546
+            },
+            {
+              "gpu_timeline_us": 36.8502402305603,
+              "wall_us": 38.53309994156007
+            },
+            {
+              "gpu_timeline_us": 36.863040924072266,
+              "wall_us": 38.511640013894066
+            },
+            {
+              "gpu_timeline_us": 36.81983947753906,
+              "wall_us": 38.43537000648212
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 39.66975927352905,
+          "samples": [
+            {
+              "gpu_timeline_us": 40.61279773712158,
+              "wall_us": 42.43171002599411
+            },
+            {
+              "gpu_timeline_us": 40.027198791503906,
+              "wall_us": 41.829610054264776
+            },
+            {
+              "gpu_timeline_us": 39.32159900665283,
+              "wall_us": 41.10084002604708
+            },
+            {
+              "gpu_timeline_us": 39.66975927352905,
+              "wall_us": 41.42384001170285
+            },
+            {
+              "gpu_timeline_us": 39.358720779418945,
+              "wall_us": 41.09824003535323
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.33599708974361,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.33599708974361,
+              "wall_us": 260.84780001838226
+            },
+            {
+              "gpu_timeline_us": 78.43839675188065,
+              "wall_us": 261.5637502458412
+            },
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 261.63895017816685
+            },
+            {
+              "gpu_timeline_us": 78.33599708974361,
+              "wall_us": 261.5388500998961
+            },
+            {
+              "gpu_timeline_us": 78.33599708974361,
+              "wall_us": 261.39770016015973
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.97895110841775,
+      "graph_flushed_speedup_vs_flash": 0.8900523230238545
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.05,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 117.21859200042672,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 38.95296096801758,
+          "samples": [
+            {
+              "gpu_timeline_us": 38.81983995437622,
+              "wall_us": 40.82868996192701
+            },
+            {
+              "gpu_timeline_us": 38.95296096801758,
+              "wall_us": 40.699729943298735
+            },
+            {
+              "gpu_timeline_us": 38.90176057815552,
+              "wall_us": 40.721709956415
+            },
+            {
+              "gpu_timeline_us": 39.11616086959839,
+              "wall_us": 40.86374996404629
+            },
+            {
+              "gpu_timeline_us": 39.280641078948975,
+              "wall_us": 41.13309994863812
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 159.04671669006348,
+          "samples": [
+            {
+              "gpu_timeline_us": 167.00416564941406,
+              "wall_us": 173.50605005049147
+            },
+            {
+              "gpu_timeline_us": 159.04671669006348,
+              "wall_us": 165.23475998837966
+            },
+            {
+              "gpu_timeline_us": 155.26911735534668,
+              "wall_us": 161.20247993967496
+            },
+            {
+              "gpu_timeline_us": 160.98304748535156,
+              "wall_us": 167.381569990539
+            },
+            {
+              "gpu_timeline_us": 157.72031784057617,
+              "wall_us": 163.953160008532
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 89.7024005651474,
+          "samples": [
+            {
+              "gpu_timeline_us": 89.13920037448406,
+              "wall_us": 269.3028498470085
+            },
+            {
+              "gpu_timeline_us": 89.65120054781437,
+              "wall_us": 270.2579502511071
+            },
+            {
+              "gpu_timeline_us": 89.85600061714649,
+              "wall_us": 270.2247500565136
+            },
+            {
+              "gpu_timeline_us": 89.85600061714649,
+              "wall_us": 270.6465500523336
+            },
+            {
+              "gpu_timeline_us": 89.7024005651474,
+              "wall_us": 272.6760500081582
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 36.84351921081543,
+          "samples": [
+            {
+              "gpu_timeline_us": 36.84351921081543,
+              "wall_us": 38.9213200105587
+            },
+            {
+              "gpu_timeline_us": 36.800639629364014,
+              "wall_us": 38.43438003968913
+            },
+            {
+              "gpu_timeline_us": 36.85375928878784,
+              "wall_us": 38.65184997266624
+            },
+            {
+              "gpu_timeline_us": 37.08928108215332,
+              "wall_us": 38.75342998071574
+            },
+            {
+              "gpu_timeline_us": 36.80255889892578,
+              "wall_us": 38.47341002256144
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 56.16640090942383,
+          "samples": [
+            {
+              "gpu_timeline_us": 56.16640090942383,
+              "wall_us": 58.547360022203065
+            },
+            {
+              "gpu_timeline_us": 47.20640182495117,
+              "wall_us": 49.288369991700165
+            },
+            {
+              "gpu_timeline_us": 64.44799900054932,
+              "wall_us": 67.12089998472948
+            },
+            {
+              "gpu_timeline_us": 58.767361640930176,
+              "wall_us": 61.445200044545345
+            },
+            {
+              "gpu_timeline_us": 39.23743963241577,
+              "wall_us": 41.00564998225309
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.28479669988155,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.28479669988155,
+              "wall_us": 261.29539983230643
+            },
+            {
+              "gpu_timeline_us": 78.54079678654671,
+              "wall_us": 261.6880999994464
+            },
+            {
+              "gpu_timeline_us": 78.18239703774452,
+              "wall_us": 260.9244500490604
+            },
+            {
+              "gpu_timeline_us": 78.28479669988155,
+              "wall_us": 261.94589991064277
+            },
+            {
+              "gpu_timeline_us": 78.43839675188065,
+              "wall_us": 261.2077001685975
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.9458464336271096,
+      "graph_flushed_speedup_vs_flash": 0.8727168526892022
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.05,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 117.21859200042672,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 41.420159339904785,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.420159339904785,
+              "wall_us": 43.53507007181179
+            },
+            {
+              "gpu_timeline_us": 41.43104076385498,
+              "wall_us": 43.13883000577334
+            },
+            {
+              "gpu_timeline_us": 41.399359703063965,
+              "wall_us": 43.19724001106806
+            },
+            {
+              "gpu_timeline_us": 41.297922134399414,
+              "wall_us": 43.009130022255704
+            },
+            {
+              "gpu_timeline_us": 41.49151802062988,
+              "wall_us": 43.284810017212294
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.901761054992676,
+          "samples": [
+            {
+              "gpu_timeline_us": 69.3555212020874,
+              "wall_us": 72.23943001008593
+            },
+            {
+              "gpu_timeline_us": 55.901761054992676,
+              "wall_us": 58.24945998028852
+            },
+            {
+              "gpu_timeline_us": 54.98784065246582,
+              "wall_us": 57.3137999890605
+            },
+            {
+              "gpu_timeline_us": 54.46688175201416,
+              "wall_us": 56.80727001163177
+            },
+            {
+              "gpu_timeline_us": 56.698880195617676,
+              "wall_us": 59.03726996621117
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 92.31360144913197,
+          "samples": [
+            {
+              "gpu_timeline_us": 92.2112014144659,
+              "wall_us": 272.175200007041
+            },
+            {
+              "gpu_timeline_us": 92.31360144913197,
+              "wall_us": 272.87714983685873
+            },
+            {
+              "gpu_timeline_us": 92.41600148379803,
+              "wall_us": 271.8840998568339
+            },
+            {
+              "gpu_timeline_us": 92.26240143179893,
+              "wall_us": 272.307400155114
+            },
+            {
+              "gpu_timeline_us": 92.31360144913197,
+              "wall_us": 272.16159978706855
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 37.00736045837402,
+          "samples": [
+            {
+              "gpu_timeline_us": 36.951680183410645,
+              "wall_us": 39.37253000913188
+            },
+            {
+              "gpu_timeline_us": 37.00736045837402,
+              "wall_us": 38.671470028930344
+            },
+            {
+              "gpu_timeline_us": 37.00736045837402,
+              "wall_us": 38.7361000321107
+            },
+            {
+              "gpu_timeline_us": 37.13696002960205,
+              "wall_us": 38.84577003191225
+            },
+            {
+              "gpu_timeline_us": 37.00736045837402,
+              "wall_us": 38.79326999594923
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 67.67007827758789,
+          "samples": [
+            {
+              "gpu_timeline_us": 67.91327953338623,
+              "wall_us": 70.69950006552972
+            },
+            {
+              "gpu_timeline_us": 59.955201148986816,
+              "wall_us": 62.748920026933774
+            },
+            {
+              "gpu_timeline_us": 67.67007827758789,
+              "wall_us": 70.62822995067108
+            },
+            {
+              "gpu_timeline_us": 73.73087882995605,
+              "wall_us": 77.0293700043112
+            },
+            {
+              "gpu_timeline_us": 52.32639789581299,
+              "wall_us": 54.549979977309704
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.33599671721458,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.38719710707664,
+              "wall_us": 261.24920004804153
+            },
+            {
+              "gpu_timeline_us": 78.33599671721458,
+              "wall_us": 261.9589497044217
+            },
+            {
+              "gpu_timeline_us": 78.18239666521549,
+              "wall_us": 261.55995001317933
+            },
+            {
+              "gpu_timeline_us": 78.33599671721458,
+              "wall_us": 261.7540001665475
+            },
+            {
+              "gpu_timeline_us": 78.48959676921368,
+              "wall_us": 261.9225502712652
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.8934625324514528,
+      "graph_flushed_speedup_vs_flash": 0.8485856416335406
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.2,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16646144,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33821696,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.007965087890625,
+        "page_counts": {
+          "0": 252,
+          "16": 0,
+          "32": 0,
+          "64": 4
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 159.67478699894855,
+      "quality": {
+        "attention_relative_rms_error": 0.00022785582419152818,
+        "block_residual_relative_rms_error": 0.00026204084584333505,
+        "max_attention_l2_error": 0.041316356509923935,
+        "mean_reported_local_bound": 0.01821393147110939,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.935546875,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2128740352,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.993151103773008,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 47.1449613571167,
+          "samples": [
+            {
+              "gpu_timeline_us": 43.078718185424805,
+              "wall_us": 45.704269941779785
+            },
+            {
+              "gpu_timeline_us": 47.94015884399414,
+              "wall_us": 50.43621997174341
+            },
+            {
+              "gpu_timeline_us": 47.1449613571167,
+              "wall_us": 49.574630029383115
+            },
+            {
+              "gpu_timeline_us": 47.41119861602783,
+              "wall_us": 49.8500099638477
+            },
+            {
+              "gpu_timeline_us": 46.657280921936035,
+              "wall_us": 49.225080001633614
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 184.80031967163086,
+          "samples": [
+            {
+              "gpu_timeline_us": 194.73407745361328,
+              "wall_us": 202.50732995918952
+            },
+            {
+              "gpu_timeline_us": 186.62399291992188,
+              "wall_us": 194.15239999943879
+            },
+            {
+              "gpu_timeline_us": 184.80031967163086,
+              "wall_us": 192.20293004764244
+            },
+            {
+              "gpu_timeline_us": 181.31391525268555,
+              "wall_us": 188.64229001337662
+            },
+            {
+              "gpu_timeline_us": 180.2876853942871,
+              "wall_us": 187.4607100035064
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 87.80799992382526,
+          "samples": [
+            {
+              "gpu_timeline_us": 87.8591999411583,
+              "wall_us": 270.40554996347055
+            },
+            {
+              "gpu_timeline_us": 87.7055998891592,
+              "wall_us": 270.59905005444307
+            },
+            {
+              "gpu_timeline_us": 87.80799992382526,
+              "wall_us": 271.10384980915114
+            },
+            {
+              "gpu_timeline_us": 87.96159997582436,
+              "wall_us": 270.20480010833126
+            },
+            {
+              "gpu_timeline_us": 87.7055998891592,
+              "wall_us": 270.24729970435146
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 36.95616006851196,
+          "samples": [
+            {
+              "gpu_timeline_us": 36.85280084609985,
+              "wall_us": 39.17870999430306
+            },
+            {
+              "gpu_timeline_us": 37.00736045837402,
+              "wall_us": 38.93863002303988
+            },
+            {
+              "gpu_timeline_us": 37.017600536346436,
+              "wall_us": 38.7841399788158
+            },
+            {
+              "gpu_timeline_us": 36.953279972076416,
+              "wall_us": 38.696980045642704
+            },
+            {
+              "gpu_timeline_us": 36.95616006851196,
+              "wall_us": 38.69676998874638
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 39.99648094177246,
+          "samples": [
+            {
+              "gpu_timeline_us": 40.857601165771484,
+              "wall_us": 42.797780042747036
+            },
+            {
+              "gpu_timeline_us": 39.99648094177246,
+              "wall_us": 41.85039993899409
+            },
+            {
+              "gpu_timeline_us": 39.55519914627075,
+              "wall_us": 41.38039999816101
+            },
+            {
+              "gpu_timeline_us": 40.05472183227539,
+              "wall_us": 41.93497996311635
+            },
+            {
+              "gpu_timeline_us": 39.83360052108765,
+              "wall_us": 41.69995998381637
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.23359705507755,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.18239741027355,
+              "wall_us": 261.9656497699907
+            },
+            {
+              "gpu_timeline_us": 78.33599671721458,
+              "wall_us": 262.3266998853069
+            },
+            {
+              "gpu_timeline_us": 78.18239666521549,
+              "wall_us": 262.20219988317695
+            },
+            {
+              "gpu_timeline_us": 78.38719673454762,
+              "wall_us": 262.47054993291385
+            },
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 262.11759977741167
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.7838835583844063,
+      "graph_flushed_speedup_vs_flash": 0.8909620663600851
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.2,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16646144,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33821696,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.007965087890625,
+        "page_counts": {
+          "0": 252,
+          "16": 0,
+          "32": 0,
+          "64": 4
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 159.67478699894855,
+      "quality": {
+        "attention_relative_rms_error": 0.00016007322756373483,
+        "block_residual_relative_rms_error": 0.0001856329471963979,
+        "max_attention_l2_error": 0.029302340000867844,
+        "mean_reported_local_bound": 0.014087035320699215,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.94921875,
+        "mean_corrections_per_query_head": 0.21875
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2138832896,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.997859719929065,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 51.090240478515625,
+          "samples": [
+            {
+              "gpu_timeline_us": 59.402241706848145,
+              "wall_us": 62.43451003683731
+            },
+            {
+              "gpu_timeline_us": 51.090240478515625,
+              "wall_us": 53.643589999410324
+            },
+            {
+              "gpu_timeline_us": 51.52544021606445,
+              "wall_us": 54.556019968003966
+            },
+            {
+              "gpu_timeline_us": 50.5241584777832,
+              "wall_us": 52.6912300119875
+            },
+            {
+              "gpu_timeline_us": 50.974721908569336,
+              "wall_us": 53.55374996725004
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 289.116153717041,
+          "samples": [
+            {
+              "gpu_timeline_us": 289.34783935546875,
+              "wall_us": 300.3386400087038
+            },
+            {
+              "gpu_timeline_us": 290.81024169921875,
+              "wall_us": 301.98362001101486
+            },
+            {
+              "gpu_timeline_us": 289.116153717041,
+              "wall_us": 300.37803000595886
+            },
+            {
+              "gpu_timeline_us": 280.52480697631836,
+              "wall_us": 291.51259004720487
+            },
+            {
+              "gpu_timeline_us": 286.03424072265625,
+              "wall_us": 297.0312099932926
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 94.66880224645138,
+          "samples": [
+            {
+              "gpu_timeline_us": 94.61760222911835,
+              "wall_us": 276.95194985426497
+            },
+            {
+              "gpu_timeline_us": 95.02720236778259,
+              "wall_us": 277.6539000478806
+            },
+            {
+              "gpu_timeline_us": 94.66880224645138,
+              "wall_us": 279.6091001073364
+            },
+            {
+              "gpu_timeline_us": 94.66880224645138,
+              "wall_us": 277.4894001049688
+            },
+            {
+              "gpu_timeline_us": 94.66880224645138,
+              "wall_us": 277.37524978874717
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 37.11711883544922,
+          "samples": [
+            {
+              "gpu_timeline_us": 37.03711986541748,
+              "wall_us": 39.02297998138238
+            },
+            {
+              "gpu_timeline_us": 37.11711883544922,
+              "wall_us": 38.83861005306244
+            },
+            {
+              "gpu_timeline_us": 36.90432071685791,
+              "wall_us": 38.974530034465715
+            },
+            {
+              "gpu_timeline_us": 45.24032115936279,
+              "wall_us": 47.77303998707794
+            },
+            {
+              "gpu_timeline_us": 47.09375858306885,
+              "wall_us": 49.53105999447871
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 77.75263786315918,
+          "samples": [
+            {
+              "gpu_timeline_us": 70.45119762420654,
+              "wall_us": 73.45108002482448
+            },
+            {
+              "gpu_timeline_us": 53.739519119262695,
+              "wall_us": 56.08430001302622
+            },
+            {
+              "gpu_timeline_us": 77.75263786315918,
+              "wall_us": 81.53267001034692
+            },
+            {
+              "gpu_timeline_us": 86.57919883728027,
+              "wall_us": 90.47474006365519
+            },
+            {
+              "gpu_timeline_us": 88.06400299072266,
+              "wall_us": 91.97015999234281
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.23359705507755,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.13119664788246,
+              "wall_us": 260.72055006807204
+            },
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 261.90440003119875
+            },
+            {
+              "gpu_timeline_us": 78.33599708974361,
+              "wall_us": 263.4000000398373
+            },
+            {
+              "gpu_timeline_us": 78.43839675188065,
+              "wall_us": 264.15850006742403
+            },
+            {
+              "gpu_timeline_us": 77.97759771347046,
+              "wall_us": 263.20500001020264
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.7265011573209885,
+      "graph_flushed_speedup_vs_flash": 0.8263925939552077
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.2,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16646144,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33821696,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.007965087890625,
+        "page_counts": {
+          "0": 252,
+          "16": 0,
+          "32": 0,
+          "64": 4
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 159.67478699894855,
+      "quality": {
+        "attention_relative_rms_error": 0.00016007322756373483,
+        "block_residual_relative_rms_error": 0.0001856329471963979,
+        "max_attention_l2_error": 0.029302340000867844,
+        "mean_reported_local_bound": 0.014087035320699215,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.94921875,
+        "mean_corrections_per_query_head": 0.21875
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2138832896,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.997859719929065,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 51.741437911987305,
+          "samples": [
+            {
+              "gpu_timeline_us": 51.85535907745361,
+              "wall_us": 54.21339999884367
+            },
+            {
+              "gpu_timeline_us": 46.99135780334473,
+              "wall_us": 49.3793699570233
+            },
+            {
+              "gpu_timeline_us": 46.94752216339111,
+              "wall_us": 49.45127002429217
+            },
+            {
+              "gpu_timeline_us": 52.31616020202637,
+              "wall_us": 54.93978002050426
+            },
+            {
+              "gpu_timeline_us": 51.741437911987305,
+              "wall_us": 54.34484999568667
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 286.49471282958984,
+          "samples": [
+            {
+              "gpu_timeline_us": 287.7030372619629,
+              "wall_us": 298.7181600474287
+            },
+            {
+              "gpu_timeline_us": 284.87680435180664,
+              "wall_us": 295.75159001979046
+            },
+            {
+              "gpu_timeline_us": 290.7481575012207,
+              "wall_us": 301.9840800698148
+            },
+            {
+              "gpu_timeline_us": 286.49471282958984,
+              "wall_us": 297.4962299776962
+            },
+            {
+              "gpu_timeline_us": 280.3536033630371,
+              "wall_us": 291.1288399627665
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 97.48480282723904,
+          "samples": [
+            {
+              "gpu_timeline_us": 97.48480282723904,
+              "wall_us": 279.64815017185174
+            },
+            {
+              "gpu_timeline_us": 97.53600247204304,
+              "wall_us": 279.7191002173349
+            },
+            {
+              "gpu_timeline_us": 97.433602809906,
+              "wall_us": 279.97020006296225
+            },
+            {
+              "gpu_timeline_us": 97.33120277523994,
+              "wall_us": 280.00390011584386
+            },
+            {
+              "gpu_timeline_us": 97.53600247204304,
+              "wall_us": 280.41844998369925
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 45.68064212799072,
+          "samples": [
+            {
+              "gpu_timeline_us": 47.71647930145264,
+              "wall_us": 50.35329995735083
+            },
+            {
+              "gpu_timeline_us": 45.68064212799072,
+              "wall_us": 48.11646002053749
+            },
+            {
+              "gpu_timeline_us": 46.263041496276855,
+              "wall_us": 48.660970060154796
+            },
+            {
+              "gpu_timeline_us": 36.92543983459473,
+              "wall_us": 38.59001000819262
+            },
+            {
+              "gpu_timeline_us": 37.027199268341064,
+              "wall_us": 38.782169940532185
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 79.86176013946533,
+          "samples": [
+            {
+              "gpu_timeline_us": 85.22751808166504,
+              "wall_us": 88.99820997612551
+            },
+            {
+              "gpu_timeline_us": 79.86176013946533,
+              "wall_us": 83.58408005733509
+            },
+            {
+              "gpu_timeline_us": 84.35487747192383,
+              "wall_us": 88.09277002001181
+            },
+            {
+              "gpu_timeline_us": 73.57183933258057,
+              "wall_us": 76.72580999496859
+            },
+            {
+              "gpu_timeline_us": 68.50624084472656,
+              "wall_us": 71.50899997213855
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.23359668254852,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.23359668254852,
+              "wall_us": 262.57834979332983
+            },
+            {
+              "gpu_timeline_us": 78.18239666521549,
+              "wall_us": 263.8047000800725
+            },
+            {
+              "gpu_timeline_us": 78.28479707241058,
+              "wall_us": 263.2356499816524
+            },
+            {
+              "gpu_timeline_us": 78.18239666521549,
+              "wall_us": 263.8036497955909
+            },
+            {
+              "gpu_timeline_us": 78.28479669988155,
+              "wall_us": 261.92309996986296
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.8828637929563138,
+      "graph_flushed_speedup_vs_flash": 0.8025209510983247
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.2,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 383.66177099669585,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 47.462401390075684,
+          "samples": [
+            {
+              "gpu_timeline_us": 47.555198669433594,
+              "wall_us": 50.384229980409145
+            },
+            {
+              "gpu_timeline_us": 45.77119827270508,
+              "wall_us": 48.15038999367971
+            },
+            {
+              "gpu_timeline_us": 47.462401390075684,
+              "wall_us": 50.1190300565213
+            },
+            {
+              "gpu_timeline_us": 48.158721923828125,
+              "wall_us": 50.240839991602115
+            },
+            {
+              "gpu_timeline_us": 46.62208080291748,
+              "wall_us": 49.0247300331248
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 184.6067237854004,
+          "samples": [
+            {
+              "gpu_timeline_us": 196.24639511108398,
+              "wall_us": 203.99895001901314
+            },
+            {
+              "gpu_timeline_us": 170.64224243164062,
+              "wall_us": 177.50254999555182
+            },
+            {
+              "gpu_timeline_us": 185.98527908325195,
+              "wall_us": 193.3622799697332
+            },
+            {
+              "gpu_timeline_us": 184.6067237854004,
+              "wall_us": 191.9848599936813
+            },
+            {
+              "gpu_timeline_us": 176.44479751586914,
+              "wall_us": 183.5436699911952
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 87.8591999411583,
+          "samples": [
+            {
+              "gpu_timeline_us": 87.8591999411583,
+              "wall_us": 270.6421000766568
+            },
+            {
+              "gpu_timeline_us": 87.60319985449314,
+              "wall_us": 270.31270001316443
+            },
+            {
+              "gpu_timeline_us": 88.01279999315739,
+              "wall_us": 270.63124980486464
+            },
+            {
+              "gpu_timeline_us": 87.91039995849133,
+              "wall_us": 271.11015006084926
+            },
+            {
+              "gpu_timeline_us": 87.29599975049496,
+              "wall_us": 270.03515024262015
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 46.489601135253906,
+          "samples": [
+            {
+              "gpu_timeline_us": 45.999040603637695,
+              "wall_us": 48.57619998801965
+            },
+            {
+              "gpu_timeline_us": 46.645121574401855,
+              "wall_us": 49.04672001430299
+            },
+            {
+              "gpu_timeline_us": 45.51680088043213,
+              "wall_us": 48.110860007000156
+            },
+            {
+              "gpu_timeline_us": 46.489601135253906,
+              "wall_us": 48.95947000477463
+            },
+            {
+              "gpu_timeline_us": 46.885437965393066,
+              "wall_us": 48.96965001535136
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 77.84448146820068,
+          "samples": [
+            {
+              "gpu_timeline_us": 77.84448146820068,
+              "wall_us": 81.40304998960346
+            },
+            {
+              "gpu_timeline_us": 76.31519794464111,
+              "wall_us": 79.84860996657517
+            },
+            {
+              "gpu_timeline_us": 80.13824462890625,
+              "wall_us": 83.70504998310935
+            },
+            {
+              "gpu_timeline_us": 77.37343788146973,
+              "wall_us": 80.89723996818066
+            },
+            {
+              "gpu_timeline_us": 78.90975952148438,
+              "wall_us": 82.53692001744639
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.38719673454762,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.38719673454762,
+              "wall_us": 263.0119997775182
+            },
+            {
+              "gpu_timeline_us": 78.43839712440968,
+              "wall_us": 263.9827500388492
+            },
+            {
+              "gpu_timeline_us": 78.18239741027355,
+              "wall_us": 263.3393498399528
+            },
+            {
+              "gpu_timeline_us": 78.43839712440968,
+              "wall_us": 264.1107999806991
+            },
+            {
+              "gpu_timeline_us": 78.23359668254852,
+              "wall_us": 264.4272000907222
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.9795037708516537,
+      "graph_flushed_speedup_vs_flash": 0.8921911056217865
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.2,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 383.66177099669585,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 39.12480115890503,
+          "samples": [
+            {
+              "gpu_timeline_us": 39.10304069519043,
+              "wall_us": 41.211269999621436
+            },
+            {
+              "gpu_timeline_us": 39.16703939437866,
+              "wall_us": 40.74406999279745
+            },
+            {
+              "gpu_timeline_us": 39.09631967544556,
+              "wall_us": 40.86483997525647
+            },
+            {
+              "gpu_timeline_us": 39.16800022125244,
+              "wall_us": 40.79759994056076
+            },
+            {
+              "gpu_timeline_us": 39.12480115890503,
+              "wall_us": 40.90603004442528
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.016961097717285,
+          "samples": [
+            {
+              "gpu_timeline_us": 57.76991844177246,
+              "wall_us": 60.256690048845485
+            },
+            {
+              "gpu_timeline_us": 54.99904155731201,
+              "wall_us": 57.28101001295727
+            },
+            {
+              "gpu_timeline_us": 55.016961097717285,
+              "wall_us": 57.30924996896647
+            },
+            {
+              "gpu_timeline_us": 54.69088077545166,
+              "wall_us": 57.09580997063313
+            },
+            {
+              "gpu_timeline_us": 55.65760135650635,
+              "wall_us": 57.93290998553857
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 89.75360058248043,
+          "samples": [
+            {
+              "gpu_timeline_us": 89.85600061714649,
+              "wall_us": 269.7907999390736
+            },
+            {
+              "gpu_timeline_us": 89.75360058248043,
+              "wall_us": 270.1051500480389
+            },
+            {
+              "gpu_timeline_us": 89.7024005651474,
+              "wall_us": 270.1701501791831
+            },
+            {
+              "gpu_timeline_us": 89.75360058248043,
+              "wall_us": 270.9373500692891
+            },
+            {
+              "gpu_timeline_us": 89.7024005651474,
+              "wall_us": 269.3327001907164
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 45.76255798339844,
+          "samples": [
+            {
+              "gpu_timeline_us": 45.548157691955566,
+              "wall_us": 48.15423002582975
+            },
+            {
+              "gpu_timeline_us": 46.336960792541504,
+              "wall_us": 48.74821999692358
+            },
+            {
+              "gpu_timeline_us": 45.76255798339844,
+              "wall_us": 48.15797001356259
+            },
+            {
+              "gpu_timeline_us": 45.39072036743164,
+              "wall_us": 47.73278000357095
+            },
+            {
+              "gpu_timeline_us": 46.17216110229492,
+              "wall_us": 48.152460003620945
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 80.75039863586426,
+          "samples": [
+            {
+              "gpu_timeline_us": 84.89983558654785,
+              "wall_us": 88.28862999507692
+            },
+            {
+              "gpu_timeline_us": 79.34976100921631,
+              "wall_us": 83.03501002956182
+            },
+            {
+              "gpu_timeline_us": 80.75039863586426,
+              "wall_us": 84.33031995082274
+            },
+            {
+              "gpu_timeline_us": 79.36607837677002,
+              "wall_us": 82.97046995721757
+            },
+            {
+              "gpu_timeline_us": 80.94976425170898,
+              "wall_us": 84.60076998744626
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.33599671721458,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 262.9212001920678
+            },
+            {
+              "gpu_timeline_us": 78.33599671721458,
+              "wall_us": 264.04435011500027
+            },
+            {
+              "gpu_timeline_us": 78.38719673454762,
+              "wall_us": 263.63460019638296
+            },
+            {
+              "gpu_timeline_us": 78.18239666521549,
+              "wall_us": 263.9333499246277
+            },
+            {
+              "gpu_timeline_us": 78.38719673454762,
+              "wall_us": 263.6044497194234
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.1696559887303764,
+      "graph_flushed_speedup_vs_flash": 0.8727894614681951
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.2,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 383.66177099669585,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 41.539201736450195,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.55007839202881,
+              "wall_us": 43.778990002465434
+            },
+            {
+              "gpu_timeline_us": 41.594882011413574,
+              "wall_us": 43.299329990986735
+            },
+            {
+              "gpu_timeline_us": 41.539201736450195,
+              "wall_us": 43.38223996455781
+            },
+            {
+              "gpu_timeline_us": 41.48032188415527,
+              "wall_us": 43.19309002312366
+            },
+            {
+              "gpu_timeline_us": 41.5231990814209,
+              "wall_us": 43.351519998395815
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.52000045776367,
+          "samples": [
+            {
+              "gpu_timeline_us": 57.42335796356201,
+              "wall_us": 59.837320004589856
+            },
+            {
+              "gpu_timeline_us": 56.711039543151855,
+              "wall_us": 59.09475003136322
+            },
+            {
+              "gpu_timeline_us": 55.316481590270996,
+              "wall_us": 57.560630011721514
+            },
+            {
+              "gpu_timeline_us": 55.52000045776367,
+              "wall_us": 57.84284003311768
+            },
+            {
+              "gpu_timeline_us": 55.25504112243652,
+              "wall_us": 57.561380017432384
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 92.31360144913197,
+          "samples": [
+            {
+              "gpu_timeline_us": 92.2112014144659,
+              "wall_us": 271.92244997422677
+            },
+            {
+              "gpu_timeline_us": 92.72320158779621,
+              "wall_us": 272.90344987704884
+            },
+            {
+              "gpu_timeline_us": 92.31360144913197,
+              "wall_us": 272.5802500208374
+            },
+            {
+              "gpu_timeline_us": 92.31360144913197,
+              "wall_us": 272.2118999372469
+            },
+            {
+              "gpu_timeline_us": 92.41600148379803,
+              "wall_us": 272.32355023443233
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 37.027199268341064,
+          "samples": [
+            {
+              "gpu_timeline_us": 36.9215989112854,
+              "wall_us": 38.87753999151755
+            },
+            {
+              "gpu_timeline_us": 37.220799922943115,
+              "wall_us": 38.823460054118186
+            },
+            {
+              "gpu_timeline_us": 36.98303937911987,
+              "wall_us": 38.721569944755174
+            },
+            {
+              "gpu_timeline_us": 37.22239971160889,
+              "wall_us": 38.839240005472675
+            },
+            {
+              "gpu_timeline_us": 37.027199268341064,
+              "wall_us": 38.90438994858414
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 39.773759841918945,
+          "samples": [
+            {
+              "gpu_timeline_us": 40.917439460754395,
+              "wall_us": 42.82975001842715
+            },
+            {
+              "gpu_timeline_us": 40.07743835449219,
+              "wall_us": 41.8904500111239
+            },
+            {
+              "gpu_timeline_us": 39.505600929260254,
+              "wall_us": 41.27103995415382
+            },
+            {
+              "gpu_timeline_us": 39.773759841918945,
+              "wall_us": 41.53219000727404
+            },
+            {
+              "gpu_timeline_us": 39.33023929595947,
+              "wall_us": 41.07161003048532
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.43839675188065,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.43839675188065,
+              "wall_us": 261.0421997815138
+            },
+            {
+              "gpu_timeline_us": 78.28479707241058,
+              "wall_us": 262.6483499625465
+            },
+            {
+              "gpu_timeline_us": 78.48959676921368,
+              "wall_us": 261.385650082957
+            },
+            {
+              "gpu_timeline_us": 78.43839712440968,
+              "wall_us": 261.88519987044856
+            },
+            {
+              "gpu_timeline_us": 78.28479707241058,
+              "wall_us": 261.3332500914112
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.8913796539294134,
+      "graph_flushed_speedup_vs_flash": 0.8496949043321959
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.05,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 114.63738600286888,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 45.44608116149902,
+          "samples": [
+            {
+              "gpu_timeline_us": 47.84128189086914,
+              "wall_us": 50.50187995948363
+            },
+            {
+              "gpu_timeline_us": 45.44608116149902,
+              "wall_us": 47.88415004441049
+            },
+            {
+              "gpu_timeline_us": 46.40768051147461,
+              "wall_us": 48.41591995500494
+            },
+            {
+              "gpu_timeline_us": 37.96992063522339,
+              "wall_us": 39.6210300095845
+            },
+            {
+              "gpu_timeline_us": 37.84320116043091,
+              "wall_us": 39.54817999328952
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 156.67200088500977,
+          "samples": [
+            {
+              "gpu_timeline_us": 167.60255813598633,
+              "wall_us": 174.369150045095
+            },
+            {
+              "gpu_timeline_us": 156.67200088500977,
+              "wall_us": 163.05584002111573
+            },
+            {
+              "gpu_timeline_us": 167.12543487548828,
+              "wall_us": 173.83539998263586
+            },
+            {
+              "gpu_timeline_us": 40.560641288757324,
+              "wall_us": 42.32351995597128
+            },
+            {
+              "gpu_timeline_us": 40.171518325805664,
+              "wall_us": 41.98164999252185
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 88.3712001144886,
+          "samples": [
+            {
+              "gpu_timeline_us": 88.06400001049042,
+              "wall_us": 270.47250005125534
+            },
+            {
+              "gpu_timeline_us": 88.32000009715557,
+              "wall_us": 270.6089500861708
+            },
+            {
+              "gpu_timeline_us": 88.42240013182163,
+              "wall_us": 269.0142999199452
+            },
+            {
+              "gpu_timeline_us": 88.47360014915466,
+              "wall_us": 268.66820007853676
+            },
+            {
+              "gpu_timeline_us": 88.3712001144886,
+              "wall_us": 267.82675013237167
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 36.984639167785645,
+          "samples": [
+            {
+              "gpu_timeline_us": 37.04832077026367,
+              "wall_us": 39.097789995139465
+            },
+            {
+              "gpu_timeline_us": 36.95616006851196,
+              "wall_us": 38.62466001010034
+            },
+            {
+              "gpu_timeline_us": 36.984639167785645,
+              "wall_us": 38.74481997627299
+            },
+            {
+              "gpu_timeline_us": 36.97664022445679,
+              "wall_us": 38.62279998429585
+            },
+            {
+              "gpu_timeline_us": 36.9868803024292,
+              "wall_us": 38.69656997267157
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 40.36223888397217,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.27744197845459,
+              "wall_us": 43.238639991614036
+            },
+            {
+              "gpu_timeline_us": 40.36223888397217,
+              "wall_us": 42.191550019197166
+            },
+            {
+              "gpu_timeline_us": 39.434239864349365,
+              "wall_us": 41.198719991371036
+            },
+            {
+              "gpu_timeline_us": 40.64256191253662,
+              "wall_us": 42.6446500205202
+            },
+            {
+              "gpu_timeline_us": 39.536640644073486,
+              "wall_us": 41.29697997996118
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.23359705507755,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.28479669988155,
+              "wall_us": 261.4530501887202
+            },
+            {
+              "gpu_timeline_us": 78.43839675188065,
+              "wall_us": 262.4066000862513
+            },
+            {
+              "gpu_timeline_us": 78.13119702041149,
+              "wall_us": 261.6067500639474
+            },
+            {
+              "gpu_timeline_us": 78.18239703774452,
+              "wall_us": 261.9713999592932
+            },
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 261.79494998359587
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.8138136055418187,
+      "graph_flushed_speedup_vs_flash": 0.8852838589237516
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.05,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 114.63738600286888,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 47.75968074798584,
+          "samples": [
+            {
+              "gpu_timeline_us": 47.28032112121582,
+              "wall_us": 50.099729996873066
+            },
+            {
+              "gpu_timeline_us": 47.85151958465576,
+              "wall_us": 50.48385006375611
+            },
+            {
+              "gpu_timeline_us": 47.75968074798584,
+              "wall_us": 50.36504000599962
+            },
+            {
+              "gpu_timeline_us": 47.11167812347412,
+              "wall_us": 49.717190049705096
+            },
+            {
+              "gpu_timeline_us": 49.15200233459473,
+              "wall_us": 51.716639936785214
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 291.8092727661133,
+          "samples": [
+            {
+              "gpu_timeline_us": 288.1865692138672,
+              "wall_us": 299.31405995739624
+            },
+            {
+              "gpu_timeline_us": 309.60031509399414,
+              "wall_us": 321.5128800366074
+            },
+            {
+              "gpu_timeline_us": 288.29248428344727,
+              "wall_us": 299.3502200115472
+            },
+            {
+              "gpu_timeline_us": 296.62208557128906,
+              "wall_us": 308.12106997473165
+            },
+            {
+              "gpu_timeline_us": 291.8092727661133,
+              "wall_us": 302.96431003080215
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 89.49760049581528,
+          "samples": [
+            {
+              "gpu_timeline_us": 89.65120054781437,
+              "wall_us": 269.75920009135734
+            },
+            {
+              "gpu_timeline_us": 89.49760049581528,
+              "wall_us": 271.74189999641385
+            },
+            {
+              "gpu_timeline_us": 89.80480059981346,
+              "wall_us": 273.4647499892162
+            },
+            {
+              "gpu_timeline_us": 89.1904003918171,
+              "wall_us": 271.8721501878463
+            },
+            {
+              "gpu_timeline_us": 89.39520046114922,
+              "wall_us": 272.7965998928994
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 46.12256050109863,
+          "samples": [
+            {
+              "gpu_timeline_us": 46.90944194793701,
+              "wall_us": 49.57835997629445
+            },
+            {
+              "gpu_timeline_us": 43.25376033782959,
+              "wall_us": 45.51002995867748
+            },
+            {
+              "gpu_timeline_us": 43.5097599029541,
+              "wall_us": 45.72222002025228
+            },
+            {
+              "gpu_timeline_us": 46.12256050109863,
+              "wall_us": 48.538749979343265
+            },
+            {
+              "gpu_timeline_us": 47.01183795928955,
+              "wall_us": 49.47378001816105
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 80.48640251159668,
+          "samples": [
+            {
+              "gpu_timeline_us": 82.99136161804199,
+              "wall_us": 86.65418004966341
+            },
+            {
+              "gpu_timeline_us": 79.68448162078857,
+              "wall_us": 83.48065995960496
+            },
+            {
+              "gpu_timeline_us": 77.32096195220947,
+              "wall_us": 80.77605998551007
+            },
+            {
+              "gpu_timeline_us": 84.2409610748291,
+              "wall_us": 88.07593003439251
+            },
+            {
+              "gpu_timeline_us": 80.48640251159668,
+              "wall_us": 84.16482000029646
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.23359668254852,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 262.68880028510466
+            },
+            {
+              "gpu_timeline_us": 78.23359668254852,
+              "wall_us": 263.86860008642543
+            },
+            {
+              "gpu_timeline_us": 78.23359668254852,
+              "wall_us": 261.4992499729851
+            },
+            {
+              "gpu_timeline_us": 78.18239741027355,
+              "wall_us": 263.8965001096949
+            },
+            {
+              "gpu_timeline_us": 78.13119702041149,
+              "wall_us": 263.17545016354416
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.9657217087457971,
+      "graph_flushed_speedup_vs_flash": 0.8741418345199832
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.05,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 393216,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33952768,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.011871337890625,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 114.63738600286888,
+      "quality": {
+        "attention_relative_rms_error": 3.051808064556147e-06,
+        "block_residual_relative_rms_error": 2.483231953235721e-06,
+        "max_attention_l2_error": 0.0002578657877165824,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 48.14847946166992,
+          "samples": [
+            {
+              "gpu_timeline_us": 51.284799575805664,
+              "wall_us": 54.180099978111684
+            },
+            {
+              "gpu_timeline_us": 49.17247772216797,
+              "wall_us": 51.764579984592274
+            },
+            {
+              "gpu_timeline_us": 48.14847946166992,
+              "wall_us": 50.687300026766025
+            },
+            {
+              "gpu_timeline_us": 41.605119705200195,
+              "wall_us": 43.733739948947914
+            },
+            {
+              "gpu_timeline_us": 48.14847946166992,
+              "wall_us": 50.735229960992
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 286.33087158203125,
+          "samples": [
+            {
+              "gpu_timeline_us": 297.8313636779785,
+              "wall_us": 309.3569700286025
+            },
+            {
+              "gpu_timeline_us": 286.33087158203125,
+              "wall_us": 297.34807001659647
+            },
+            {
+              "gpu_timeline_us": 217.0675277709961,
+              "wall_us": 225.18547004438005
+            },
+            {
+              "gpu_timeline_us": 55.5782413482666,
+              "wall_us": 58.04038999485783
+            },
+            {
+              "gpu_timeline_us": 286.60736083984375,
+              "wall_us": 297.8129099938087
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 92.16000139713287,
+          "samples": [
+            {
+              "gpu_timeline_us": 92.10880137979984,
+              "wall_us": 274.8962000623578
+            },
+            {
+              "gpu_timeline_us": 92.16000139713287,
+              "wall_us": 274.4831501331646
+            },
+            {
+              "gpu_timeline_us": 91.64800122380257,
+              "wall_us": 274.14010000939015
+            },
+            {
+              "gpu_timeline_us": 92.16000139713287,
+              "wall_us": 273.36890016158577
+            },
+            {
+              "gpu_timeline_us": 92.2112014144659,
+              "wall_us": 274.31929993326776
+            }
+          ]
+        }
+      },
+      "matched_flash_timing": {
+        "graph_hot": {
+          "median_us": 46.04735851287842,
+          "samples": [
+            {
+              "gpu_timeline_us": 46.248321533203125,
+              "wall_us": 49.2238299921155
+            },
+            {
+              "gpu_timeline_us": 46.45887851715088,
+              "wall_us": 49.00220999843441
+            },
+            {
+              "gpu_timeline_us": 44.14463996887207,
+              "wall_us": 46.46157001843676
+            },
+            {
+              "gpu_timeline_us": 46.04735851287842,
+              "wall_us": 48.45438998017926
+            },
+            {
+              "gpu_timeline_us": 45.85279941558838,
+              "wall_us": 48.42565002036281
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 80.44192314147949,
+          "samples": [
+            {
+              "gpu_timeline_us": 92.60831832885742,
+              "wall_us": 96.59629999077879
+            },
+            {
+              "gpu_timeline_us": 80.44192314147949,
+              "wall_us": 84.21677994192578
+            },
+            {
+              "gpu_timeline_us": 78.7120008468628,
+              "wall_us": 82.24917000916321
+            },
+            {
+              "gpu_timeline_us": 76.05472087860107,
+              "wall_us": 79.60155999171548
+            },
+            {
+              "gpu_timeline_us": 80.86527824401855,
+              "wall_us": 84.55515999230556
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.23359705507755,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 260.97020017914474
+            },
+            {
+              "gpu_timeline_us": 78.07999700307846,
+              "wall_us": 263.8025998749072
+            },
+            {
+              "gpu_timeline_us": 78.28479669988155,
+              "wall_us": 261.8281498143915
+            },
+            {
+              "gpu_timeline_us": 78.28479707241058,
+              "wall_us": 263.8648500578711
+            },
+            {
+              "gpu_timeline_us": 78.23359705507755,
+              "wall_us": 262.9782502481248
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.9563616344216194,
+      "graph_flushed_speedup_vs_flash": 0.8488888440653976
+    }
+  ],
+  "scope": "Single-layer frozen-prefix decode attention; not incremental serving or model throughput",
+  "memory_scope": "Packed runtime cache only; encoding geometry, source snapshot and dense benchmark oracle excluded; workspace separate",
+  "timing_scope": "All reader kernels included; preprocessing/sealing and graph capture excluded; flushed GPU timing excludes 128 MiB scrub",
+  "bound_scope": "Local V approximation for fixed Q/K, with numerical test slack; not a global generation quality certificate"
+}

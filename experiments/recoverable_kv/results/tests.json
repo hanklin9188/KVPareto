@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "budget": 0,
+      "max_oracle_error": 2.9802322387695312e-08,
+      "graph_routing_changed_without_recapture": true
+    },
+    {
+      "budget": 1,
+      "max_oracle_error": 4.470348358154297e-08,
+      "graph_routing_changed_without_recapture": true
+    },
+    {
+      "budget": 2,
+      "max_oracle_error": 4.470348358154297e-08,
+      "graph_routing_changed_without_recapture": true
+    },
+    {
+      "page_codec_changed_after_capture": true,
+      "buffer_addresses_unchanged": true
+    }
+  ],
+  "memory": {
+    "key_bytes": 196608,
+    "value_payload_bytes": 98304,
+    "basis_bytes": 68608,
+    "metadata_bytes": 120,
+    "persistent_cache_bytes": 363640,
+    "dense_paged_kv_bytes": 393216,
+    "cache_ratio": 0.9247843424479166,
+    "page_counts": {
+      "0": 2,
+      "16": 2,
+      "32": 1,
+      "64": 1
+    }
+  }
+}

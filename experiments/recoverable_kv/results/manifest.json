@@ -1,0 +1,26 @@
+{
+  "baseline_git_commit": "bb823b3e06983d71485a8e1f23715ebd87d98ef8",
+  "date": "2026-12-16",
+  "versions": {
+    "torch": "2.8.0+cu128",
+    "triton": "3.4.0",
+    "transformers": "4.57.6",
+    "flash_attn": "2.8.3"
+  },
+  "source_sha256": {
+    "experiments/recoverable_kv/benchmark.py": "3c01acdf6e68c1605b9056bf1347ca3c34f49179f9e782214261b1fd98e97111",
+    "experiments/recoverable_kv/test_reader.py": "9937cdc8618883744cb0db321020ee33686527fda16a4c8a3b06bed4f1d038ec",
+    "experiments/recoverable_kv/plan.py": "87ee732805d041fe5a437e677d054d32dfd9fd7eaaeab01ed2a4116275e150dd",
+    "experiments/recoverable_kv/kernels.py": "b7d56abfec6ee83a531ffd397037802d02f67188d6f295e17149d3774e7ade4b",
+    "experiments/recoverable_kv/snapshot.py": "86bc596e213f99efe37252455a6e0d7cf826420d293c8dcb74978cb5e3867a15",
+    "experiments/recoverable_kv/cache.py": "131cde21eaabd2a64165583b393d4e7a34c0fd33509569cd722aca721e4c5f95"
+  },
+  "validated_reports": [
+    "tests.json",
+    "layer14-8192-anchors-v2.json",
+    "layer27-8192-anchors-v2.json",
+    "plan.json"
+  ],
+  "exploratory_report": "layer14-8192.json predates page anchors and stronger warmup; excluded from final comparison",
+  "scope": "Frozen-prefix single-layer reader. No serving integration or model throughput claim."
+}

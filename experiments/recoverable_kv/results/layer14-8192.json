@@ -1,0 +1,1590 @@
+{
+  "args": {
+    "snapshot": "artifacts/recoverable-kv/layer14-8192.pt",
+    "output": "experiments/recoverable_kv/results/layer14-8192.json",
+    "distortions": [
+      0.05,
+      0.2
+    ],
+    "budgets": [
+      0,
+      4,
+      16
+    ],
+    "geometries": [
+      "pca",
+      "residual"
+    ],
+    "tolerance": 0.1,
+    "repeats": 5,
+    "iterations": 100
+  },
+  "snapshot": {
+    "model": "/path/to/models/Qwen3-0.6B",
+    "calibration_text": "/path/to/wikitext/wikitext-train.arrow",
+    "test_text": "/path/to/wikitext/wikitext-test.arrow",
+    "output": "artifacts/recoverable-kv/layer14-8192.pt",
+    "layer": 14,
+    "context": 8192,
+    "calibration_context": 2048,
+    "queries": 32
+  },
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "torch": "2.8.0+cu128",
+  "calibration_token_sha256": "b9c0520ff14026f09881b8b0404e55dfadaa2e7d01c47fc07a4affd0ebc931ec",
+  "test_token_sha256": "ed75087a6021fb18ec0b69e0c9638e023f4c18e25259ec6bfd1429cd7a906302",
+  "quality_queries": 32,
+  "timed_queries": 1,
+  "flash_before": {
+    "graph_hot": {
+      "median_us": 49.930877685546875,
+      "samples": [
+        {
+          "gpu_timeline_us": 87.66464233398438,
+          "wall_us": 92.16546000970993
+        },
+        {
+          "gpu_timeline_us": 49.930877685546875,
+          "wall_us": 52.062620015931316
+        },
+        {
+          "gpu_timeline_us": 49.56160068511963,
+          "wall_us": 51.68546995264478
+        },
+        {
+          "gpu_timeline_us": 49.68287944793701,
+          "wall_us": 52.63592000119388
+        },
+        {
+          "gpu_timeline_us": 51.169281005859375,
+          "wall_us": 54.54974998428952
+        }
+      ]
+    },
+    "eager_hot": {
+      "median_us": 86.04864120483398,
+      "samples": [
+        {
+          "gpu_timeline_us": 87.86239624023438,
+          "wall_us": 91.91340999677777
+        },
+        {
+          "gpu_timeline_us": 81.44927978515625,
+          "wall_us": 85.21484000084456
+        },
+        {
+          "gpu_timeline_us": 84.9510383605957,
+          "wall_us": 88.77975997165777
+        },
+        {
+          "gpu_timeline_us": 86.04864120483398,
+          "wall_us": 90.13877002871595
+        },
+        {
+          "gpu_timeline_us": 91.1571216583252,
+          "wall_us": 95.4022000223631
+        }
+      ]
+    },
+    "graph_flushed": {
+      "median_us": 79.00159694254398,
+      "samples": [
+        {
+          "gpu_timeline_us": 79.00159694254398,
+          "wall_us": 271.26655004394706
+        },
+        {
+          "gpu_timeline_us": 79.05279695987701,
+          "wall_us": 264.664950009319
+        },
+        {
+          "gpu_timeline_us": 79.00159694254398,
+          "wall_us": 265.0092999829212
+        },
+        {
+          "gpu_timeline_us": 80.83039708435535,
+          "wall_us": 333.0945000925567
+        },
+        {
+          "gpu_timeline_us": 78.95039692521095,
+          "wall_us": 265.9952500835061
+        }
+      ]
+    }
+  },
+  "flash_after": {
+    "graph_hot": {
+      "median_us": 36.83327913284302,
+      "samples": [
+        {
+          "gpu_timeline_us": 36.902079582214355,
+          "wall_us": 38.74336995068006
+        },
+        {
+          "gpu_timeline_us": 36.85375928878784,
+          "wall_us": 38.53426002024207
+        },
+        {
+          "gpu_timeline_us": 36.823039054870605,
+          "wall_us": 38.46352003165521
+        },
+        {
+          "gpu_timeline_us": 36.83327913284302,
+          "wall_us": 38.51672001474071
+        },
+        {
+          "gpu_timeline_us": 36.80191993713379,
+          "wall_us": 38.41817000648007
+        }
+      ]
+    },
+    "eager_hot": {
+      "median_us": 39.88480091094971,
+      "samples": [
+        {
+          "gpu_timeline_us": 40.280961990356445,
+          "wall_us": 42.300339991925284
+        },
+        {
+          "gpu_timeline_us": 39.88480091094971,
+          "wall_us": 41.77758004516363
+        },
+        {
+          "gpu_timeline_us": 39.60832118988037,
+          "wall_us": 41.31788002268877
+        },
+        {
+          "gpu_timeline_us": 39.434239864349365,
+          "wall_us": 41.203260043403134
+        },
+        {
+          "gpu_timeline_us": 40.12928009033203,
+          "wall_us": 42.013519996544346
+        }
+      ]
+    },
+    "graph_flushed": {
+      "median_us": 78.33599671721458,
+      "samples": [
+        {
+          "gpu_timeline_us": 78.38719710707664,
+          "wall_us": 260.26244995591696
+        },
+        {
+          "gpu_timeline_us": 78.38719673454762,
+          "wall_us": 261.62949980061967
+        },
+        {
+          "gpu_timeline_us": 78.33599671721458,
+          "wall_us": 261.3659999042284
+        },
+        {
+          "gpu_timeline_us": 78.18239666521549,
+          "wall_us": 261.36399974348024
+        },
+        {
+          "gpu_timeline_us": 78.33599671721458,
+          "wall_us": 262.82174985681195
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "geometry": "residual",
+      "distortion": 0.05,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16678912,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33727488,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.005157470703125,
+        "page_counts": {
+          "0": 253,
+          "16": 0,
+          "32": 0,
+          "64": 3
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 335.917235002853,
+      "quality": {
+        "attention_relative_rms_error": 0.012468474935624503,
+        "block_residual_relative_rms_error": 0.013852084314235203,
+        "max_attention_l2_error": 0.7558990716934204,
+        "mean_reported_local_bound": 11.273134231567383,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.625,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2132410368,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.9948633278297561,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 40.823678970336914,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.09312057495117,
+              "wall_us": 43.11612996389158
+            },
+            {
+              "gpu_timeline_us": 40.823678970336914,
+              "wall_us": 42.60291003447492
+            },
+            {
+              "gpu_timeline_us": 41.04991912841797,
+              "wall_us": 42.87290998036042
+            },
+            {
+              "gpu_timeline_us": 40.78591823577881,
+              "wall_us": 42.68764998414554
+            },
+            {
+              "gpu_timeline_us": 40.68064212799072,
+              "wall_us": 42.65237999788951
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 43.5916805267334,
+          "samples": [
+            {
+              "gpu_timeline_us": 44.78975772857666,
+              "wall_us": 46.86331005359534
+            },
+            {
+              "gpu_timeline_us": 43.32255840301514,
+              "wall_us": 45.26511998847127
+            },
+            {
+              "gpu_timeline_us": 43.73311996459961,
+              "wall_us": 45.656889997189865
+            },
+            {
+              "gpu_timeline_us": 43.37728023529053,
+              "wall_us": 45.31728998699691
+            },
+            {
+              "gpu_timeline_us": 43.5916805267334,
+              "wall_us": 45.600869998452254
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 88.93440030515194,
+          "samples": [
+            {
+              "gpu_timeline_us": 89.1904003918171,
+              "wall_us": 269.1676996619208
+            },
+            {
+              "gpu_timeline_us": 88.93440030515194,
+              "wall_us": 269.751149971853
+            },
+            {
+              "gpu_timeline_us": 88.72960023581982,
+              "wall_us": 269.7121999517549
+            },
+            {
+              "gpu_timeline_us": 89.036800339818,
+              "wall_us": 269.6894000109751
+            },
+            {
+              "gpu_timeline_us": 88.47360014915466,
+              "wall_us": 269.5836501516169
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.2230861829436632,
+      "graph_flushed_speedup_vs_flash": 0.8883131462232107
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.05,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16678912,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33727488,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.005157470703125,
+        "page_counts": {
+          "0": 253,
+          "16": 0,
+          "32": 0,
+          "64": 3
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 335.917235002853,
+      "quality": {
+        "attention_relative_rms_error": 0.002443945850062385,
+        "block_residual_relative_rms_error": 0.002352704480943043,
+        "max_attention_l2_error": 0.11899150907993317,
+        "mean_reported_local_bound": 1.3895467519760132,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.62890625,
+        "mean_corrections_per_query_head": 0.375
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2149711872,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0029352412401393,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 48.14847946166992,
+          "samples": [
+            {
+              "gpu_timeline_us": 48.34303855895996,
+              "wall_us": 50.60426003183238
+            },
+            {
+              "gpu_timeline_us": 48.07680130004883,
+              "wall_us": 50.132510004914366
+            },
+            {
+              "gpu_timeline_us": 49.1212797164917,
+              "wall_us": 51.38739004905801
+            },
+            {
+              "gpu_timeline_us": 47.912960052490234,
+              "wall_us": 49.96230003598612
+            },
+            {
+              "gpu_timeline_us": 48.14847946166992,
+              "wall_us": 50.38706003688276
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 159.80544090270996,
+          "samples": [
+            {
+              "gpu_timeline_us": 58.39807987213135,
+              "wall_us": 60.97190002037678
+            },
+            {
+              "gpu_timeline_us": 167.17695236206055,
+              "wall_us": 173.6485300352797
+            },
+            {
+              "gpu_timeline_us": 159.80544090270996,
+              "wall_us": 165.94180000538472
+            },
+            {
+              "gpu_timeline_us": 158.1270408630371,
+              "wall_us": 164.29432995209936
+            },
+            {
+              "gpu_timeline_us": 167.36255645751953,
+              "wall_us": 173.7659899663413
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 96.25600278377533,
+          "samples": [
+            {
+              "gpu_timeline_us": 96.2048027664423,
+              "wall_us": 275.80239984672517
+            },
+            {
+              "gpu_timeline_us": 96.30720280110836,
+              "wall_us": 277.4573502392741
+            },
+            {
+              "gpu_timeline_us": 96.25600278377533,
+              "wall_us": 277.4459499050863
+            },
+            {
+              "gpu_timeline_us": 96.00000269711018,
+              "wall_us": 277.08499983418733
+            },
+            {
+              "gpu_timeline_us": 96.40960283577442,
+              "wall_us": 276.89310009009205
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.0370187853034047,
+      "graph_flushed_speedup_vs_flash": 0.8207446253508908
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.05,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16678912,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33727488,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.005157470703125,
+        "page_counts": {
+          "0": 253,
+          "16": 0,
+          "32": 0,
+          "64": 3
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 335.917235002853,
+      "quality": {
+        "attention_relative_rms_error": 0.002443945850062385,
+        "block_residual_relative_rms_error": 0.002352704480943043,
+        "max_attention_l2_error": 0.11899150907993317,
+        "mean_reported_local_bound": 1.3895467519760132,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.62890625,
+        "mean_corrections_per_query_head": 0.375
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2149711872,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0029352412401393,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 51.98624134063721,
+          "samples": [
+            {
+              "gpu_timeline_us": 52.101120948791504,
+              "wall_us": 54.455230056191795
+            },
+            {
+              "gpu_timeline_us": 51.93727970123291,
+              "wall_us": 54.00922003900632
+            },
+            {
+              "gpu_timeline_us": 51.916799545288086,
+              "wall_us": 54.13981001765933
+            },
+            {
+              "gpu_timeline_us": 52.15231895446777,
+              "wall_us": 54.27372001577169
+            },
+            {
+              "gpu_timeline_us": 51.98624134063721,
+              "wall_us": 54.17724998551421
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 56.93408012390137,
+          "samples": [
+            {
+              "gpu_timeline_us": 57.45215892791748,
+              "wall_us": 59.899539992329665
+            },
+            {
+              "gpu_timeline_us": 56.93408012390137,
+              "wall_us": 59.3831099831732
+            },
+            {
+              "gpu_timeline_us": 59.37119960784912,
+              "wall_us": 61.93241002620198
+            },
+            {
+              "gpu_timeline_us": 56.06016159057617,
+              "wall_us": 58.42491998919286
+            },
+            {
+              "gpu_timeline_us": 55.74656009674072,
+              "wall_us": 58.089480007765815
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 99.68639761209488,
+          "samples": [
+            {
+              "gpu_timeline_us": 99.63519759476185,
+              "wall_us": 279.77844983979594
+            },
+            {
+              "gpu_timeline_us": 99.891197681427,
+              "wall_us": 281.00134986743797
+            },
+            {
+              "gpu_timeline_us": 99.37919825315475,
+              "wall_us": 280.4396499413997
+            },
+            {
+              "gpu_timeline_us": 99.68639761209488,
+              "wall_us": 280.83120014343876
+            },
+            {
+              "gpu_timeline_us": 100.14719665050507,
+              "wall_us": 281.50280013505835
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.9604633148678192,
+      "graph_flushed_speedup_vs_flash": 0.7925012723396755
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.2,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 13238272,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 30286848,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 0.902618408203125,
+        "page_counts": {
+          "0": 151,
+          "16": 2,
+          "32": 3,
+          "64": 100
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 120.61455100047169,
+      "quality": {
+        "attention_relative_rms_error": 0.4880020012214268,
+        "block_residual_relative_rms_error": 0.5742019077548874,
+        "max_attention_l2_error": 6.146355628967285,
+        "mean_reported_local_bound": 7.326930999755859,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.14453125,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 1759179776,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.8207348231211399,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 32.65536069869995,
+          "samples": [
+            {
+              "gpu_timeline_us": 32.65536069869995,
+              "wall_us": 34.26604998821858
+            },
+            {
+              "gpu_timeline_us": 32.53887891769409,
+              "wall_us": 33.899909976753406
+            },
+            {
+              "gpu_timeline_us": 32.572479248046875,
+              "wall_us": 34.04232993489131
+            },
+            {
+              "gpu_timeline_us": 32.829439640045166,
+              "wall_us": 34.18576998228673
+            },
+            {
+              "gpu_timeline_us": 32.65536069869995,
+              "wall_us": 34.1833800484892
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 39.30176019668579,
+          "samples": [
+            {
+              "gpu_timeline_us": 40.28287887573242,
+              "wall_us": 42.06851001072209
+            },
+            {
+              "gpu_timeline_us": 39.30176019668579,
+              "wall_us": 41.02548002265394
+            },
+            {
+              "gpu_timeline_us": 39.19872045516968,
+              "wall_us": 40.927250011009164
+            },
+            {
+              "gpu_timeline_us": 39.001920223236084,
+              "wall_us": 40.732250054134056
+            },
+            {
+              "gpu_timeline_us": 41.18527889251709,
+              "wall_us": 42.98751002352219
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 77.41440162062645,
+          "samples": [
+            {
+              "gpu_timeline_us": 77.82399952411652,
+              "wall_us": 258.11369996517897
+            },
+            {
+              "gpu_timeline_us": 77.6703990995884,
+              "wall_us": 259.1420998214744
+            },
+            {
+              "gpu_timeline_us": 77.36319974064827,
+              "wall_us": 257.86639998841565
+            },
+            {
+              "gpu_timeline_us": 77.41440050303936,
+              "wall_us": 258.54889972833917
+            },
+            {
+              "gpu_timeline_us": 77.41440162062645,
+              "wall_us": 258.06764970184304
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.5290254530103746,
+      "graph_flushed_speedup_vs_flash": 1.0205025846443363
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.2,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 13238272,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 30286848,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 0.902618408203125,
+        "page_counts": {
+          "0": 151,
+          "16": 2,
+          "32": 3,
+          "64": 100
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 120.61455100047169,
+      "quality": {
+        "attention_relative_rms_error": 0.37236218092987144,
+        "block_residual_relative_rms_error": 0.4610251138573408,
+        "max_attention_l2_error": 3.7715818881988525,
+        "mean_reported_local_bound": 5.643655300140381,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.158203125,
+        "mean_corrections_per_query_head": 2.85546875
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 1886209408,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.8799997396311074,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 40.7535982131958,
+          "samples": [
+            {
+              "gpu_timeline_us": 40.56000232696533,
+              "wall_us": 42.42656999849714
+            },
+            {
+              "gpu_timeline_us": 40.79616069793701,
+              "wall_us": 42.453229980310425
+            },
+            {
+              "gpu_timeline_us": 40.58112144470215,
+              "wall_us": 42.41713002556935
+            },
+            {
+              "gpu_timeline_us": 41.069440841674805,
+              "wall_us": 42.83834001398645
+            },
+            {
+              "gpu_timeline_us": 40.7535982131958,
+              "wall_us": 42.53816994605586
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.20383834838867,
+          "samples": [
+            {
+              "gpu_timeline_us": 61.378560066223145,
+              "wall_us": 63.950449984986335
+            },
+            {
+              "gpu_timeline_us": 54.8524808883667,
+              "wall_us": 57.216960049117915
+            },
+            {
+              "gpu_timeline_us": 55.20383834838867,
+              "wall_us": 57.52003999077715
+            },
+            {
+              "gpu_timeline_us": 55.02975940704346,
+              "wall_us": 57.387460037716664
+            },
+            {
+              "gpu_timeline_us": 55.794878005981445,
+              "wall_us": 58.15254000481218
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 85.09439900517464,
+          "samples": [
+            {
+              "gpu_timeline_us": 85.09439900517464,
+              "wall_us": 263.80769995739684
+            },
+            {
+              "gpu_timeline_us": 85.81119924783707,
+              "wall_us": 265.47505003691185
+            },
+            {
+              "gpu_timeline_us": 84.78719890117645,
+              "wall_us": 264.53265018062666
+            },
+            {
+              "gpu_timeline_us": 84.94079895317554,
+              "wall_us": 265.3924999322044
+            },
+            {
+              "gpu_timeline_us": 85.24799905717373,
+              "wall_us": 264.46629999554716
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.2251894280436695,
+      "graph_flushed_speedup_vs_flash": 0.9283994935758328
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.2,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 13238272,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 30286848,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 0.902618408203125,
+        "page_counts": {
+          "0": 151,
+          "16": 2,
+          "32": 3,
+          "64": 100
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 120.61455100047169,
+      "quality": {
+        "attention_relative_rms_error": 0.3699301728118158,
+        "block_residual_relative_rms_error": 0.45848807349846776,
+        "max_attention_l2_error": 3.770545721054077,
+        "mean_reported_local_bound": 5.488935470581055,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.158203125,
+        "mean_corrections_per_query_head": 10.35546875
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2232063712,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0413560005952653,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 50.7696008682251,
+          "samples": [
+            {
+              "gpu_timeline_us": 50.74783802032471,
+              "wall_us": 53.56859001039993
+            },
+            {
+              "gpu_timeline_us": 50.728960037231445,
+              "wall_us": 52.74764000205323
+            },
+            {
+              "gpu_timeline_us": 50.923519134521484,
+              "wall_us": 53.15993999829516
+            },
+            {
+              "gpu_timeline_us": 50.7696008682251,
+              "wall_us": 52.97540999890771
+            },
+            {
+              "gpu_timeline_us": 50.870399475097656,
+              "wall_us": 53.065440006321296
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 176.74240112304688,
+          "samples": [
+            {
+              "gpu_timeline_us": 204.4723129272461,
+              "wall_us": 212.26167998975143
+            },
+            {
+              "gpu_timeline_us": 57.44639873504639,
+              "wall_us": 59.80556998110842
+            },
+            {
+              "gpu_timeline_us": 199.03871536254883,
+              "wall_us": 206.96969993878156
+            },
+            {
+              "gpu_timeline_us": 176.74240112304688,
+              "wall_us": 183.38712994591333
+            },
+            {
+              "gpu_timeline_us": 56.56415939331055,
+              "wall_us": 59.01468997763004
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 96.35840244591236,
+          "samples": [
+            {
+              "gpu_timeline_us": 96.20480202138424,
+              "wall_us": 276.4177999779349
+            },
+            {
+              "gpu_timeline_us": 96.35840244591236,
+              "wall_us": 277.1298499283148
+            },
+            {
+              "gpu_timeline_us": 96.51200287044048,
+              "wall_us": 277.5373497570399
+            },
+            {
+              "gpu_timeline_us": 96.66560217738152,
+              "wall_us": 276.50390002236236
+            },
+            {
+              "gpu_timeline_us": 96.00000195205212,
+              "wall_us": 276.32965029624756
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 0.9834798153159571,
+      "graph_flushed_speedup_vs_flash": 0.8198724235480029
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.2,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 13385728,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 30434304,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 0.907012939453125,
+        "page_counts": {
+          "0": 161,
+          "16": 2,
+          "32": 14,
+          "64": 79
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 161.9635000024573,
+      "quality": {
+        "attention_relative_rms_error": 0.4384001976701277,
+        "block_residual_relative_rms_error": 0.44569973317875206,
+        "max_attention_l2_error": 7.116581439971924,
+        "mean_reported_local_bound": 25.205907821655273,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.375,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 1795657728,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.8377533938726839,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 33.224639892578125,
+          "samples": [
+            {
+              "gpu_timeline_us": 33.224639892578125,
+              "wall_us": 34.88257993012667
+            },
+            {
+              "gpu_timeline_us": 33.44383955001831,
+              "wall_us": 34.81640000245534
+            },
+            {
+              "gpu_timeline_us": 33.116159439086914,
+              "wall_us": 34.59972998825833
+            },
+            {
+              "gpu_timeline_us": 33.10175895690918,
+              "wall_us": 34.500879992265254
+            },
+            {
+              "gpu_timeline_us": 33.38239908218384,
+              "wall_us": 34.847420029109344
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 40.59135913848877,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.83040142059326,
+              "wall_us": 43.72703995613847
+            },
+            {
+              "gpu_timeline_us": 40.59807777404785,
+              "wall_us": 42.38622001139447
+            },
+            {
+              "gpu_timeline_us": 40.15103816986084,
+              "wall_us": 41.981489994213916
+            },
+            {
+              "gpu_timeline_us": 40.59135913848877,
+              "wall_us": 42.37637003825512
+            },
+            {
+              "gpu_timeline_us": 39.23264026641846,
+              "wall_us": 40.99311998288613
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 78.59199792146683,
+          "samples": [
+            {
+              "gpu_timeline_us": 78.59199792146683,
+              "wall_us": 258.1584001745796
+            },
+            {
+              "gpu_timeline_us": 78.74559797346592,
+              "wall_us": 259.4113499071682
+            },
+            {
+              "gpu_timeline_us": 78.48959788680077,
+              "wall_us": 259.28120012395084
+            },
+            {
+              "gpu_timeline_us": 78.95039729773998,
+              "wall_us": 259.47619978978764
+            },
+            {
+              "gpu_timeline_us": 78.4895982593298,
+              "wall_us": 259.07890012604184
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.5028267528853088,
+      "graph_flushed_speedup_vs_flash": 1.005211714066443
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.2,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 13385728,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 30434304,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 0.907012939453125,
+        "page_counts": {
+          "0": 161,
+          "16": 2,
+          "32": 14,
+          "64": 79
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 161.9635000024573,
+      "quality": {
+        "attention_relative_rms_error": 0.34049171252630694,
+        "block_residual_relative_rms_error": 0.3247223672882733,
+        "max_attention_l2_error": 5.576816558837891,
+        "mean_reported_local_bound": 9.767350196838379,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.384765625,
+        "mean_corrections_per_query_head": 2.359375
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 1898138624,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 0.8855652441448052,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 40.69375991821289,
+          "samples": [
+            {
+              "gpu_timeline_us": 40.9881591796875,
+              "wall_us": 42.83181995560881
+            },
+            {
+              "gpu_timeline_us": 40.59135913848877,
+              "wall_us": 42.26299999572802
+            },
+            {
+              "gpu_timeline_us": 40.69375991821289,
+              "wall_us": 42.52127000654582
+            },
+            {
+              "gpu_timeline_us": 40.714240074157715,
+              "wall_us": 42.407790024299175
+            },
+            {
+              "gpu_timeline_us": 40.6112003326416,
+              "wall_us": 42.517219990259036
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 57.180161476135254,
+          "samples": [
+            {
+              "gpu_timeline_us": 57.39232063293457,
+              "wall_us": 59.80765003187116
+            },
+            {
+              "gpu_timeline_us": 55.69791793823242,
+              "wall_us": 58.07754998386372
+            },
+            {
+              "gpu_timeline_us": 55.76576232910156,
+              "wall_us": 58.09756003145594
+            },
+            {
+              "gpu_timeline_us": 62.59712219238281,
+              "wall_us": 65.27696998091415
+            },
+            {
+              "gpu_timeline_us": 57.180161476135254,
+              "wall_us": 59.627170048770495
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 86.57919950783253,
+          "samples": [
+            {
+              "gpu_timeline_us": 86.57919950783253,
+              "wall_us": 265.99365010042675
+            },
+            {
+              "gpu_timeline_us": 86.57919950783253,
+              "wall_us": 267.1682999789482
+            },
+            {
+              "gpu_timeline_us": 86.63039952516556,
+              "wall_us": 265.90080015012063
+            },
+            {
+              "gpu_timeline_us": 86.06719933450222,
+              "wall_us": 266.2477498233784
+            },
+            {
+              "gpu_timeline_us": 86.63039952516556,
+              "wall_us": 267.24865019787103
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.2269910125262184,
+      "graph_flushed_speedup_vs_flash": 0.9124777936460012
+    },
+    {
+      "geometry": "residual",
+      "distortion": 0.2,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 13385728,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 30434304,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 0.907012939453125,
+        "page_counts": {
+          "0": 161,
+          "16": 2,
+          "32": 14,
+          "64": 79
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 161.9635000024573,
+      "quality": {
+        "attention_relative_rms_error": 0.3333081507805963,
+        "block_residual_relative_rms_error": 0.3157759743960628,
+        "max_attention_l2_error": 5.5691351890563965,
+        "mean_reported_local_bound": 8.486971855163574,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 0.384765625,
+        "mean_corrections_per_query_head": 8.359375
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2171126912,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0129263003156914,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 47.67744064331055,
+          "samples": [
+            {
+              "gpu_timeline_us": 47.67744064331055,
+              "wall_us": 50.43926001235377
+            },
+            {
+              "gpu_timeline_us": 47.523841857910156,
+              "wall_us": 49.50297996401787
+            },
+            {
+              "gpu_timeline_us": 47.36832141876221,
+              "wall_us": 49.39426995406393
+            },
+            {
+              "gpu_timeline_us": 47.769598960876465,
+              "wall_us": 49.67255998053588
+            },
+            {
+              "gpu_timeline_us": 47.80032157897949,
+              "wall_us": 49.88373999367468
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.77727794647217,
+          "samples": [
+            {
+              "gpu_timeline_us": 101.86752319335938,
+              "wall_us": 106.02572001516819
+            },
+            {
+              "gpu_timeline_us": 54.219841957092285,
+              "wall_us": 56.53009997331537
+            },
+            {
+              "gpu_timeline_us": 55.77727794647217,
+              "wall_us": 58.12060000607744
+            },
+            {
+              "gpu_timeline_us": 58.49055767059326,
+              "wall_us": 61.002229995210655
+            },
+            {
+              "gpu_timeline_us": 55.10144233703613,
+              "wall_us": 57.50489006459247
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 92.56960153579712,
+          "samples": [
+            {
+              "gpu_timeline_us": 92.97920167446136,
+              "wall_us": 272.2517998336116
+            },
+            {
+              "gpu_timeline_us": 92.51840151846409,
+              "wall_us": 272.83210001769476
+            },
+            {
+              "gpu_timeline_us": 92.56960153579712,
+              "wall_us": 272.61635004833806
+            },
+            {
+              "gpu_timeline_us": 92.31360144913197,
+              "wall_us": 273.2630502578104
+            },
+            {
+              "gpu_timeline_us": 92.8768016397953,
+              "wall_us": 272.50849998381454
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.0472642199713482,
+      "graph_flushed_speedup_vs_flash": 0.8534291563520847
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.05,
+      "budget": 0,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33825792,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.008087158203125,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 276612,
+      "snapshot_seal_ms": 113.53996500110952,
+      "quality": {
+        "attention_relative_rms_error": 9.981353953117801e-07,
+        "block_residual_relative_rms_error": 1.1204493104786882e-06,
+        "max_attention_l2_error": 3.806169479503296e-05,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 37.611520290374756,
+          "samples": [
+            {
+              "gpu_timeline_us": 37.71199941635132,
+              "wall_us": 39.487780013587326
+            },
+            {
+              "gpu_timeline_us": 37.45408058166504,
+              "wall_us": 39.01448995748069
+            },
+            {
+              "gpu_timeline_us": 37.611520290374756,
+              "wall_us": 39.30626997316722
+            },
+            {
+              "gpu_timeline_us": 37.618560791015625,
+              "wall_us": 39.13678003300447
+            },
+            {
+              "gpu_timeline_us": 37.59999990463257,
+              "wall_us": 39.30316001060419
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 40.69375991821289,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.236162185668945,
+              "wall_us": 43.12078999646474
+            },
+            {
+              "gpu_timeline_us": 41.021437644958496,
+              "wall_us": 42.827349971048534
+            },
+            {
+              "gpu_timeline_us": 40.19008159637451,
+              "wall_us": 41.91491003439296
+            },
+            {
+              "gpu_timeline_us": 40.69375991821289,
+              "wall_us": 42.46265998517629
+            },
+            {
+              "gpu_timeline_us": 40.30464172363281,
+              "wall_us": 42.09807993902359
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 88.47360014915466,
+          "samples": [
+            {
+              "gpu_timeline_us": 88.32000009715557,
+              "wall_us": 266.91314997151494
+            },
+            {
+              "gpu_timeline_us": 88.47360014915466,
+              "wall_us": 268.3787501155166
+            },
+            {
+              "gpu_timeline_us": 88.42240013182163,
+              "wall_us": 267.4608000234002
+            },
+            {
+              "gpu_timeline_us": 88.78080025315285,
+              "wall_us": 268.2947499124566
+            },
+            {
+              "gpu_timeline_us": 88.47360014915466,
+              "wall_us": 268.0691501154797
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.3275421280517818,
+      "graph_flushed_speedup_vs_flash": 0.8929397787516034
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.05,
+      "budget": 4,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33825792,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.008087158203125,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 309636,
+      "snapshot_seal_ms": 113.53996500110952,
+      "quality": {
+        "attention_relative_rms_error": 9.981353953117801e-07,
+        "block_residual_relative_rms_error": 1.1204493104786882e-06,
+        "max_attention_l2_error": 3.806169479503296e-05,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 38.910720348358154,
+          "samples": [
+            {
+              "gpu_timeline_us": 39.05535936355591,
+              "wall_us": 41.17939999559894
+            },
+            {
+              "gpu_timeline_us": 38.96895885467529,
+              "wall_us": 40.62697000335902
+            },
+            {
+              "gpu_timeline_us": 38.910720348358154,
+              "wall_us": 40.64274005941115
+            },
+            {
+              "gpu_timeline_us": 38.869121074676514,
+              "wall_us": 40.46838002977893
+            },
+            {
+              "gpu_timeline_us": 38.87104034423828,
+              "wall_us": 40.604150053695776
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.92063903808594,
+          "samples": [
+            {
+              "gpu_timeline_us": 60.387840270996094,
+              "wall_us": 63.057710067369044
+            },
+            {
+              "gpu_timeline_us": 55.92063903808594,
+              "wall_us": 58.302629986428656
+            },
+            {
+              "gpu_timeline_us": 55.736961364746094,
+              "wall_us": 58.0439499753993
+            },
+            {
+              "gpu_timeline_us": 55.26495933532715,
+              "wall_us": 57.61681000876706
+            },
+            {
+              "gpu_timeline_us": 60.33376216888428,
+              "wall_us": 62.81852998654358
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 89.95840065181255,
+          "samples": [
+            {
+              "gpu_timeline_us": 89.49760049581528,
+              "wall_us": 268.297850197996
+            },
+            {
+              "gpu_timeline_us": 89.95840065181255,
+              "wall_us": 269.73445019393694
+            },
+            {
+              "gpu_timeline_us": 89.85600061714649,
+              "wall_us": 269.2785499675665
+            },
+            {
+              "gpu_timeline_us": 89.95840065181255,
+              "wall_us": 269.5793500606669
+            },
+            {
+              "gpu_timeline_us": 90.00960066914558,
+              "wall_us": 270.3318499698071
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.2832164822066503,
+      "graph_flushed_speedup_vs_flash": 0.8782014394444684
+    },
+    {
+      "geometry": "pca",
+      "distortion": 0.05,
+      "budget": 16,
+      "memory": {
+        "key_bytes": 16777216,
+        "value_payload_bytes": 16777216,
+        "basis_bytes": 266240,
+        "metadata_bytes": 5120,
+        "persistent_cache_bytes": 33825792,
+        "dense_paged_kv_bytes": 33554432,
+        "cache_ratio": 1.008087158203125,
+        "page_counts": {
+          "0": 256,
+          "16": 0,
+          "32": 0,
+          "64": 0
+        }
+      },
+      "workspace_bytes": 408708,
+      "snapshot_seal_ms": 113.53996500110952,
+      "quality": {
+        "attention_relative_rms_error": 9.981353953117801e-07,
+        "block_residual_relative_rms_error": 1.1204493104786882e-06,
+        "max_attention_l2_error": 3.806169479503296e-05,
+        "mean_reported_local_bound": 0.0,
+        "local_bound_violations": 0,
+        "bound_tolerance_met_fraction": 1.0,
+        "mean_corrections_per_query_head": 0.0
+      },
+      "traffic": {
+        "logical_kv_payload_read_bytes": 2143420416,
+        "dense_per_query_head_logical_bytes": 2143420416,
+        "logical_payload_read_ratio": 1.0,
+        "excludes": "basis, metadata, intermediate buffers, cache-line effects; FA may reuse GQA reads"
+      },
+      "timing": {
+        "graph_hot": {
+          "median_us": 41.49248123168945,
+          "samples": [
+            {
+              "gpu_timeline_us": 41.931519508361816,
+              "wall_us": 43.931899999734014
+            },
+            {
+              "gpu_timeline_us": 41.5228796005249,
+              "wall_us": 43.190699943806976
+            },
+            {
+              "gpu_timeline_us": 41.49248123168945,
+              "wall_us": 43.32305004936643
+            },
+            {
+              "gpu_timeline_us": 41.4192008972168,
+              "wall_us": 43.11154996685218
+            },
+            {
+              "gpu_timeline_us": 41.47200107574463,
+              "wall_us": 43.27637005189899
+            }
+          ]
+        },
+        "eager_hot": {
+          "median_us": 55.76608180999756,
+          "samples": [
+            {
+              "gpu_timeline_us": 58.07168006896973,
+              "wall_us": 60.607560008065775
+            },
+            {
+              "gpu_timeline_us": 55.76608180999756,
+              "wall_us": 58.07723995530978
+            },
+            {
+              "gpu_timeline_us": 55.03359794616699,
+              "wall_us": 57.33291996875778
+            },
+            {
+              "gpu_timeline_us": 55.654401779174805,
+              "wall_us": 57.95339005999267
+            },
+            {
+              "gpu_timeline_us": 56.09471797943115,
+              "wall_us": 58.47667001944501
+            }
+          ]
+        },
+        "graph_flushed": {
+          "median_us": 92.31360144913197,
+          "samples": [
+            {
+              "gpu_timeline_us": 92.10880137979984,
+              "wall_us": 270.9651002078317
+            },
+            {
+              "gpu_timeline_us": 92.2112014144659,
+              "wall_us": 272.33475011598784
+            },
+            {
+              "gpu_timeline_us": 92.31360144913197,
+              "wall_us": 271.61854995938484
+            },
+            {
+              "gpu_timeline_us": 92.46720150113106,
+              "wall_us": 272.1962500800146
+            },
+            {
+              "gpu_timeline_us": 92.46720150113106,
+              "wall_us": 271.7917497648159
+            }
+          ]
+        }
+      },
+      "graph_hot_speedup_vs_flash": 1.2033717002060769,
+      "graph_flushed_speedup_vs_flash": 0.8557958491748004
+    }
+  ],
+  "scope": "Single-layer frozen-prefix decode attention; not incremental serving or model throughput",
+  "memory_scope": "Packed runtime cache only; encoding geometry, source snapshot and dense benchmark oracle excluded; workspace separate",
+  "timing_scope": "All reader kernels included; preprocessing/sealing and graph capture excluded; flushed GPU timing excludes 128 MiB scrub",
+  "bound_scope": "Local V approximation for fixed Q/K, with numerical test slack; not a global generation quality certificate"
+}
