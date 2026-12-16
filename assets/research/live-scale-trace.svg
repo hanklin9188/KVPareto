@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1200.0" height="680" rx="18" fill="white"/>
+<rect x="0" y="0" width="1200.0" height="108" rx="15" fill="#10283f"/>
+<rect x="0" y="83" width="1200.0" height="25" rx="0" fill="#10283f"/>
+<text x="34" y="48" text-anchor="start" font-size="34" font-weight="700" fill="white">Continuous batching   /   Azure arrivals</text>
+<text x="35" y="83" text-anchor="start" font-size="20" font-weight="400" fill="#c8d7ea">16 requests   ·   1,284 output tokens   ·   One replay per rate</text>
+<text x="1165" y="46" text-anchor="end" font-size="23" font-weight="700" fill="white">RTX 4080 SUPER</text>
+<text x="1165" y="81" text-anchor="end" font-size="18" font-weight="400" fill="#c8d7ea">BF16 weights   /   greedy</text>
+<text x="35" y="152" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">Engine / KV</text>
+<text x="332" y="152" text-anchor="start" font-size="19" font-weight="700" fill="#50667c">4× output tok/s</text>
+<text x="875" y="152" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">4× P95 first</text>
+<text x="1160" y="152" text-anchor="end" font-size="19" font-weight="700" fill="#50667c">Pass at 1×  /  4×</text>
+<rect x="20" y="172" width="1160.0" height="55" rx="9" fill="#f3f7fb"/>
+<text x="35" y="207" text-anchor="start" font-size="21" font-weight="400" fill="#265bb3">BF16 + T × L</text>
+<rect x="332" y="188" width="223.5" height="23" rx="4" fill="#265bb3"/>
+<text x="677" y="207" text-anchor="end" font-size="23" font-weight="700" fill="#265bb3">203.02</text>
+<text x="875" y="207" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.92 s</text>
+<text x="1160" y="207" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">16/16   /   12/16</text>
+<rect x="20" y="250" width="1160.0" height="55" rx="9" fill="#e0f5ee"/>
+<text x="35" y="285" text-anchor="start" font-size="21" font-weight="700" fill="#007667">K8/V8 + T × L + Exit</text>
+<rect x="332" y="266" width="232.6" height="23" rx="4" fill="#007667"/>
+<text x="677" y="285" text-anchor="end" font-size="23" font-weight="700" fill="#007667">211.29</text>
+<text x="875" y="285" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.69 s</text>
+<text x="1160" y="285" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">16/16   /   13/16</text>
+<rect x="20" y="328" width="1160.0" height="55" rx="9" fill="#f3f7fb"/>
+<text x="35" y="363" text-anchor="start" font-size="21" font-weight="400" fill="#10283f">vLLM</text>
+<rect x="332" y="344" width="238.0" height="23" rx="4" fill="#10283f"/>
+<text x="677" y="363" text-anchor="end" font-size="23" font-weight="700" fill="#10283f">216.22</text>
+<text x="875" y="363" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.62 s</text>
+<text x="1160" y="363" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">13/16   /   10/16</text>
+<rect x="20" y="406" width="1160.0" height="55" rx="9" fill="#f3f7fb"/>
+<text x="35" y="441" text-anchor="start" font-size="21" font-weight="400" fill="#10283f">SGLang</text>
+<rect x="332" y="422" width="237.8" height="23" rx="4" fill="#10283f"/>
+<text x="677" y="441" text-anchor="end" font-size="23" font-weight="700" fill="#10283f">216.06</text>
+<text x="875" y="441" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.63 s</text>
+<text x="1160" y="441" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">12/16   /   9/16</text>
+<rect x="20" y="484" width="1160.0" height="55" rx="9" fill="#f3f7fb"/>
+<text x="35" y="519" text-anchor="start" font-size="21" font-weight="400" fill="#10283f">TensorRT-LLM</text>
+<rect x="332" y="500" width="235.0" height="23" rx="4" fill="#10283f"/>
+<text x="677" y="519" text-anchor="end" font-size="23" font-weight="700" fill="#10283f">213.52</text>
+<text x="875" y="519" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">1.67 s</text>
+<text x="1160" y="519" text-anchor="end" font-size="22" font-weight="400" fill="#10283f">13/16   /   10/16</text>
+<text x="35" y="590" text-anchor="start" font-size="19" font-weight="400" fill="#50667c">A pass requires the first token within 1.5 s and every subsequent gap within 100 ms.</text>
+<text x="35" y="624" text-anchor="start" font-size="19" font-weight="400" fill="#50667c">4× compresses arrival intervals only. Token counts come from Azure, content from WikiText-2.</text>
+</svg>

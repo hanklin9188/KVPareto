@@ -27,6 +27,12 @@
 
 Interactive mode pauses prefill to serve ready requests. It costs 7.87% throughput. In each trial only 7 of 24 simultaneous requests met both a 1.5 s first-token limit and a 100 ms gap limit. Rates and P95 are medians of three warmed trials. Worst gap spans all three.
 
+## Llama 3.2-3B · Official engine comparison
+
+On four 8K requests, scheduled K8/V8 reached **116.77 tok/s** versus **112.11** for vLLM. At 4× Azure arrivals, vLLM delivered more tokens per second. KVPareto met both latency limits on **13/16** requests versus **10/16** for vLLM. Each dynamic workload is a single short replay.
+
+[Compare vLLM, SGLang and TensorRT-LLM](experiments/recoverable_kv/SCALE.md) · [Latency tables](experiments/recoverable_kv/SCALE_TABLES.md)
+
 ## Run locally
 
 Use Python 3.10–3.12, a CUDA GPU, compatible PyTorch and FlashAttention, and local Qwen3-0.6B BF16 weights. Install with `pip install -e .` in a separate environment.

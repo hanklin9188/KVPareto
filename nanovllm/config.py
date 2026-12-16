@@ -33,11 +33,16 @@ class Config:
         if self.kv_schedule not in ("offline", "interactive"):
             raise ValueError("Use offline or interactive")
         if self.kv_schedule == "interactive":
-            if (self.metric_cache or self.enforce_eager or h.model_type != "qwen3"
-                    or h.hidden_size != 1024 or h.num_hidden_layers != 28):
-                raise ValueError("Interactive scheduling requires Qwen3-0.6B CUDA Graph with BF16 or QC7")
+            if (self.metric_cache or self.enforce_eager or h.num_hidden_layers != 28
+                    or (h.model_type, h.hidden_size) not in {("qwen3", 1024), ("llama", 3072)}):
+                raise ValueError("Interactive scheduling requires Qwen3-0.6B or Llama-3.2-3B CUDA Graph")
             self.exact_batch_cache = True
-        if self.kv_policy is not None:
+        if self.kv_policy == "k8v8":
+            if self.metric_cache or h.model_type != "llama" or h.hidden_size != 3072 or h.num_hidden_layers != 28:
+                raise ValueError("Built-in K8/V8 requires Llama-3.2-3B")
+            self.metric_cache = "builtin:k8v8"
+            self.metric_stream = True
+        elif self.kv_policy is not None:
             if self.kv_policy != "qc7" or self.metric_cache:
                 raise ValueError("Use kv_policy='qc7' without a custom metric_cache")
             if (h.model_type != "qwen3" or h.hidden_size != 1024

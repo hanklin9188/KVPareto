@@ -2,6 +2,10 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Llama 3.2-3B serving
+
+[Official engine comparison](SCALE.md) · [Continuous batching](SCALE_TABLES.md) · [Timelines](results/scale) · [Reproduce](scale_runs.sh)
+
 ## Matched CUDA Graph experiments
 
 [BF16, Token × Layer, QC7 and Early Exit](FOUR.md) · [Timelines](results/four_way) · [Reproduce](four_runs.sh)

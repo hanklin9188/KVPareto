@@ -41,7 +41,11 @@ def allocate(runner):
     if runner.config.kv_policy == "qc7":
         return allocate_qc7(runner)
     cfg = runner.config
-    plan = read_plan(cfg.metric_cache, cfg.hf_config.num_hidden_layers)
+    plan = (
+        [(7, 8, 8, 0)] * 28
+        if cfg.kv_policy == "k8v8"
+        else read_plan(cfg.metric_cache, cfg.hf_config.num_hidden_layers)
+    )
     if any(delay + 2 >= cfg.max_model_len // PAGE for _, _, _, delay in plan):
         raise ValueError("Leave at least one page for packed history")
     cfg.num_kvcache_blocks = cfg.max_num_seqs * (cfg.max_model_len // PAGE)
@@ -52,6 +56,9 @@ def allocate(runner):
     for m, (opt, kb, vb, delay) in zip(layers, plan, strict=True):
         if opt:
             m.window = StreamWindow(cfg, runner.metric_slots, kb, vb, delay)
+            if cfg.kv_policy == "k8v8":
+                m.window.reader.direct = m.window.reader.linear = True
+                m.window.skip_empty = cfg.kv_early_exit
         else:
             m.k_cache, m.v_cache = torch.empty(
                 2,

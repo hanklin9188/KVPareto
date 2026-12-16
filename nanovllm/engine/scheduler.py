@@ -32,7 +32,7 @@ class Scheduler:
             available = set(range(self.max_num_seqs)) - {s.metric_slot for s in self.running}
         # prefill
         while self.waiting and not (prefer_decode and self.running) and len(scheduled_seqs) < self.max_num_seqs:
-            if single_prefill and len(self.running) >= self.max_num_seqs:
+            if len(self.running) >= self.max_num_seqs:
                 break
             if self.stream and not available:
                 break

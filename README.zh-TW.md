@@ -27,6 +27,12 @@
 
 互動模式會暫停 prefill，讓已就緒的請求繼續生成，代價是吞吐降低 7.87%。24 條請求同時抵達時，每輪只有 7 條同時達到首 token ≤1.5 秒、後續間隔 ≤100 ms。吞吐與 P95 取暖機後三輪中位數，最差間隔涵蓋所有三輪。
 
+## Llama 3.2-3B 與官方推論引擎對照
+
+四條 8K 請求同時抵達時，K8/V8 搭配交錯排程與空槽提前退出達 **116.77 tok/s**，vLLM 為 **112.11**。Azure 到達率提高至 4 倍時，vLLM 吞吐較高，KVPareto 同時符合兩項延遲門檻的請求有 **13/16**，vLLM 為 **10/16**。每種動態負載只重播一次。
+
+[比較 vLLM、SGLang 與 TensorRT-LLM](experiments/recoverable_kv/SCALE.md) · [各組延遲表](experiments/recoverable_kv/SCALE_TABLES.md)
+
 ## 本機執行
 
 使用 Python 3.10–3.12、CUDA GPU、相容的 PyTorch 和 FlashAttention，以及本機 Qwen3-0.6B BF16 權重。請在獨立環境執行 `pip install -e .`。
