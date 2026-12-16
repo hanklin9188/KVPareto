@@ -1,6 +1,6 @@
 # KVPareto research index
 
-[English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
+[Benchmark curves](CURVES.md) · [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
 ## Llama 3.2-3B serving
 

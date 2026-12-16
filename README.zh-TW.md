@@ -8,7 +8,9 @@ KVPareto 壓縮長文本推論的歷史 KV，並在 CUDA Graph 的 attention 核
 
 **Batch 8 時，K8/V8 Offline 達 141.58 tok/s，比原版 BF16 CUDA Graph 提高 10.54%。** QC7 Offline 達 141.13 tok/s，取樣顯存峰值比 BF16 低 23.0%。vLLM FP8 KV 為 141.44 tok/s。三組的五輪測量範圍重疊。
 
-![九組架構在四種批次下的端到端吞吐](assets/research/live-flagship.svg)
+![不同批次的端到端吞吐、純 Decode、整卡顯存峰值和 KV 池容量](assets/research/curves/overview.svg)
+
+[九組架構完整折線圖](experiments/recoverable_kv/CURVES.md) · [20 頁 PDF](assets/research/curves/benchmark.pdf) · [原始端到端比較](assets/research/live-flagship.svg)
 
 **排除 Prefill 後**，Batch 8 的 QC7 Offline 達 469.65 tok/s，比 BF16 的 354.44 提高 32.5%。vLLM FP8 為 475.91 tok/s。QC7 的 KV 池從 BF16 的 7,168 MiB 降至 3,617 MiB。[64 步純 Decode 圖與記憶體實測](experiments/recoverable_kv/RESIDENCY.md)
 

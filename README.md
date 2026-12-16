@@ -8,7 +8,9 @@ KVPareto compresses KV history for long prompts and reads it directly inside CUD
 
 **At batch 8, K8/V8 Offline reached 141.58 output tok/s, up 10.54% from the original BF16 CUDA Graph.** QC7 Offline reached 141.13 with 23.0% lower sampled peak GPU memory than BF16. vLLM FP8 KV reached 141.44. The five-run ranges of these three compressed configurations overlap.
 
-![All nine configurations at batches 1, 4, 8 and 12](assets/research/live-flagship.svg)
+![End-to-end and steady decode rates, sampled device peak and KV pool by batch](assets/research/curves/overview.svg)
+
+[All nine configurations](experiments/recoverable_kv/CURVES.md) · [20-page PDF](assets/research/curves/benchmark.pdf) · [Original end-to-end comparison](assets/research/live-flagship.svg)
 
 Two warmups and five timed cohorts per configuration. Each request has 8,064 input and 128 greedy output tokens. Rates include prefill, KV packing and generation. Only the original BF16 engine refused batch 12. vLLM BF16 and TensorRT-LLM each delivered four first tokens after another request had finished, SGLang five. vLLM FP8 and all four compressed KVPareto configurations served that batch without late starts.
 

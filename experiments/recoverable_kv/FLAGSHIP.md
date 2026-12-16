@@ -1,6 +1,6 @@
 # Llama 3.2-3B · Fixed batches
 
-[All metrics](FLAGSHIP_TABLES.md) · [CSV](results/flagship/summary.csv) · [Raw timings](results/flagship) · [QC7 calibration](LLAMA_QC.md) · [Separate Azure replay](SCALE.md)
+[Benchmark curves](CURVES.md) · [All metrics](FLAGSHIP_TABLES.md) · [CSV](results/flagship/summary.csv) · [Raw timings](results/flagship) · [QC7 calibration](LLAMA_QC.md) · [Separate Azure replay](SCALE.md)
 
 [Steady decode and memory](RESIDENCY.md) isolates 64 steps after prefill and reports allocator peaks and measured KV pools separately from the streaming rates, 20 ms samples and capacity estimates below.
 

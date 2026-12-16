@@ -1,6 +1,6 @@
 # Llama 3.2-3B · Decode throughput and KV memory
 
-[Measurements](RESIDENCY_TABLES.md) · [CSV](results/residency/summary.csv) · [JSON](results/residency/summary.json) · [End-to-end benchmark](FLAGSHIP.md)
+[Benchmark curves](CURVES.md) · [Measurements](RESIDENCY_TABLES.md) · [CSV](results/residency/summary.csv) · [JSON](results/residency/summary.json) · [End-to-end benchmark](FLAGSHIP.md)
 
 ![Throughput over 64 consecutive steps without prefill](../../assets/research/live-residency.svg)
 
