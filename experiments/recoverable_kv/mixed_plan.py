@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
-def solve(rows, capacity, latency, objective="max"):
+def solve(rows, capacity, latency, objective="max", *, epsilon=None):
     n, m = len(rows), len(rows[0])
     flat = [opt for row in rows for opt in row]
     cost = np.array(
@@ -24,6 +24,16 @@ def solve(rows, capacity, latency, objective="max"):
         LinearConstraint(np.repeat(np.eye(n), m, axis=1), 1, 1),
         LinearConstraint(np.stack([size, us]), -np.inf, limits),
     ]
+    if epsilon is not None:
+        risk = np.array([x["risk"] for x in flat], dtype=float)
+        if (
+            not np.isfinite(epsilon)
+            or epsilon < 0
+            or not np.isfinite(risk).all()
+            or (risk < 0).any()
+        ):
+            raise ValueError("Expected a finite nonnegative retrieval risk and epsilon")
+        constraints.append(LinearConstraint(risk, -np.inf, epsilon))
     result = milp(
         cost * 1e6,
         integrality=np.ones(n * m),
@@ -37,6 +47,8 @@ def solve(rows, capacity, latency, objective="max"):
     selected = [row[j] for row, j in zip(rows, indices, strict=True)]
     used = np.array([size @ result.x, us @ result.x])
     assert (used <= limits + 1e-5).all()
+    if epsilon is not None and sum(x["risk"] for x in selected) > epsilon + 1e-7:
+        raise ValueError("Selected configuration exceeds retrieval budget")
     return {
         "delay_pages": [x.get("delay", 0) for x in selected],
         "plan": [x["opt"] for x in selected],

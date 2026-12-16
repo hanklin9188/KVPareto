@@ -58,6 +58,14 @@
 
 **主要風險在段落檢索。** Compact 在 24 題中有兩題退步。三組方案在密碼檢索都只答對相同的六題。若產品高度依賴精確定位文件，建議先保留 BF16，再用實際文件驗證。語料 PPL 以分塊 teacher forcing 模擬封頁並還原至 BF16，生成與吞吐測試則走原生引擎。[完整任務、樣本數與限制](experiments/recoverable_kv/FULL.md)
 
+## Metric Head 有獨立貢獻嗎？
+
+[配對消融](experiments/recoverable_kv/PREDICTIVE.md)只改變逐層評分方式。新增 60 本 PG-19 書籍片段的 PPL 差異為 −0.00203%，95% 配對區間 −0.01565% 至 +0.01108%。加入 Head 答對 56/96 題段落檢索，移除後為 57/96。**目前未能證明獨立收益。**
+
+新方案 Guarded 在 Fisher 目標上加入檢索限制。相對只限制容量與時間的 Predictive，另外 64 題平均分數漂移下降 10.5%，兩組答對同樣的 37 題。漂移差的配對區間跨過零。[原始數據與核實紀錄](experiments/recoverable_kv/results/predictive)
+
+<img src="assets/research/predictive.svg" width="100%" alt="校準風險、實測漂移與配對 PPL 差異">
+
 ## 本機執行
 
 需要 Python 3.10–3.12、相容的 NVIDIA GPU、FlashAttention 和本機 Qwen3-0.6B BF16 權重。在 repo 根目錄執行 `pip install -e .`。串流模式使用單卡、256-token 頁，停用 prefix 共用。

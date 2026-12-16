@@ -2,7 +2,7 @@
 
 [English overview](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Published run](../../experiments/recoverable_kv/results/full)
 
-The two READMEs share five self-contained SVGs. Regeneration uses the committed results and runs the CPU report checks first. No model weights or GPU are needed.
+The two READMEs share six self-contained SVGs. The main builder generates five, and the predictive study has a separate script. Regeneration uses the committed results and runs the CPU report checks first. No model weights or GPU are needed.
 
 | Figure | Source | What to check |
 |---|---|---|
@@ -22,3 +22,11 @@ MPLBACKEND=Agg python docs/figures/build.py
 ```
 
 The builder writes to [assets/research](../../assets/research). Check both READMEs when the benchmark changes. Their prose and comparison tables are edited separately from the generated figures.
+
+## Predictive study
+
+The [sixth figure](../../assets/research/predictive.svg) uses the [paired ablation and retrieval study](../../experiments/recoverable_kv/PREDICTIVE.md). From the repository root, run the following with SciPy and Matplotlib installed.
+
+```bash
+MPLBACKEND=Agg python experiments/recoverable_kv/predictive_plot.py experiments/recoverable_kv/results/predictive assets/research/predictive.svg
+```

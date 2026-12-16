@@ -93,7 +93,10 @@ def cases(folder, tok):
 
 
 def main():
-    model, folder, mode = sys.argv[1:]
+    model, folder, mode = sys.argv[1:4]
+    passage_only = sys.argv[4:] == ["--passage-only"]
+    if sys.argv[4:] and not passage_only:
+        raise ValueError("Expected --passage-only")
     folder = Path(folder)
     path = folder / ("checkpoint" if mode == "mixed" else mode)
     llm = LLM(
@@ -107,6 +110,8 @@ def main():
     tok = llm.tokenizer
     records = {}
     for task, j, ids, answers, depth in cases(folder, tok):
+        if passage_only and task != "passage_retrieval_en":
+            continue
         # Force final prompt tokens via the decode path to exercise compressed history.
         suffix = torch.tensor(ids[-16:], device="cuda")
         step = 0
@@ -151,8 +156,13 @@ def main():
             print(
                 task, len(rows), sum(r["score"] for r in rows) / len(rows), flush=True
             )
-        (folder / f"long_{mode}.json").write_text(json.dumps(records, indent=2))
-    assert list(map(len, records.values())) == [24, 24, 24, 45]
+        prefix = "passage" if passage_only else "long"
+        (folder / f"{prefix}_{mode}.json").write_text(json.dumps(records, indent=2))
+        if passage_only and len(rows) == 24:
+            break
+    assert list(map(len, records.values())) == (
+        [24] if passage_only else [24, 24, 24, 45]
+    )
 
 
 if __name__ == "__main__":

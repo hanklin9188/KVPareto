@@ -10,6 +10,8 @@ PLANNED = (
     "metric_full",
     "recent",
     "compact",
+    "predictive",
+    "guarded",
 )
 MODES = (
     "dense",

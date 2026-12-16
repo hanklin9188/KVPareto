@@ -58,6 +58,14 @@ On 16 additional PG-19 excerpts, Adaptive's PPL was 0.0108% lower than scoring b
 
 **Retrieval is the main caveat.** Compact lost points on two of 24 passage-retrieval prompts. All three plans solved the same six needle prompts. Prefer BF16 for retrieval-sensitive workloads until you validate on representative documents. Corpus PPL uses blocked teacher forcing with reconstructed pages. Generation and throughput use the native engine. [All tasks, sample sizes and limitations](experiments/recoverable_kv/FULL.md)
 
+## Does the Metric Head improve the plan?
+
+A [matched ablation](experiments/recoverable_kv/PREDICTIVE.md) changed only the layer scoring rule. Across 60 additional PG-19 excerpts, the PPL difference was −0.00203% (95% paired interval −0.01565% to +0.01108%). The head solved 56/96 paragraph questions versus 57/96 without it. **An independent benefit remains unproven.**
+
+The new Guarded plan adds a retrieval constraint to a Fisher-based search. Compared with the unconstrained predictive objective, average margin drift fell 10.5% on 64 separate questions, with the same 37 correct answers. The interval for the drift difference includes zero. [Measurements and audit](experiments/recoverable_kv/results/predictive)
+
+<img src="assets/research/predictive.svg" width="100%" alt="Calibration risk, observed drift and the paired PPL difference">
+
 ## Run locally
 
 Use Python 3.10–3.12, a compatible NVIDIA GPU, FlashAttention and local Qwen3-0.6B BF16 weights. From the repository root, install with `pip install -e .`. Streaming uses one GPU, 256-token pages and no prefix sharing.

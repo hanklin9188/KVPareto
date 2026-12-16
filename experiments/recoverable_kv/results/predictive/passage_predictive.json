@@ -1,0 +1,172 @@
+{
+  "passage_retrieval_en": [
+    {
+      "index": 0,
+      "length": 11412,
+      "depth": null,
+      "score": 1.0,
+      "hash": "8233c3d959d9bd23c79deb662f2cda1b27b1f3984da2c41315f264ac5c0449ea"
+    },
+    {
+      "index": 1,
+      "length": 11853,
+      "depth": null,
+      "score": 1.0,
+      "hash": "9447c53fd3f5d5e21a50a3a1cb3622a5b9e6f149f220c7a3189bc743d5a748a0"
+    },
+    {
+      "index": 2,
+      "length": 13276,
+      "depth": null,
+      "score": 1.0,
+      "hash": "67a09fd277bcd562fb40dc82c42df3b8a7c583741ea3a95a4c01699c240a0e5b"
+    },
+    {
+      "index": 3,
+      "length": 12991,
+      "depth": null,
+      "score": 1.0,
+      "hash": "6f7509127da43c4910789dbb45550bdfd9de8ee62f41436dc515da4430ba0934"
+    },
+    {
+      "index": 4,
+      "length": 12739,
+      "depth": null,
+      "score": 1.0,
+      "hash": "813f999edf8f8c8545b06bb9bdd705acf00e7c1cd2547c938bfb28d1d75f25c5"
+    },
+    {
+      "index": 5,
+      "length": 12499,
+      "depth": null,
+      "score": 0.5,
+      "hash": "352e739734684fad72cfe15822b2755267d6ae5fc1cb1f89e2e4b01987b39a23"
+    },
+    {
+      "index": 6,
+      "length": 12077,
+      "depth": null,
+      "score": 1.0,
+      "hash": "8afdca06a8dfe004eb15599f233baec1a807dd4a7d3149b58faa356d69e755d3"
+    },
+    {
+      "index": 7,
+      "length": 12239,
+      "depth": null,
+      "score": 0.0,
+      "hash": "f9d60005c0833b0ff176bebb6ff26954a5f123b14db0eaef7bec3de308407efa"
+    },
+    {
+      "index": 8,
+      "length": 10852,
+      "depth": null,
+      "score": 0.0,
+      "hash": "8862ad5141ca0a4af5cb096fce692d3dbf5018bbbcf25f3b9212d67ab97151a5"
+    },
+    {
+      "index": 9,
+      "length": 14435,
+      "depth": null,
+      "score": 1.0,
+      "hash": "c4383e7974c51e53ce2267fa6f6ae64bed00244460db76e6b1f53780b0d8b9b8"
+    },
+    {
+      "index": 10,
+      "length": 12900,
+      "depth": null,
+      "score": 0.5,
+      "hash": "c1b91abbf968ff350b817010667f63e522aff709098482b0f22c5469151b5b9e"
+    },
+    {
+      "index": 11,
+      "length": 13844,
+      "depth": null,
+      "score": 0.0,
+      "hash": "c9a38a1a414531bc2915f338f8f85b1b4677aa01dc1084d94ca00f44c726ba48"
+    },
+    {
+      "index": 12,
+      "length": 12364,
+      "depth": null,
+      "score": 0.0,
+      "hash": "3f4e17d08813d21d8017126b11f28781a3611ee2b07f11e5083d379ef0a35079"
+    },
+    {
+      "index": 13,
+      "length": 14089,
+      "depth": null,
+      "score": 1.0,
+      "hash": "af81adacce8839d2ab4765bd22f5a4f738b53b546b979a008d2a43ffc93d5cfd"
+    },
+    {
+      "index": 14,
+      "length": 15514,
+      "depth": null,
+      "score": 0.5,
+      "hash": "489e87432dcb25c2afbda804bc2db7c861388cea90c33b6111c8ecc9bc35de2d"
+    },
+    {
+      "index": 15,
+      "length": 13851,
+      "depth": null,
+      "score": 0.3333333333333333,
+      "hash": "fa38cd6a4710d00a3a05dda284e17b3998537c6b63db74f57415c5e62bdfcd06"
+    },
+    {
+      "index": 16,
+      "length": 12380,
+      "depth": null,
+      "score": 0.3333333333333333,
+      "hash": "cbd49f6a347c2b45db048e7103b437f6ed93787ca21e6ec2c05a21ca7257bd37"
+    },
+    {
+      "index": 17,
+      "length": 12928,
+      "depth": null,
+      "score": 1.0,
+      "hash": "2c8e2462979d476c6a6bddb17ee02b5203ab1a9e81e1b7663c0f8315c0ee694c"
+    },
+    {
+      "index": 18,
+      "length": 13788,
+      "depth": null,
+      "score": 1.0,
+      "hash": "a09a6a30e4ef1df61087486ffad84b43eea8e89edf00e38f9de201479b121be2"
+    },
+    {
+      "index": 19,
+      "length": 15213,
+      "depth": null,
+      "score": 1.0,
+      "hash": "cc7ee55387d7ead9324501224eba29bdb5af8cea8e47ccd3193b8e07e5f10314"
+    },
+    {
+      "index": 20,
+      "length": 13481,
+      "depth": null,
+      "score": 0.3333333333333333,
+      "hash": "2fa8f14fd7133852d64237f8d6606b8891d0ed13fa6f673ad4431ae89089d1f7"
+    },
+    {
+      "index": 21,
+      "length": 13435,
+      "depth": null,
+      "score": 1.0,
+      "hash": "4b76afcf315c7c1ae66f3549ac575795a4a77b176d9c45b3798bd278fc17e8bc"
+    },
+    {
+      "index": 22,
+      "length": 12702,
+      "depth": null,
+      "score": 0.0,
+      "hash": "4f8951c37a0b6dd7d99d24593f41166b0ef624cb1cffb04f19796c6f4425eb0c"
+    },
+    {
+      "index": 23,
+      "length": 12670,
+      "depth": null,
+      "score": 1.0,
+      "hash": "ad844cee62f87b9c29590c64f4136cc023a81d179d8aad115476bdf1bf4d13c8"
+    }
+  ]
+}

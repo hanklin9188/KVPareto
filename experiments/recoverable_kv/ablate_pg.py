@@ -41,7 +41,7 @@ def select(model, mode):
 def main():
     path, folder = sys.argv[1:3]
     experiment = sys.argv[3] if len(sys.argv) > 3 else "ablate"
-    assert experiment in ("ablate", "restore", "heldout", "full")
+    assert experiment in ("ablate", "restore", "heldout", "full", "head")
     folder = Path(folder)
     tok = AutoTokenizer.from_pretrained(path)
     model = (
@@ -52,8 +52,8 @@ def main():
         .eval()
     )
     books = pq.read_table(folder / "pg.parquet", columns=["text"])["text"]
-    start = {"heldout": 16, "full": 24}.get(experiment, 0)
-    count = 16 if experiment == "full" else 8
+    start = {"heldout": 16, "full": 24, "head": 40}.get(experiment, 0)
+    count = {"head": 60, "full": 16}.get(experiment, 8)
     docs = [
         tok.encode(book.as_py(), add_special_tokens=False, verbose=False)[:16385]
         for book in books[start : start + count]
@@ -84,11 +84,12 @@ def main():
             )
             if opt
         ],
+        "head": ["compact", "nohead"],
         "full": ["dense", "adaptive", "compact", "projected", "metric_full"],
         "heldout": ["dense", "vonly", "direct4", "direct4_k", "recent"],
     }[experiment]
     for mode in modes:
-        if experiment == "full":
+        if experiment in ("full", "head"):
             configure(model, folder / mode, mode)
         else:
             select(model, mode)

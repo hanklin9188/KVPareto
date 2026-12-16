@@ -1,0 +1,8 @@
+{
+  "losses": 0,
+  "eligible": 37,
+  "one_sided_upper": 0.07777471100513791,
+  "confidence": 0.95,
+  "max_loss_rate": 0.05,
+  "passed": false
+}
