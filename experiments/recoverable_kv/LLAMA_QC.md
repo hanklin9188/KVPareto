@@ -1,6 +1,6 @@
 # Llama 3.2-3B · QC7 calibration and serving
 
-[Project](../../README.md) · [Results](results/llama_qc/summary.json) · [MILP decision](results/llama_qc/decision.json) · [Reproduction](llama_qc_runs.sh)
+[Project](../../README.md) · [Results](results/llama_qc/summary.json) · [MILP decision](results/llama_qc/decision.json) · [Reproduce QC7](llama_qc_runs.sh) · [Nsight Systems profile](LLAMA_PROFILE.md)
 
 **QC7 saves another 135.07 MiB of KV storage over scheduled K8/V8 at four 8K slots.** The median throughput gain was 1.59% with overlapping three-run ranges. K8/V8 had lower KL and higher throughput in the burst replay. Use QC7 when KV capacity matters and confirm quality on the target workload.
 

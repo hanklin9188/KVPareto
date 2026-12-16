@@ -33,7 +33,7 @@ Interactive mode pauses prefill to serve ready requests. It costs 7.87% throughp
 
 ![Llama per-layer layout, KV storage, throughput and quality](assets/research/live-llama-qc7.svg)
 
-[Calibration, MILP and usage](experiments/recoverable_kv/LLAMA_QC.md) · [Raw measurements](experiments/recoverable_kv/results/llama_qc)
+[Calibration, MILP and usage](experiments/recoverable_kv/LLAMA_QC.md) · [Nsight Systems profile](experiments/recoverable_kv/LLAMA_PROFILE.md) · [Raw measurements](experiments/recoverable_kv/results/llama_qc)
 
 ### Earlier K8/V8 comparison with official engines (separate runs)
 

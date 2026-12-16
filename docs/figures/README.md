@@ -6,6 +6,7 @@ KVPareto uses the committed benchmark files. Rendering needs no GPU or model wei
 
 | Figure | Source | What to check |
 |---|---|---|
+| [Llama decode profile](../../assets/research/live-llama-profile.svg) | [Python SVG](../../experiments/recoverable_kv/llama_profile_figure.py) | Run `python experiments/recoverable_kv/llama_profile_figure.py` using the [Nsight Systems summary](../../experiments/recoverable_kv/results/llama_profile/summary.json). |
 | [Llama QC7](../../assets/research/live-llama-qc7.svg) | [Python SVG](../../experiments/recoverable_kv/llama_report.py) | Run `python experiments/recoverable_kv/llama_report.py` using [calibration and native runs](../../experiments/recoverable_kv/results/llama_qc). |
 | [Llama fixed](../../assets/research/live-scale-fixed.svg) · [Azure arrivals](../../assets/research/live-scale-trace.svg) | [Python SVG](../../experiments/recoverable_kv/scale_figures.py) | Run `python experiments/recoverable_kv/scale_figures.py` using [committed timelines](../../experiments/recoverable_kv/results/scale). |
 | [Four configurations](../../assets/research/live-four-way.svg) · [Token timelines](../../assets/research/live-four-timeline.svg) | [Python SVG](../../experiments/recoverable_kv/four_report.py) | Run `python experiments/recoverable_kv/four_report.py` to rebuild both from [the batch 8 runs](../../experiments/recoverable_kv/results/four_way). |

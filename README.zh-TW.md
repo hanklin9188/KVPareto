@@ -33,7 +33,7 @@
 
 ![Llama 逐層配置、KV 容量、吞吐與品質](assets/research/live-llama-qc7.svg)
 
-[校準、MILP 與執行方式](experiments/recoverable_kv/LLAMA_QC.md) · [原始數據](experiments/recoverable_kv/results/llama_qc)
+[校準、MILP 與執行方式](experiments/recoverable_kv/LLAMA_QC.md) · [Nsight Systems 耗時分解](experiments/recoverable_kv/LLAMA_PROFILE.md) · [原始數據](experiments/recoverable_kv/results/llama_qc)
 
 ### 先前的 K8/V8 與官方引擎對照（獨立測試）
 
