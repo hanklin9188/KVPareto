@@ -77,3 +77,5 @@ python test_hash_groups.py
 python hash_study.py "$MODEL" "$DATA" ../../artifacts/hash-run
 python report_hash.py ../../artifacts/hash-run
 ```
+
+[後續實驗](SELECTIVE.md)已完成選擇性聚合與原生 CUDA Graph 測試。

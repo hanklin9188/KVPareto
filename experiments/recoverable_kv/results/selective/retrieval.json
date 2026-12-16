@@ -1,0 +1,418 @@
+[
+  {
+    "index": 104,
+    "hash": "f908da836e1e144486de229861e65a2c20f72d6ee9cf0af8e46387a0240005cf",
+    "length": 13947,
+    "gold": 22,
+    "answers": {
+      "dense": 22,
+      "compact": 22,
+      "select1": 22,
+      "select3": 22,
+      "select6": 22
+    }
+  },
+  {
+    "index": 105,
+    "hash": "29d5825384cd0c8898b858ef76c6058d73dbecd2ba53e0dbadfd5aeedf9bdbc4",
+    "length": 13309,
+    "gold": 11,
+    "answers": {
+      "dense": 11,
+      "compact": 11,
+      "select1": 11,
+      "select3": 11,
+      "select6": 11
+    }
+  },
+  {
+    "index": 106,
+    "hash": "9b337e43def108cbfe94e3044fb3d2315e054930c03176acc1646f0d0e78d6d8",
+    "length": 14592,
+    "gold": 3,
+    "answers": {
+      "dense": 1,
+      "compact": 1,
+      "select1": 1,
+      "select3": 1,
+      "select6": 1
+    }
+  },
+  {
+    "index": 107,
+    "hash": "436af06924b3344191f759953fff1db1d0e4aae618dd2a86d699cfb76468db2d",
+    "length": 11368,
+    "gold": 12,
+    "answers": {
+      "dense": 12,
+      "compact": 12,
+      "select1": 12,
+      "select3": 12,
+      "select6": 12
+    }
+  },
+  {
+    "index": 108,
+    "hash": "7ef25506528fae6c2cdd19c38ffda19b31eaa0bb2eeb8318c855a15233923f1c",
+    "length": 13418,
+    "gold": 10,
+    "answers": {
+      "dense": 10,
+      "compact": 10,
+      "select1": 10,
+      "select3": 10,
+      "select6": 10
+    }
+  },
+  {
+    "index": 109,
+    "hash": "8418807d18e3d59079c864323822368bd1258c063f3caa81bd528dc278207ecd",
+    "length": 12029,
+    "gold": 3,
+    "answers": {
+      "dense": 3,
+      "compact": 3,
+      "select1": 3,
+      "select3": 3,
+      "select6": 3
+    }
+  },
+  {
+    "index": 110,
+    "hash": "a22a8b98cf1f66100535f1919a0038a48877bf091b9b1543905c466a8625b455",
+    "length": 12773,
+    "gold": 10,
+    "answers": {
+      "dense": 11,
+      "compact": 11,
+      "select1": 11,
+      "select3": 11,
+      "select6": 11
+    }
+  },
+  {
+    "index": 111,
+    "hash": "89bdc2940e5e0e7e49e0551442a992ae8e78c5acde16ef81ac0d68b65041325d",
+    "length": 14163,
+    "gold": 2,
+    "answers": {
+      "dense": 1,
+      "compact": 1,
+      "select1": 1,
+      "select3": 1,
+      "select6": 1
+    }
+  },
+  {
+    "index": 112,
+    "hash": "053fcfc06150c73cf2ff5782d885c78a7ce42a9244d6c577602c2ace6031d56f",
+    "length": 12498,
+    "gold": 27,
+    "answers": {
+      "dense": 28,
+      "compact": 28,
+      "select1": 28,
+      "select3": 28,
+      "select6": 28
+    }
+  },
+  {
+    "index": 113,
+    "hash": "37d41b710687ed22c182b73c753977cd4f84880426b0217e2e1ad041a797997d",
+    "length": 12664,
+    "gold": 7,
+    "answers": {
+      "dense": 1,
+      "compact": 1,
+      "select1": 1,
+      "select3": 1,
+      "select6": 1
+    }
+  },
+  {
+    "index": 114,
+    "hash": "fc7c281a32e249c19b2624eca578793212b3bc3170b5b3f75d9d1c663afc4547",
+    "length": 12767,
+    "gold": 20,
+    "answers": {
+      "dense": 19,
+      "compact": 19,
+      "select1": 19,
+      "select3": 19,
+      "select6": 19
+    }
+  },
+  {
+    "index": 115,
+    "hash": "ab62ba26e4fc7d2a3b043633a03588197c885f5172e08738f8a13a365cb548e1",
+    "length": 14605,
+    "gold": 25,
+    "answers": {
+      "dense": 1,
+      "compact": 1,
+      "select1": 1,
+      "select3": 1,
+      "select6": 1
+    }
+  },
+  {
+    "index": 116,
+    "hash": "6cdf22935b93a0142aeb0303b100cd582eee778804d1953f8ebad0be35db933e",
+    "length": 11371,
+    "gold": 30,
+    "answers": {
+      "dense": 17,
+      "compact": 17,
+      "select1": 17,
+      "select3": 17,
+      "select6": 17
+    }
+  },
+  {
+    "index": 117,
+    "hash": "4e289ade526acf4f36f3447d29af790abc3f8f7491dcdd4b2568c0da4d81fd0f",
+    "length": 12563,
+    "gold": 9,
+    "answers": {
+      "dense": 9,
+      "compact": 9,
+      "select1": 9,
+      "select3": 9,
+      "select6": 9
+    }
+  },
+  {
+    "index": 118,
+    "hash": "0d204d633e1ea505da42e180798cfe06105c81a42daadddb616013ee193aadee",
+    "length": 12107,
+    "gold": 14,
+    "answers": {
+      "dense": 14,
+      "compact": 14,
+      "select1": 14,
+      "select3": 14,
+      "select6": 14
+    }
+  },
+  {
+    "index": 119,
+    "hash": "a86df002b5d7c3df7b0440db5dfdac2e150b1c986c523d1f1e36ce12c65c407d",
+    "length": 13639,
+    "gold": 8,
+    "answers": {
+      "dense": 8,
+      "compact": 8,
+      "select1": 8,
+      "select3": 8,
+      "select6": 8
+    }
+  },
+  {
+    "index": 120,
+    "hash": "cb586017e96e4b7c92cda2936b645bf09f39c48f1fcc1e1c235ed246640f8d7f",
+    "length": 12439,
+    "gold": 8,
+    "answers": {
+      "dense": 8,
+      "compact": 8,
+      "select1": 8,
+      "select3": 8,
+      "select6": 8
+    }
+  },
+  {
+    "index": 121,
+    "hash": "f3d2075fd5b17efbcbc143a7fd514b909cf46ce95443fd35086cd4f7d5e11d89",
+    "length": 15525,
+    "gold": 19,
+    "answers": {
+      "dense": 17,
+      "compact": 17,
+      "select1": 17,
+      "select3": 17,
+      "select6": 17
+    }
+  },
+  {
+    "index": 122,
+    "hash": "c8ac71eb9b10c387e550e4c0006e35ae054011651437aa6177824635a4839b20",
+    "length": 13077,
+    "gold": 22,
+    "answers": {
+      "dense": 22,
+      "compact": 22,
+      "select1": 22,
+      "select3": 22,
+      "select6": 22
+    }
+  },
+  {
+    "index": 123,
+    "hash": "972e0a737693fc384c4dcf87eaf989c69e37018c81959f8bf97a2d3dced692a8",
+    "length": 12786,
+    "gold": 1,
+    "answers": {
+      "dense": 1,
+      "compact": 1,
+      "select1": 1,
+      "select3": 1,
+      "select6": 1
+    }
+  },
+  {
+    "index": 124,
+    "hash": "2d259172816272317ead5d340b0582645cd85af362a1497f9a9814340f66e3ca",
+    "length": 11222,
+    "gold": 7,
+    "answers": {
+      "dense": 7,
+      "compact": 7,
+      "select1": 7,
+      "select3": 7,
+      "select6": 7
+    }
+  },
+  {
+    "index": 125,
+    "hash": "08ce73f4c37fb2b6743e32b86383430e25c48d17a8bb172a7c301b4b89244d6e",
+    "length": 10954,
+    "gold": 7,
+    "answers": {
+      "dense": 7,
+      "compact": 7,
+      "select1": 7,
+      "select3": 7,
+      "select6": 7
+    }
+  },
+  {
+    "index": 126,
+    "hash": "f51ea9c2ea0f5f2271ede167f3e469d2105b89a0b43c65f97044d77e93092351",
+    "length": 12908,
+    "gold": 28,
+    "answers": {
+      "dense": 29,
+      "compact": 29,
+      "select1": 29,
+      "select3": 29,
+      "select6": 29
+    }
+  },
+  {
+    "index": 127,
+    "hash": "8d6e7e66dfdbc062cdc6f5c1e56027d92dfe4f6ea0b5a75a342ef9b17597b8ce",
+    "length": 10520,
+    "gold": 11,
+    "answers": {
+      "dense": 11,
+      "compact": 11,
+      "select1": 11,
+      "select3": 11,
+      "select6": 11
+    }
+  },
+  {
+    "index": 128,
+    "hash": "f057fdb3413df3672bd9ed0ba9e701d7eb6c721380dc3749b5fc02a0d20f5541",
+    "length": 14079,
+    "gold": 18,
+    "answers": {
+      "dense": 19,
+      "compact": 19,
+      "select1": 19,
+      "select3": 19,
+      "select6": 19
+    }
+  },
+  {
+    "index": 129,
+    "hash": "bdf3bc2172aee2bfeeccbde3f4cea91315794c189b24c201b4198b8287a5ffce",
+    "length": 12268,
+    "gold": 9,
+    "answers": {
+      "dense": 9,
+      "compact": 9,
+      "select1": 9,
+      "select3": 9,
+      "select6": 9
+    }
+  },
+  {
+    "index": 130,
+    "hash": "f8a1943652ce130958f37fbe32ec4ae760baee470ed2ab94934c3e71e9192cf8",
+    "length": 11290,
+    "gold": 16,
+    "answers": {
+      "dense": 16,
+      "compact": 16,
+      "select1": 16,
+      "select3": 16,
+      "select6": 16
+    }
+  },
+  {
+    "index": 131,
+    "hash": "53aad7fa5d0cd0cadbc7b2a8ff366d07a4eaec25fbef4d748da01f68022cb790",
+    "length": 12712,
+    "gold": 8,
+    "answers": {
+      "dense": 8,
+      "compact": 8,
+      "select1": 8,
+      "select3": 8,
+      "select6": 8
+    }
+  },
+  {
+    "index": 132,
+    "hash": "02f71bbb69f2c28171ba3f5374f76834378da0f645ac1839d38b29c876569b5e",
+    "length": 12712,
+    "gold": 27,
+    "answers": {
+      "dense": 1,
+      "compact": 1,
+      "select1": 1,
+      "select3": 1,
+      "select6": 1
+    }
+  },
+  {
+    "index": 133,
+    "hash": "d745299781f6de366f3da0c9b0176f5f7d3742d4eb3f5b797c4382a97d80617b",
+    "length": 12498,
+    "gold": 7,
+    "answers": {
+      "dense": 7,
+      "compact": 7,
+      "select1": 7,
+      "select3": 7,
+      "select6": 7
+    }
+  },
+  {
+    "index": 134,
+    "hash": "124f29806a551dee36d83015a869021217dca1a5762751a5666887cbedf82316",
+    "length": 12765,
+    "gold": 26,
+    "answers": {
+      "dense": 26,
+      "compact": 26,
+      "select1": 26,
+      "select3": 26,
+      "select6": 26
+    }
+  },
+  {
+    "index": 135,
+    "hash": "ae8c8e3c21c08a4e88a71ba797490193425d759e3ba98a46f6be747c186e8c83",
+    "length": 14421,
+    "gold": 24,
+    "answers": {
+      "dense": 19,
+      "compact": 19,
+      "select1": 19,
+      "select3": 19,
+      "select6": 19
+    }
+  }
+]

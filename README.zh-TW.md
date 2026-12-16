@@ -51,7 +51,9 @@
 
 <img src="assets/research/predictive.svg" width="100%" alt="校準風險、實測漂移">
 
-[離線 Hash 聚合實驗](experiments/recoverable_kv/HASH.md)在 55% 容量預算下減少了 35.16% 的 KV 向量。純 INT8 在 8 個測試區塊的輸出 KL 都較低，聚合頁的服務吞吐仍待實測。
+[離線 Hash 聚合實驗](experiments/recoverable_kv/HASH.md)在 55% 容量預算下減少了 35.16% 的 KV 向量。純 INT8 在 8 個測試區塊的輸出 KL 都較低。
+
+[選擇性聚合與 Triton、CUDA Graph 實測](experiments/recoverable_kv/SELECTIVE.md)通過離線品質門檻。8K、batch 4 下，四層聚合比 Compact 少用 49.31 MiB KV，打包從 9.40 ms 增至 58.18 ms，端到端吞吐下降 3.41%。
 
 ## 本機執行
 

@@ -51,7 +51,9 @@ The new Guarded plan adds a retrieval constraint to a Fisher-based search. Compa
 
 <img src="assets/research/predictive.svg" width="100%" alt="Calibration risk and observed margin drift">
 
-[Offline hash aggregation](experiments/recoverable_kv/HASH.md) reduced the number of KV vectors by 35.16% under a 55% storage budget. Plain INT8 had lower output KL on all eight test blocks. Serving speed remains unmeasured for grouped pages.
+[Offline hash aggregation](experiments/recoverable_kv/HASH.md) reduced the number of KV vectors by 35.16% under a 55% storage budget. Plain INT8 had lower output KL on all eight test blocks.
+
+[Selective aggregation with Triton and CUDA Graph](experiments/recoverable_kv/SELECTIVE.md) passed the offline quality checks. At 8K and batch 4, grouping four layers saved 49.31 MiB of KV but reduced end-to-end throughput by 3.41% versus Compact. Packing took 58.18 ms versus 9.40 ms.
 
 ## Run locally
 

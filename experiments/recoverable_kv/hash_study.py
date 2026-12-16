@@ -135,12 +135,12 @@ def compress(past, gs, mode, plan, traces=None):
     return state, total, errors
 
 
-def wiki(model, ids, gs, root):
+def wiki(model, ids, gs, root, *, cases=None):
     traces, _ = trace(model, ids[:N])
     prefix = N - 256
     past = model.model(ids[None, :prefix], use_cache=True).past_key_values
     result = {}
-    for name, plan in modes(root):
+    for name, plan in modes(root) if cases is None else cases:
         cache, size, errors = compress(past, gs, name, plan, traces)
         logits = (
             model(
@@ -169,16 +169,20 @@ def wiki(model, ids, gs, root):
     return result
 
 
-def retrieval(model, tok, gs, root):
+def retrieval(model, tok, gs, root, *, cases=None, indices=None):
     results = []
     folder = Path(os.environ.get("LONG_DIR", "../../artifacts/mixed"))
     for index, ids, gold in probes(
-        folder, tok, range(40, 40 + int(os.environ.get("PROBES", "8")))
+        folder,
+        tok,
+        indices
+        if indices is not None
+        else range(40, 40 + int(os.environ.get("PROBES", "8"))),
     ):
         ids = torch.tensor(ids, device="cuda")
         past = model.model(ids[None, :-1], use_cache=True).past_key_values
         answers = {}
-        for name, plan in modes(root):
+        for name, plan in modes(root) if cases is None else cases:
             cache, _, _ = compress(past, gs, name, plan)
             x = ids[-1:].view(1, 1)
             pred = []

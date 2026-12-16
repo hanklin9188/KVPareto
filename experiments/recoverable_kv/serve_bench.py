@@ -15,13 +15,15 @@ from nanovllm.recoverable.stream import StreamWindow as target
 from serving_modes import MODES, resolve
 from snapshot import tokens_from_file
 
+SELECTIVE = ("select1", "select3", "select6")
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=MODES)
+    parser.add_argument("mode", choices=MODES + SELECTIVE)
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--quality", action="store_true")
@@ -29,7 +31,15 @@ def main():
     if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
-    folder, stream = resolve(args.out, args.mode)
+    if args.mode in SELECTIVE:
+        if n != 8192 or b != 4:
+            parser.error("Selective experiment requires batch 4 and length 8192")
+        from selective_kernel import install
+
+        install(args.out, args.mode)
+        folder, stream = resolve(args.out, "compact")
+    else:
+        folder, stream = resolve(args.out, args.mode)
     torch.manual_seed(42)
     capture = []
     pack = []

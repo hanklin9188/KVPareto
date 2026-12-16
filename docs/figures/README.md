@@ -35,3 +35,5 @@ The [offline hash study](../../experiments/recoverable_kv/HASH.md) includes a se
 ```bash
 MPLBACKEND=Agg python experiments/recoverable_kv/report_hash.py experiments/recoverable_kv/results/hash assets/research/hash.svg
 ```
+
+The [selective aggregation study](../../experiments/recoverable_kv/SELECTIVE.md) includes an [end-to-end comparison](../../assets/research/selective.svg). Run `MPLBACKEND=Agg python experiments/recoverable_kv/selective_benchmark.py experiments/recoverable_kv/results/selective assets/research/selective.svg` from the repository root.

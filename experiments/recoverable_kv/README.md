@@ -8,3 +8,5 @@
 - [Audit](retrieval_audit.py) paired retrieval losses against BF16 before deployment.
 
 [Offline hash aggregation study](HASH.md) compares page grouping, quality and byte budgets across 41 configurations.
+
+[Selective aggregation](SELECTIVE.md) follows the quality gate with a fixed-batch Triton and CUDA Graph benchmark.
