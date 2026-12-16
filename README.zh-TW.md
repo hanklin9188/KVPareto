@@ -55,6 +55,8 @@
 
 [選擇性聚合與 Triton、CUDA Graph 實測](experiments/recoverable_kv/SELECTIVE.md)通過離線品質門檻。8K、batch 4 下，四層聚合比 Compact 少用 49.31 MiB KV，打包從 9.40 ms 增至 58.18 ms，端到端吞吐下降 3.41%。
 
+[Triton 封頁融合與 GPU Tight MILP](experiments/recoverable_kv/FUSED.md)在 8K、batch 4 下達到 **372.38 tok/s**，比 Compact 快 15.74%，常駐 KV 減少 49.31%。原生 Top-1 與 BF16 的一致率由 99.41% 降至 85.35%，品質敏感時仍建議使用 Compact。
+
 ## 本機執行
 
 需要 Python 3.10–3.12、相容的 NVIDIA GPU、FlashAttention 和本機 Qwen3-0.6B BF16 權重。在 repo 根目錄執行 `pip install -e .`。串流模式使用單卡、256-token 頁，停用 prefix 共用。

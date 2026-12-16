@@ -10,3 +10,5 @@
 [Offline hash aggregation study](HASH.md) compares page grouping, quality and byte budgets across 41 configurations.
 
 [Selective aggregation](SELECTIVE.md) follows the quality gate with a fixed-batch Triton and CUDA Graph benchmark.
+
+[GPU-aware Tight MILP and fused page writes](FUSED.md) compare the fused kernels and measured-cost allocations against Compact.

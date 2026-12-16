@@ -55,6 +55,8 @@ The new Guarded plan adds a retrieval constraint to a Fisher-based search. Compa
 
 [Selective aggregation with Triton and CUDA Graph](experiments/recoverable_kv/SELECTIVE.md) passed the offline quality checks. At 8K and batch 4, grouping four layers saved 49.31 MiB of KV but reduced end-to-end throughput by 3.41% versus Compact. Packing took 58.18 ms versus 9.40 ms.
 
+[Fused aggregation and GPU-aware Tight MILP](experiments/recoverable_kv/FUSED.md) reached **372.38 tok/s** at batch 4 and 8K, up 15.74% over Compact with 49.31% fewer resident KV bytes. Native Top-1 agreement with BF16 fell from 99.41% to 85.35%. Compact remains the quality-sensitive baseline.
+
 ## Run locally
 
 Use Python 3.10–3.12, a compatible NVIDIA GPU, FlashAttention and local Qwen3-0.6B BF16 weights. From the repository root, install with `pip install -e .`. Streaming uses one GPU, 256-token pages and no prefix sharing.

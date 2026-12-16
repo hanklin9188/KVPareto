@@ -39,6 +39,7 @@ def _attention(
     N: tl.constexpr,
     H: tl.constexpr,
     E: tl.constexpr,
+    KB: tl.constexpr,
     VB: tl.constexpr,
     TILES: tl.constexpr,
 ):
@@ -54,13 +55,28 @@ def _attention(
         valid = (i < H * N) & (length > 0)
         token = group * H * N + i
         loc = token[:, None] * 128 + d[None, :]
-        key = tl.load(K + loc, valid[:, None], 0)
-        scale = tl.load(
-            KS + (group * H + i[:, None] // N) * 128 + d[None, :], valid[:, None], 0.0
-        )
-        k = (key.to(tl.float32) * scale).to(tl.bfloat16)
-        # Sorted labels put all pairs first. For N=128 every count is two.
-        bias = tl.where(i % N < 256 - N, 0.6931471805599453, 0.0)
+        if KB == 16:
+            k = tl.load(K + loc, valid[:, None], 0.0)
+        else:
+            if KB == 4:
+                byte = tl.load(K + loc // 2, valid[:, None], 0).to(tl.int32)
+                key = (((byte >> (4 * (d[None, :] % 2))) & 15) ^ 8) - 8
+            else:
+                key = tl.load(K + loc, valid[:, None], 0)
+            scale = tl.load(
+                KS + (group * H + i[:, None] // N) * 128 + d[None, :],
+                valid[:, None],
+                0.0,
+            )
+            k = (key.to(tl.float32) * scale).to(tl.bfloat16)
+        if N <= 128:
+            bias = tl.full(
+                (256,),
+                0.6931471805599453 * (1 if N == 128 else (2 if N == 64 else 3)),
+                tl.float32,
+            )
+        else:
+            bias = tl.where(i % N < 256 - N, 0.6931471805599453, 0.0)
     else:
         edge = tile - (TILES - E)
         page = tl.where(edge == 0, 0, H + edge)
@@ -75,13 +91,16 @@ def _attention(
     mass = tl.sum(weights, 1)
     if tile < TILES - E:
         token = group * H * N + tile * 256 + t
-        if VB == 4:
-            code = tl.load(V + loc // 2, valid[:, None], 0).to(tl.int32)
-            code = (((code >> (4 * (d[None, :] % 2))) & 15) ^ 8) - 8
+        if VB == 16:
+            v = tl.load(V + loc, valid[:, None], 0.0)
         else:
-            code = tl.load(V + loc, valid[:, None], 0).to(tl.int32)
-        vs = tl.load(VS + token, valid, 0.0)
-        v = (code.to(tl.float32) * vs[:, None]).to(tl.bfloat16)
+            if VB == 4:
+                code = tl.load(V + loc // 2, valid[:, None], 0).to(tl.int32)
+                code = (((code >> (4 * (d[None, :] % 2))) & 15) ^ 8) - 8
+            else:
+                code = tl.load(V + loc, valid[:, None], 0).to(tl.int32)
+            vs = tl.load(VS + token, valid, 0.0)
+            v = (code.to(tl.float32) * vs[:, None]).to(tl.bfloat16)
     else:
         v = tl.load(EdgeV + loc, valid[:, None], 0.0)
     out = tl.dot(weights.to(tl.bfloat16), v)
@@ -98,9 +117,15 @@ def _attention(
 class GroupedWindow(StreamWindow):
     def __init__(self, slots, layout, g):
         n, kb, vb, delay = layout
-        if n not in (128, 192, 224) or kb != 8 or vb not in (4, 8):
+        if n not in (32, 64, 128, 192, 224) or (kb, vb) not in (
+            (16, 16),
+            (8, 8),
+            (8, 4),
+            (4, 8),
+            (4, 4),
+        ):
             raise ValueError(layout)
-        self.slots, self.g = slots, g
+        self.slots, self.g, self.kb = slots, g, kb
         b = len(slots)
         e = 2 + delay
         h = 32 - e
@@ -110,10 +135,24 @@ class GroupedWindow(StreamWindow):
         def alloc(*shape, dtype=torch.float32):
             return torch.zeros(*shape, dtype=dtype, device=slots.device)
 
-        self.k = alloc(b, 8, h, n, 128, dtype=torch.int8)
-        self.ks = alloc(b, 8, h, 128)
-        self.v = alloc(b, 8, h, n, 16 * vb, dtype=torch.int8)
-        self.vs = alloc(b, 8, h, n)
+        self.k = alloc(
+            b,
+            8,
+            h,
+            n,
+            min(128, 16 * kb),
+            dtype=torch.bfloat16 if kb == 16 else torch.int8,
+        )
+        self.ks = alloc(b, 8, h, 128) if kb != 16 else None
+        self.v = alloc(
+            b,
+            8,
+            h,
+            n,
+            min(128, 16 * vb),
+            dtype=torch.bfloat16 if vb == 16 else torch.int8,
+        )
+        self.vs = alloc(b, 8, h, n) if vb != 16 else None
         self.edges = [alloc(b, 8, e, 256, 128, dtype=torch.bfloat16) for _ in range(2)]
         self.o = alloc(b * 16, self.tiles, 128)
         self.m = alloc(b * 16, self.tiles)
@@ -131,7 +170,9 @@ class GroupedWindow(StreamWindow):
     def memory(self):
         return {
             "persistent_cache_bytes": sum(
-                t.nbytes for t in (self.k, self.ks, self.v, self.vs, *self.edges)
+                t.nbytes
+                for t in (self.k, self.ks, self.v, self.vs, *self.edges)
+                if t is not None
             )
         }
 
@@ -161,7 +202,7 @@ class GroupedWindow(StreamWindow):
         labels = labels_for(*inputs, self.g, "guided", self.n)
         for x, bits, axis, codes, scales in zip(
             inputs,
-            (8, self.vb),
+            (self.kb, self.vb),
             (-2, -1),
             (self.k, self.v),
             (self.ks, self.vs),
@@ -170,6 +211,8 @@ class GroupedWindow(StreamWindow):
             values, _ = centers(x, labels, self.n)
             y, s = pack(values, bits, axis)
             for src, dest in ((y, codes), (s, scales)):
+                if src is None:
+                    continue
                 src = src.reshape(8, b, *dest.shape[2:]).transpose(0, 1)
                 dest.index_copy_(0, self.slots, src)
 
@@ -190,6 +233,7 @@ class GroupedWindow(StreamWindow):
             self.n,
             self.h,
             self.e,
+            self.kb,
             self.vb,
             self.tiles,
             num_warps=8,

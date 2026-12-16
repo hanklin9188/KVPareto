@@ -79,3 +79,5 @@ bash run_selective.sh
 ```
 
 [CUDA Graph 對照測試](test_selective_gpu.py)涵蓋七種格式、逆序槽位以及 128 步追加。第 1、64、128 步對照展開後的 PyTorch attention，最大絕對誤差為 [0.000281](results/selective/kernel.txt)。
+
+[後續研究](FUSED.md)已融合歷史頁寫入，並在 Tight MILP 中加入實測 GPU 成本。

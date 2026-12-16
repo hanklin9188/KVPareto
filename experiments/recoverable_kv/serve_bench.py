@@ -12,6 +12,7 @@ from nanovllm import LLM, SamplingParams
 from nanovllm.engine.model_runner import ModelRunner
 from nanovllm.recoverable.stream import StreamWindow as target
 
+from fused_layout import MODES as FUSED
 from serving_modes import MODES, resolve
 from snapshot import tokens_from_file
 
@@ -23,7 +24,7 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=MODES + SELECTIVE)
+    parser.add_argument("mode", choices=MODES + SELECTIVE + FUSED)
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--quality", action="store_true")
@@ -31,7 +32,13 @@ def main():
     if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
-    if args.mode in SELECTIVE:
+    if args.mode in FUSED:
+        if (n, b) != (8192, 4):
+            parser.error("Fused benchmark requires batch 4 at 8192")
+        from fused_layout import install
+
+        folder, stream = install(args.out, args.mode), True
+    elif args.mode in SELECTIVE:
         if n != 8192 or b != 4:
             parser.error("Selective experiment requires batch 4 and length 8192")
         from selective_kernel import install

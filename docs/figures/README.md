@@ -37,3 +37,5 @@ MPLBACKEND=Agg python experiments/recoverable_kv/report_hash.py experiments/reco
 ```
 
 The [selective aggregation study](../../experiments/recoverable_kv/SELECTIVE.md) includes an [end-to-end comparison](../../assets/research/selective.svg). Run `MPLBACKEND=Agg python experiments/recoverable_kv/selective_benchmark.py experiments/recoverable_kv/results/selective assets/research/selective.svg` from the repository root.
+
+The [Tight MILP figure](../../assets/research/fused.svg) uses [native throughput and window quality measurements](../../experiments/recoverable_kv/FUSED.md). Run `MPLBACKEND=Agg python experiments/recoverable_kv/report_fused.py experiments/recoverable_kv/results/fused assets/research/fused.svg` from the repository root.

@@ -1,0 +1,46 @@
+[
+  {
+    "groups": 32,
+    "materialized": {
+      "ms": 2.939903974533081,
+      "extra_bytes": 426639872
+    },
+    "fused": {
+      "ms": 0.9093120098114014,
+      "extra_bytes": 0
+    }
+  },
+  {
+    "groups": 128,
+    "materialized": {
+      "ms": 5.203968048095703,
+      "extra_bytes": 521798144
+    },
+    "fused": {
+      "ms": 0.5519359707832336,
+      "extra_bytes": 0
+    }
+  },
+  {
+    "groups": 192,
+    "materialized": {
+      "ms": 8.497152328491211,
+      "extra_bytes": 653967360
+    },
+    "fused": {
+      "ms": 0.6440960168838501,
+      "extra_bytes": 0
+    }
+  },
+  {
+    "groups": 224,
+    "materialized": {
+      "ms": 9.137151718139648,
+      "extra_bytes": 723034112
+    },
+    "fused": {
+      "ms": 0.6656000018119812,
+      "extra_bytes": 0
+    }
+  }
+]
