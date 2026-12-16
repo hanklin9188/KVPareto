@@ -2,6 +2,14 @@
 
 [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Native quality checks and model transfer
+
+[Native search and cross-model study](LOOP.md) · [Measurements](results/loop) · [Runner](loop_runs.sh)
+
+QC 31 exceeded the KL target in one native batch. An exploratory 0.0016 validation limit selected QC 7, which preserved all 78 Compact retrieval hits on reused prompts. Two further batches passed both language limits. Full-layer K8/V4 also passed all 12 blocks in the separate 2K reconstructed-cache study.
+
+![Sparse prediction error, native batch drift and three-model quality](../../assets/research/loop.svg)
+
 ## Main result
 
 [Quality-constrained GPU search](QC.md) tests six interacting layer groups. Against BF16 CUDA Graph at 8K, QC 31 gains 22.80% end-to-end throughput and 40.89% decode throughput while reducing resident KV by 49.11%. The incremental gain over Compact is 4.25% end-to-end, with PPL above the Compact-relative limit. [Mathematical derivation](QC_THEORY.md) · [Solver](qc_solve.py) · [Decision](results/qc/decision.json) · [Audit](results/qc/summary.json)

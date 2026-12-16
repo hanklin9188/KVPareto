@@ -35,11 +35,13 @@ def main():
 
 
 @torch.inference_mode()
-def measure_quality(args, llm):
+def measure_quality(args, llm, split="test", offset=None):
     b, n = 4, args.length
     skip = 167000 if n == 16384 else 116000 + 8193
+    if offset is not None:
+        skip = offset
     ids = tokens_from_file(
-        args.data / "wikitext-test.arrow", llm.tokenizer, skip + b * (n + 1)
+        args.data / f"wikitext-{split}.arrow", llm.tokenizer, skip + b * (n + 1)
     )[skip:].view(b, n + 1)
     digest = hashlib.sha256(ids.cpu().numpy().tobytes()).hexdigest()
     targets = ids[:, n - 128 + 1 :].T.contiguous().cuda()

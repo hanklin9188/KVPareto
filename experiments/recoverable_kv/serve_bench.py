@@ -29,7 +29,10 @@ def main():
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
     parser.add_argument("--quality", action="store_true")
+    parser.add_argument("--native-split", choices=("validation", "test", "confirm"))
     args = parser.parse_args()
+    if args.native_split and (not args.quality or args.length != 8192):
+        parser.error("native split requires 8K quality mode")
     if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
@@ -86,8 +89,16 @@ def main():
     torch.cuda.synchronize()
     init = perf_counter() - t
     skip = 167000 if n == 16384 else 116000 + 8193
+    split = "validation" if args.native_split == "validation" else "test"
+    if args.native_split:
+        offsets = {"validation": (12, 16), "test": (0, 4), "confirm": (8, 20)}[
+            args.native_split
+        ]
+        skip = offsets[0] * (n + 1)
     ids = tokens_from_file(
-        args.data / "wikitext-test.arrow", engine.tokenizer, skip + b * (n + 1)
+        args.data / f"wikitext-{split}.arrow",
+        engine.tokenizer,
+        skip + b * (n + 1),
     )[skip:].view(b, n + 1)
     prompts = ids[:, : n - 128].tolist()
     sp = SamplingParams(max_tokens=128, ignore_eos=True, temperature=0.7)
@@ -159,7 +170,17 @@ def main():
 
         engine.scheduler.block_manager.hash_to_block_id.clear()
         engine.step = step
-        measure_quality(args, engine)
+        if args.native_split:
+            from copy import copy
+
+            for j in range(2):
+                run = copy(args)
+                run.out = args.out / f"block{j}"
+                run.out.mkdir(exist_ok=True)
+                engine.scheduler.block_manager.hash_to_block_id.clear()
+                measure_quality(run, engine, split, offsets[j] * (n + 1))
+        else:
+            measure_quality(args, engine)
 
 
 if __name__ == "__main__":

@@ -63,3 +63,14 @@ cd experiments/recoverable_kv
 OPENBLAS_NUM_THREADS=1 python adaptive_study.py results
 MPLBACKEND=Agg python adaptive_plot.py
 ```
+
+## Native quality and transfer
+
+[Batch-level and cross-model figure](../../assets/research/loop.svg) · [Experiment protocol](../../experiments/recoverable_kv/LOOP.md)
+
+```bash
+cd experiments/recoverable_kv
+OPENBLAS_NUM_THREADS=1 python sparse_interactions.py
+python loop_report.py
+MPLBACKEND=Agg python loop_plot.py
+```
