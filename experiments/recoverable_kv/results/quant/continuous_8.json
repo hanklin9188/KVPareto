@@ -1,0 +1,77 @@
+{
+  "bits": 8,
+  "requests": [
+    [
+      254,
+      6
+    ],
+    [
+      510,
+      270
+    ],
+    [
+      765,
+      17
+    ],
+    [
+      43,
+      5
+    ],
+    [
+      512,
+      15
+    ]
+  ],
+  "agreement": [
+    1.0,
+    0.9555555582046509,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "same_prefill": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "drift": [
+    {
+      "mixed_first_mean_abs": 0.07765485346317291,
+      "same_prefill_max_step_mae": 3.6917563193128444e-06
+    },
+    {
+      "mixed_first_mean_abs": 0.05844127759337425,
+      "same_prefill_max_step_mae": 4.505638116825139e-06
+    },
+    {
+      "mixed_first_mean_abs": 0.0,
+      "same_prefill_max_step_mae": 3.267730789957568e-06
+    },
+    {
+      "mixed_first_mean_abs": 0.0,
+      "same_prefill_max_step_mae": 2.9787383937218692e-06
+    },
+    {
+      "mixed_first_mean_abs": 0.0,
+      "same_prefill_max_step_mae": 2.6503221306484193e-06
+    }
+  ],
+  "seconds": {
+    "serial": [
+      1.1771951129994704,
+      1.2377451049997035,
+      1.1962361719997716
+    ],
+    "online": [
+      0.9565037049997045,
+      1.0191813559995353,
+      1.1310836309994556
+    ]
+  },
+  "median_tps": {
+    "serial": 261.6540172637914,
+    "online": 307.1092285563186
+  }
+}

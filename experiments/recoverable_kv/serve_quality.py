@@ -17,7 +17,10 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=["dense", "gradient", "kl", "kl_mma"])
+    parser.add_argument(
+        "mode",
+        choices=["dense", "gradient", "kl", "kl_mma", "stream16", "stream8", "stream4"],
+    )
     parser.add_argument("--length", type=int, choices=[8192, 16384], default=16384)
     args = parser.parse_args()
     b, n = 4, args.length
@@ -29,7 +32,15 @@ def main():
         max_num_batched_tokens=b * n,
         metric_cache=None if args.mode == "dense" else str(folder),
         metric_mma=args.mode == "kl_mma",
+        metric_stream=args.mode.startswith("stream"),
+        metric_bits=int(args.mode[6:]) if args.mode.startswith("stream") else 16,
     )
+    measure_quality(args, llm)
+
+
+@torch.inference_mode()
+def measure_quality(args, llm):
+    b, n = 4, args.length
     skip = 167000 if n == 16384 else 116000 + 8193
     ids = tokens_from_file(
         args.data / "wikitext-test.arrow", llm.tokenizer, skip + b * (n + 1)

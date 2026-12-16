@@ -83,18 +83,58 @@ class Window:
 def allocate(runner):
     cfg = runner.config
     folder = Path(cfg.metric_cache)
-    plan = json.loads((folder / "allocation.json").read_text())["plan"]
-    geos = torch.load(folder / "metric_geo.pt", map_location="cuda", weights_only=True)
-    heads = torch.load(folder / "fit.pt", map_location="cuda", weights_only=True)[
-        "heads"
-    ]
+    allocation = json.loads((folder / "allocation.json").read_text())
+    plan = allocation["plan"]
     if len(plan) != 28 or any(type(x) != int or not 0 <= x < len(MENU) for x in plan):
         raise ValueError("Invalid Qwen3 layer plan")
+    if "epsilon" in allocation:
+        from safetensors.torch import load_file
+
+        state = load_file(folder / "codec.safetensors", device="cuda")
+        geos, heads = [], []
+        for i, opt in enumerate(plan):
+            _, rank, budget = MENU[opt]
+            g, h = {}, {}
+            if rank:
+                g = {key: state[f"{i}.{key}"] for key in ("encoder", "decoder")}
+                if (
+                    g["encoder"].shape != (8, 128, rank)
+                    or g["decoder"].shape != (8, rank, 128)
+                    or any(x.dtype != torch.float32 for x in g.values())
+                ):
+                    raise ValueError("Invalid codec dimensions or dtype")
+                h["eps"] = float(allocation["epsilon"][str(i)])
+                if budget:
+                    h.update({key: state[f"{i}.{key}"] for key in ("basis", "weight")})
+                    if (
+                        h["basis"].shape != (128, 32)
+                        or h["basis"].dtype != torch.float32
+                    ):
+                        raise ValueError("Invalid routing basis")
+            geos.append(g)
+            heads.append(h)
+    else:
+        geos = torch.load(
+            folder / "metric_geo.pt", map_location="cuda", weights_only=True
+        )
+        heads = torch.load(folder / "fit.pt", map_location="cuda", weights_only=True)[
+            "heads"
+        ]
     cfg.num_kvcache_blocks = cfg.max_num_seqs * (cfg.max_model_len // PAGE)
+    if cfg.metric_stream:
+        from .stream import StreamWindow
+
+        runner.metric_slots = torch.arange(
+            cfg.max_num_seqs, device="cuda", dtype=torch.long
+        )
     layers = [m for m in runner.model.modules() if hasattr(m, "k_cache")]
     for m, opt, g, h in zip(layers, plan, geos, heads, strict=True):
         if opt:
-            m.window = Window(cfg, g, h, opt)
+            m.window = (
+                StreamWindow(cfg, g, h, opt, runner.metric_slots)
+                if cfg.metric_stream
+                else Window(cfg, g, h, opt)
+            )
         else:
             m.k_cache, m.v_cache = torch.empty(
                 2,

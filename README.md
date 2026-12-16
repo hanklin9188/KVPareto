@@ -1,8 +1,12 @@
 # Recoverable KV Graph
 
-A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The native LLM.generate API supports an opt-in fixed-batch metric cache. The separate research decoder remains available for controlled comparisons.
+A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The native LLM.generate API supports optional fixed-batch and streaming metric caches. The separate research decoder remains available for controlled comparisons.
 
-## Native serving
+## Streaming and quantization
+
+[Streaming guide and benchmark data](experiments/recoverable_kv/QUANT.md) cover fused page compression, incremental rollover, continuous batching and packed INT8/INT4 value codes. On the 16K batch-4 run, INT8 generated 137.62 tokens/s versus 131.48 for dense KV and 136.16 for streaming BF16. The [inference parameters](experiments/recoverable_kv/results/quant/checkpoint) can be used with a local Qwen3-0.6B model.
+
+## Fixed-batch native serving
 
 [KL supervision, Tensor Core kernels and end-to-end benchmarks](experiments/recoverable_kv/KL_SERVING.md) cover prefill, packing, scheduling and sampling. At batch 4 and a 16K window the KL version measured 135.27 generated tokens/s versus 132.49 with dense KV. BF16 MMA measured 134.81. These small differences may vary by run.
 

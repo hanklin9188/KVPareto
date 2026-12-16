@@ -106,7 +106,23 @@ def _select(M, L, Errors, FineErrors, Ranks, Mass, Queue, Bounds, Counts, Tolera
 
 
 @tr.jit
-def _correct(Q, K, Payload, Offsets, Ranks, Decoder, Lengths, Queue, M, L, Correction, PRIVATE: tl.constexpr,
+def _load_codes(Codes, Scales, offset, t, r, valid, R: tl.constexpr, BITS: tl.constexpr):
+    loc = offset + t[:, None] * R + r[None, :]
+    if BITS == 16:
+        return tl.load(Codes + loc, valid[:, None], 0.)
+    else:
+        scale = tl.load(Scales + (offset // (256 * R)) * R + r)
+        if BITS == 4:
+            byte = tl.load(Codes + loc // 2, valid[:, None], 0).to(tl.int32)
+            nibble = (byte >> (4 * (r[None, :] % 2))) & 15
+            value = (nibble ^ 8) - 8
+        else:
+            value = tl.load(Codes + loc, valid[:, None], 0)
+        return (value.to(tl.float32) * scale[None, :]).to(tl.bfloat16)
+
+
+@tr.jit
+def _correct(Q, K, Payload, Offsets, Ranks, Decoder, Lengths, Queue, M, L, Correction, Codes, Scales, BITS: tl.constexpr, PRIVATE: tl.constexpr,
              HQ: tl.constexpr, HK: tl.constexpr, PAGES: tl.constexpr,
              PAGE: tl.constexpr, D: tl.constexpr, BASE: tl.constexpr,
              MAXR: tl.constexpr, BUDGET: tl.constexpr, SCALE: tl.constexpr):
@@ -127,7 +143,10 @@ def _correct(Q, K, Payload, Offsets, Ranks, Decoder, Lengths, Queue, M, L, Corre
         w = tl.where(valid, tl.exp(score - m), 0.) / tl.maximum(l, 1.e-20)
         index = (seq * HK + kv) * PAGES + page
         offset, rank = tl.load(Offsets + index), tl.load(Ranks + index)
-        z = tl.load(Payload + offset + t[:, None] * rank + r[None, :],
+        if Codes is not None:
+            z = _load_codes(Codes, Scales, offset, t, r, valid, MAXR, BITS)
+        else:
+            z = tl.load(Payload + offset + t[:, None] * rank + r[None, :],
                     valid[:, None] & (r[None, :] >= BASE) & (r[None, :] < rank), other=0.)
         code = tl.sum(w[:, None] * z.to(tl.float32), 0)
         decoder = tl.load(Decoder + kv * MAXR * D + r[:, None] * D + d[None, :],
@@ -155,7 +174,7 @@ def _merge(O, Mass, Queue, Correction, Output,
 
 
 @tr.jit
-def _mma_base(Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, Weights,
+def _mma_base(Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, Weights, Codes, Scales, BITS: tl.constexpr,
               P: tl.constexpr, R: tl.constexpr, MAXR: tl.constexpr):
     # One KV head and its two query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
@@ -180,7 +199,10 @@ def _mma_base(Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, We
         out = tl.dot(w.to(tl.bfloat16), v)
     else:
         r = tl.arange(0, R)
-        z = tl.load(Payload + off + t[:, None] * rank + r[None, :], valid[:, None], 0)
+        if Codes is not None:
+            z = _load_codes(Codes, Scales, off, t, r, valid, MAXR, BITS)
+        else:
+            z = tl.load(Payload + off + t[:, None] * rank + r[None, :], valid[:, None], 0)
         code = tl.dot(w.to(tl.bfloat16), z)
         dec = tl.load(Decoder + (kv * MAXR + r[:, None]) * 128 + d[None, :])
         out = tl.dot(code.to(tl.bfloat16), dec.to(tl.bfloat16))
@@ -258,7 +280,7 @@ class Reader:
         if self.tensor_core:
             self.compiled = _mma_base[(self.rows // 2, c.pages)](
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, c.mean, self.lengths,
-                self.o, self.m, self.l, self.weights, c.pages, c.base_rank, c.max_rank, num_warps=4)
+                self.o, self.m, self.l, self.weights, c.codes, c.scales, c.bits, c.pages, c.base_rank, c.max_rank, num_warps=4)
         else:
             _base[(self.rows, c.pages)](
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, c.mean, self.lengths,
@@ -282,7 +304,7 @@ class Reader:
         if b:
             _correct[(self.rows, b)](
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, self.lengths,
-                self.queue, self.m, self.l, self.correction, self.private, self.hq, c.heads, c.pages,
+                self.queue, self.m, self.l, self.correction, c.codes, c.scales, c.bits, self.private, self.hq, c.heads, c.pages,
                 c.page_size, c.dim, c.base_rank, c.max_rank, b, c.dim ** -0.5, num_warps=4)
         _merge[(self.rows,)](
             self.o, self.mass, self.queue, self.correction, self.output,

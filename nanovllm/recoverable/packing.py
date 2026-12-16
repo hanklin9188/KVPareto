@@ -32,6 +32,9 @@ class PackedCache:
     base_rank: int
     max_rank: int
     has_bounds: bool = True
+    codes: torch.Tensor | None = None
+    scales: torch.Tensor | None = None
+    bits: int = 16
 
     def memory(self):
         def size(x):
@@ -41,11 +44,14 @@ class PackedCache:
             size(x) for x in (self.offsets, self.ranks, self.errors, self.fine_errors)
         )
         basis = size(self.decoder) + size(self.mean)
-        total = size(self.k) + size(self.payload) + basis + metadata
+        payload = size(self.payload) + sum(
+            size(x) for x in (self.codes, self.scales) if x is not None
+        )
+        total = size(self.k) + payload + basis + metadata
         dense = 2 * size(self.k)
         return {
             "key_bytes": size(self.k),
-            "value_payload_bytes": size(self.payload),
+            "value_payload_bytes": payload,
             "basis_bytes": basis,
             "metadata_bytes": metadata,
             "persistent_cache_bytes": total,

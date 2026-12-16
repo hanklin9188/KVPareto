@@ -44,7 +44,12 @@ class LLMEngine:
     def add_request(self, prompt: str | list[int], sampling_params: SamplingParams):
         if isinstance(prompt, str):
             prompt = self.tokenizer.encode(prompt)
-        if self.metric_config:
+        if self.metric_config and self.metric_config.metric_stream:
+            if (not prompt or type(sampling_params.max_tokens) is not int
+                    or sampling_params.max_tokens < 1
+                    or len(prompt) + sampling_params.max_tokens - 1 > self.metric_config.max_model_len):
+                raise ValueError("Request exceeds the streaming KV window or has invalid lengths")
+        elif self.metric_config:
             cfg = self.metric_config
             queued = self.scheduler.waiting
             if self.scheduler.running or len(queued) >= cfg.max_num_seqs:
@@ -62,7 +67,8 @@ class LLMEngine:
         self.scheduler.add(seq)
 
     def step(self):
-        if self.metric_config and self.scheduler.waiting and len(self.scheduler.waiting) != self.metric_config.max_num_seqs:
+        if (self.metric_config and not self.metric_config.metric_stream
+                and self.scheduler.waiting and len(self.scheduler.waiting) != self.metric_config.max_num_seqs):
             raise ValueError("Metric cache requires exactly max_num_seqs requests")
         seqs, is_prefill = self.scheduler.schedule()
         num_tokens = sum(seq.num_scheduled_tokens for seq in seqs) if is_prefill else -len(seqs)
@@ -83,9 +89,11 @@ class LLMEngine:
         pbar = tqdm(total=len(prompts), desc="Generating", dynamic_ncols=True, disable=not use_tqdm)
         if not isinstance(sampling_params, list):
             sampling_params = [sampling_params] * len(prompts)
-        if self.metric_config and (not self.is_finished() or len(prompts) != self.metric_config.max_num_seqs
-                                   or len(sampling_params) != len(prompts)):
-            raise ValueError("Supply one full fixed batch and matching sampling parameters")
+        if self.metric_config:
+            if not self.is_finished() or len(sampling_params) != len(prompts):
+                raise ValueError("Use generate on an idle engine with matching sampling parameters")
+            if not self.metric_config.metric_stream and len(prompts) != self.metric_config.max_num_seqs:
+                raise ValueError("Supply a full fixed batch or enable metric_stream")
         try:
             for prompt, sp in zip(prompts, sampling_params):
                 self.add_request(prompt, sp)

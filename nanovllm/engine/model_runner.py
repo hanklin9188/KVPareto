@@ -205,6 +205,17 @@ class ModelRunner:
             context = get_context()
             graph = self.graphs[next(x for x in self.graph_bs if x >= bs)]
             graph_vars = self.graph_vars
+            if self.config.metric_stream:
+                # Compact scheduler rows are scattered into the fixed graph.
+                rows = self.metric_slots[:bs]
+                graph_vars["input_ids"].index_copy_(0, rows, input_ids)
+                graph_vars["positions"].index_copy_(0, rows, positions)
+                graph_vars["slot_mapping"].fill_(-1).index_copy_(0, rows, context.slot_mapping)
+                graph_vars["context_lens"].zero_().index_copy_(0, rows, context.context_lens)
+                width = context.block_tables.size(1)
+                graph_vars["block_tables"][:, :width].index_copy_(0, rows, context.block_tables)
+                graph.replay()
+                return self.model.compute_logits(graph_vars["outputs"].index_select(0, rows))
             graph_vars["input_ids"][:bs] = input_ids
             graph_vars["positions"][:bs] = positions
             graph_vars["slot_mapping"].fill_(-1)
@@ -216,6 +227,9 @@ class ModelRunner:
             return self.model.compute_logits(graph_vars["outputs"][:bs])
 
     def run(self, seqs: list[Sequence], is_prefill: bool) -> list[int]:
+        if hasattr(self, "metric_slots"):
+            self.metric_slots[:len(seqs)].copy_(torch.tensor(
+                [s.metric_slot for s in seqs], dtype=torch.long, device="cpu", pin_memory=True), non_blocking=True)
         input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
         temperatures = self.prepare_sample(seqs) if self.rank == 0 else None
         logits = self.run_model(input_ids, positions, is_prefill)

@@ -19,10 +19,16 @@ def main():
     parser.add_argument("model")
     parser.add_argument("data", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("mode", choices=["dense", "gradient", "kl", "kl_mma"])
+    parser.add_argument(
+        "mode",
+        choices=["dense", "gradient", "kl", "kl_mma", "stream16", "stream8", "stream4"],
+    )
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
+    parser.add_argument("--quality", action="store_true")
     args = parser.parse_args()
+    if args.quality and (args.batch != 4 or args.length not in (8192, 16384)):
+        parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
     folder = args.out.parent / "unified" if args.mode == "gradient" else args.out
     torch.manual_seed(42)
@@ -38,7 +44,11 @@ def main():
         capture.append(perf_counter() - t)
 
     ModelRunner.capture_cudagraph = capture_graph
-    prefill = Window.prefill
+    if args.mode.startswith("stream"):
+        from nanovllm.recoverable.stream import StreamWindow as target
+    else:
+        target = Window
+    prefill = target.prefill
 
     def record(window, k, v):
         start, end = (
@@ -50,7 +60,7 @@ def main():
         end.record()
         pack.append((start, end))
 
-    Window.prefill = record
+    target.prefill = record
     t = perf_counter()
     engine = LLM(
         args.model,
@@ -59,6 +69,8 @@ def main():
         max_num_batched_tokens=b * n,
         metric_cache=str(folder) if args.mode != "dense" else None,
         metric_mma=args.mode == "kl_mma",
+        metric_stream=args.mode.startswith("stream"),
+        metric_bits=int(args.mode[6:]) if args.mode.startswith("stream") else 16,
     )
     torch.cuda.synchronize()
     init = perf_counter() - t
@@ -99,7 +111,22 @@ def main():
         }
         print(args.mode, j, row, flush=True)
         samples.append(row)
+    kv = 0
+    for m in engine.model_runner.model.modules():
+        if not hasattr(m, "window"):
+            continue
+        if m.window is None:
+            kv += b * n * 8 * 128 * 4
+        else:
+            r = m.window.reader
+            kv += r.cache.memory()["persistent_cache_bytes"]
+            kv += sum(
+                x.numel() * x.element_size()
+                for x in (r.features, r.weight)
+                if x is not None
+            )
     report = {
+        "kv_bytes": kv,
         "mode": args.mode,
         "batch": b,
         "length": n,
@@ -113,6 +140,12 @@ def main():
     (args.out / f"serving_{n}_{b}_{args.mode}.json").write_text(
         json.dumps(report, indent=2, allow_nan=False)
     )
+    if args.quality:
+        from serve_quality import measure_quality
+
+        engine.scheduler.block_manager.hash_to_block_id.clear()
+        engine.step = step
+        measure_quality(args, engine)
 
 
 if __name__ == "__main__":
