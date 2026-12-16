@@ -13,12 +13,12 @@ from nanovllm import LLM, SamplingParams
 
 def main():
     folder = Path(sys.argv[2])
-    bits = int(sys.argv[3])
+    bits = "mixed" if sys.argv[3] == "mixed" else int(sys.argv[3])
     llm = LLM(
         sys.argv[1],
         metric_cache=str(folder),
         metric_stream=True,
-        metric_bits=bits,
+        metric_bits=16 if bits == "mixed" else bits,
         max_model_len=1024,
         max_num_seqs=2,
         max_num_batched_tokens=2048,

@@ -19,12 +19,25 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument(
         "mode",
-        choices=["dense", "gradient", "kl", "kl_mma", "stream16", "stream8", "stream4"],
+        choices=[
+            "dense",
+            "gradient",
+            "kl",
+            "kl_mma",
+            "stream16",
+            "stream8",
+            "stream4",
+            "mixed",
+            "vonly",
+        ],
     )
     parser.add_argument("--length", type=int, choices=[8192, 16384], default=16384)
     args = parser.parse_args()
     b, n = 4, args.length
     folder = args.out.parent / "unified" if args.mode == "gradient" else args.out
+    if args.mode in ("mixed", "vonly"):
+        folder = args.out / ("checkpoint" if args.mode == "mixed" else args.mode)
+    stream = args.mode.startswith("stream") or args.mode in ("mixed", "vonly")
     llm = LLM(
         args.model,
         max_num_seqs=b,
@@ -32,7 +45,7 @@ def main():
         max_num_batched_tokens=b * n,
         metric_cache=None if args.mode == "dense" else str(folder),
         metric_mma=args.mode == "kl_mma",
-        metric_stream=args.mode.startswith("stream"),
+        metric_stream=stream,
         metric_bits=int(args.mode[6:]) if args.mode.startswith("stream") else 16,
     )
     measure_quality(args, llm)

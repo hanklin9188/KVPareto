@@ -35,6 +35,9 @@ class PackedCache:
     codes: torch.Tensor | None = None
     scales: torch.Tensor | None = None
     bits: int = 16
+    key_bits: int = 16
+    key_codes: torch.Tensor | None = None
+    key_scales: torch.Tensor | None = None
 
     def memory(self):
         def size(x):
@@ -47,10 +50,17 @@ class PackedCache:
         payload = size(self.payload) + sum(
             size(x) for x in (self.codes, self.scales) if x is not None
         )
-        total = size(self.k) + payload + basis + metadata
-        dense = 2 * size(self.k)
+        keys = size(self.k) + sum(
+            size(t) for t in (self.key_codes, self.key_scales) if t is not None
+        )
+        total = keys + payload + basis + metadata
+        dense = (
+            2 * size(self.k) * self.pages // 2
+            if self.key_codes is not None
+            else 2 * size(self.k)
+        )
         return {
-            "key_bytes": size(self.k),
+            "key_bytes": keys,
             "value_payload_bytes": payload,
             "basis_bytes": basis,
             "metadata_bytes": metadata,

@@ -2,6 +2,10 @@
 
 A Qwen3 research prototype built on [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm). It selects a value-cache rank and correction budget for each transformer layer, then replays a fixed CUDA Graph with GPU-selected page corrections. The native LLM.generate API supports optional fixed-batch and streaming metric caches. The separate research decoder remains available for controlled comparisons.
 
+## Mixed-precision K/V
+
+[Configuration, full WikiText-2 PPL and six evaluations](experiments/recoverable_kv/MIXED.md) cover per-layer key precision, value precision and rank selection. At 8K and batch 4 the mixed configuration used 2,935.78 MiB of KV versus 3,584 MiB for BF16. It saved another 251.25 MiB over the matched V-only configuration, with 0.84% lower measured end-to-end throughput. Full WikiText-2 PPL rose from 19.1674 to 19.1780. The PG-19 sample showed a larger increase of 3.11%.
+
 ## Streaming and quantization
 
 [Streaming guide and benchmark data](experiments/recoverable_kv/QUANT.md) cover fused page compression, incremental rollover, continuous batching and packed INT8/INT4 value codes. On the 16K batch-4 run, INT8 generated 137.62 tokens/s versus 131.48 for dense KV and 136.16 for streaming BF16. The [inference parameters](experiments/recoverable_kv/results/quant/checkpoint) can be used with a local Qwen3-0.6B model.

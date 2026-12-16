@@ -21,7 +21,17 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument(
         "mode",
-        choices=["dense", "gradient", "kl", "kl_mma", "stream16", "stream8", "stream4"],
+        choices=[
+            "dense",
+            "gradient",
+            "kl",
+            "kl_mma",
+            "stream16",
+            "stream8",
+            "stream4",
+            "mixed",
+            "vonly",
+        ],
     )
     parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--length", type=int, default=8192)
@@ -31,6 +41,9 @@ def main():
         parser.error("quality needs batch 4 with 8K or 16K")
     b, n = args.batch, args.length
     folder = args.out.parent / "unified" if args.mode == "gradient" else args.out
+    if args.mode in ("mixed", "vonly"):
+        folder = args.out / ("checkpoint" if args.mode == "mixed" else args.mode)
+    stream = args.mode.startswith("stream") or args.mode in ("mixed", "vonly")
     torch.manual_seed(42)
     capture = []
     pack = []
@@ -44,7 +57,7 @@ def main():
         capture.append(perf_counter() - t)
 
     ModelRunner.capture_cudagraph = capture_graph
-    if args.mode.startswith("stream"):
+    if stream:
         from nanovllm.recoverable.stream import StreamWindow as target
     else:
         target = Window
@@ -69,7 +82,7 @@ def main():
         max_num_batched_tokens=b * n,
         metric_cache=str(folder) if args.mode != "dense" else None,
         metric_mma=args.mode == "kl_mma",
-        metric_stream=args.mode.startswith("stream"),
+        metric_stream=stream,
         metric_bits=int(args.mode[6:]) if args.mode.startswith("stream") else 16,
     )
     torch.cuda.synchronize()

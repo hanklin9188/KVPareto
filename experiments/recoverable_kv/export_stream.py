@@ -10,8 +10,10 @@ from safetensors.torch import save_file
 from nanovllm.recoverable.packing import MENU
 
 
-def export(src, dest):
-    plan = json.loads((src / "allocation.json").read_text())["plan"]
+def export(src, dest, allocation=None):
+    spec = json.loads((allocation or src / "allocation.json").read_text())
+    plan = spec["plan"]
+    precision = {k: spec[k] for k in ("key_bits", "value_bits") if k in spec}
     geos = torch.load(src / "metric_geo.pt", map_location="cpu", weights_only=True)
     heads = torch.load(src / "fit.pt", map_location="cpu", weights_only=True)["heads"]
     state = {}
@@ -28,10 +30,14 @@ def export(src, dest):
                 state[f"{i}.{key}"] = h[key].contiguous()
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "allocation.json").write_text(
-        json.dumps({"plan": plan, "epsilon": epsilon}, indent=2)
+        json.dumps({"plan": plan, "epsilon": epsilon, **precision}, indent=2)
     )
     save_file(state, dest / "codec.safetensors")
 
 
 if __name__ == "__main__":
-    export(Path(sys.argv[1]), Path(sys.argv[2]))
+    export(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        Path(sys.argv[3]) if len(sys.argv) > 3 else None,
+    )

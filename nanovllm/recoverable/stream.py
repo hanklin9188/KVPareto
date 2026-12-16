@@ -11,7 +11,35 @@ from .packing import MENU, PackedCache
 
 
 @triton.jit
+def _pack(z, Codes, Scales, ci, t, r, R: tl.constexpr, BITS: tl.constexpr):
+    off = ci * 256 * R
+    if BITS == 16:
+        tl.store(Codes + off + t[:, None] * R + r[None, :], z)
+        restored = z
+    else:
+        limit: tl.constexpr = (1 << (BITS - 1)) - 1
+        scale = tl.maximum(tl.max(tl.abs(z.to(tl.float32)), 0) / limit, 1.0e-12)
+        tl.store(Scales + ci * R + r, scale)
+        a = z.to(tl.float32) / scale[None, :]
+        q = tl.maximum(-limit, tl.minimum(limit, tl.floor(a + 0.5))).to(tl.int32)
+        if BITS == 8:
+            tl.store(Codes + off + t[:, None] * R + r[None, :], q)
+        else:
+            lo, hi = tl.split(tl.reshape(q, (256, R // 2, 2)))
+            j = tl.arange(0, R // 2)
+            tl.store(
+                Codes + off // 2 + t[:, None] * (R // 2) + j[None, :],
+                (lo & 15) | ((hi & 15) << 4),
+            )
+        restored = (q.to(tl.float32) * scale[None, :]).to(tl.bfloat16)
+    return restored
+
+
+@triton.jit
 def _seal(
+    KeyCodes,
+    KeyScales,
+    KB: tl.constexpr,
     K,
     V,
     Cu,
@@ -51,11 +79,17 @@ def _seal(
         k = tl.load(
             K + (begin + token[:, None]) * KS + h * 128 + d[None, :], valid[:, None], 0
         )
-        tl.store(
-            Keys + ((slot * P * 256 + token[:, None]) * 8 + h) * 128 + d[None, :],
-            k,
-            valid[:, None],
-        )
+        edge_page = (page == 0) | ((page + 1) * 256 >= length)
+        if KB == 16:
+            tl.store(
+                Keys + ((slot * P * 256 + token[:, None]) * 8 + h) * 128 + d[None, :],
+                k,
+                valid[:, None],
+            )
+        else:
+            if edge_page:
+                edge_token = (slot * 2 + tl.minimum(page, 1)) * 256 + t
+                tl.store(Keys + (edge_token[:, None] * 8 + h) * 128 + d[None, :], k)
         v = tl.load(
             V + (begin + token[:, None]) * VS + h * 128 + d[None, :], valid[:, None], 0
         )
@@ -72,11 +106,17 @@ def _seal(
         if (pos < 512) | (pos % 256 != 0):
             return
         page = pos // 256 - 1
+        if KB != 16:
+            k = tl.load(
+                Keys + (((slot * 2 + 1) * 256 + t[:, None]) * 8 + h) * 128 + d[None, :]
+            )
         v = tl.load(
             Edges + ((slot * 8 + h) * 2 + 1) * 32768 + t[:, None] * 128 + d[None, :]
         )
     idx = (slot * 8 + h) * P + page
     ci = (slot * 8 + h) * (P - 2) + page - 1
+    if KB != 16:
+        _pack(k, KeyCodes, KeyScales, ci, t, d, 128, KB)
     mu = tl.sum(v.to(tl.float32), 0) * (1.0 / 256)
     tl.store(Mean + idx * 128 + d, mu)
     x = v.to(tl.float32) - mu[None, :]
@@ -84,25 +124,7 @@ def _seal(
     enc = tl.load(Encoder + (h * 128 + d[:, None]) * R + r[None, :])
     z = tl.dot(x.to(tl.bfloat16), enc).to(tl.bfloat16)
     off = ci * 256 * R
-    if BITS == 16:
-        tl.store(Codes + off + t[:, None] * R + r[None, :], z)
-        restored = z
-    else:
-        limit: tl.constexpr = (1 << (BITS - 1)) - 1
-        scale = tl.maximum(tl.max(tl.abs(z.to(tl.float32)), 0) / limit, 1.0e-12)
-        tl.store(Scales + ci * R + r, scale)
-        a = z.to(tl.float32) / scale[None, :]
-        q = tl.maximum(-limit, tl.minimum(limit, tl.floor(a + 0.5))).to(tl.int32)
-        if BITS == 8:
-            tl.store(Codes + off + t[:, None] * R + r[None, :], q)
-        else:
-            lo, hi = tl.split(tl.reshape(q, (256, R // 2, 2)))
-            j = tl.arange(0, R // 2)
-            tl.store(
-                Codes + off // 2 + t[:, None] * (R // 2) + j[None, :],
-                (lo & 15) | ((hi & 15) << 4),
-            )
-        restored = (q.to(tl.float32) * scale[None, :]).to(tl.bfloat16)
+    restored = _pack(z, Codes, Scales, ci, t, r, R, BITS)
     tl.store(Offsets + idx, off)
     tl.store(Ranks + idx, R)
     if Features is not None:
@@ -124,6 +146,7 @@ def _seal(
 
 @triton.jit
 def _write(
+    KB: tl.constexpr,
     K,
     V,
     Keys,
@@ -141,7 +164,11 @@ def _write(
         return
     page = pos // 256
     x = tl.arange(0, 1024)
-    tl.store(Keys + (b * P * 256 + pos) * 1024 + x, tl.load(K + b * KS + x))
+    if KB == 16:
+        physical = b * P * 256 + pos
+    else:
+        physical = (b * 2 + tl.minimum(page, 1)) * 256 + pos % 256
+    tl.store(Keys + physical * 1024 + x, tl.load(K + b * KS + x))
     edge = ((b * 8 + x // 128) * 2 + tl.minimum(page, 1)) * 32768
     tl.store(Edges + edge + pos % 256 * 128 + x % 128, tl.load(V + b * VS + x))
     if pos % 256 == 0:
@@ -151,10 +178,10 @@ def _write(
 
 
 class StreamWindow:
-    def __init__(self, cfg, geo, head, opt, slots):
+    def __init__(self, cfg, geo, head, opt, slots, key_bits=16, value_bits=None):
         b, p = cfg.max_num_seqs, cfg.max_model_len // 256
         base, r, budget = MENU[opt]
-        bits = cfg.metric_bits
+        bits = value_bits or cfg.metric_bits
         self.slots = slots
         self.encoder = geo["encoder"][:, :, :r].bfloat16().contiguous()
         self.basis = head["basis"].bfloat16().contiguous() if budget else None
@@ -165,7 +192,7 @@ class StreamWindow:
 
         bf = torch.bfloat16
         c = PackedCache(
-            zeros(b, p, 256, 8, 128, dtype=bf),
+            zeros(b, p if key_bits == 16 else 2, 256, 8, 128, dtype=bf),
             zeros(b, 8, 2, 256, 128, dtype=bf),
             zeros(b, 8, p, dtype=torch.int64),
             zeros(b, 8, p, dtype=torch.int32),
@@ -182,6 +209,17 @@ class StreamWindow:
             r,
             has_bounds=False,
         )
+        c.key_bits = key_bits
+        if key_bits != 16:
+            c.key_codes = zeros(
+                b,
+                8,
+                p - 2,
+                256,
+                128 if key_bits == 8 else 64,
+                dtype={8: torch.int8, 4: torch.uint8}[key_bits],
+            )
+            c.key_scales = zeros(b, 8, p - 2, 128)
         c.bits = bits
         c.codes = zeros(
             b,
@@ -209,6 +247,9 @@ class StreamWindow:
         c = reader.cache
         grid = (cu.numel() - 1, 8, c.pages) if cu is not None else (len(lengths), 8, 1)
         _seal[grid](
+            c.key_codes,
+            c.key_scales,
+            c.key_bits,
             k,
             v,
             cu,
@@ -243,6 +284,7 @@ class StreamWindow:
         c = r.cache
         self.seal(k, v, None, lengths)
         _write[(len(q),)](
+            c.key_bits,
             k,
             v,
             c.k,

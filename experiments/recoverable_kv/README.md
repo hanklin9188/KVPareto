@@ -1,5 +1,7 @@
 # Recoverable KV Graph：可恢復性與固定執行圖的共同設計
 
+[K/V 混合精度與六項評測](MIXED.md) 包含自動配置、完整 WikiText-2 test PPL、長文本與原生 API 測量。
+
 [串流與量化測試](QUANT.md) 已支援原生 API 的跨頁封存、混合長度與請求進出。
 
 [多請求與 16K 解碼實驗](SCALE.md) 包含融合修正的對照測試。

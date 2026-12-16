@@ -87,6 +87,23 @@ def allocate(runner):
     plan = allocation["plan"]
     if len(plan) != 28 or any(type(x) != int or not 0 <= x < len(MENU) for x in plan):
         raise ValueError("Invalid Qwen3 layer plan")
+    kb = allocation.get("key_bits", [16] * 28)
+    vb = allocation.get("value_bits", [cfg.metric_bits] * 28)
+    if any(
+        len(bits) != 28 or any(type(b) != int or b not in (4, 8, 16) for b in bits)
+        for bits in (kb, vb)
+    ):
+        raise ValueError("Mixed precision needs 28 valid key and value widths")
+    if "key_bits" in allocation or "value_bits" in allocation:
+        if not cfg.metric_stream or cfg.metric_bits != 16:
+            raise ValueError(
+                "Mixed plans require metric_stream=True and no global metric_bits override"
+            )
+        if any(
+            not opt and (k != 16 or v != 16)
+            for opt, k, v in zip(plan, kb, vb, strict=True)
+        ):
+            raise ValueError("Dense layers require BF16")
     if "epsilon" in allocation:
         from safetensors.torch import load_file
 
@@ -128,10 +145,14 @@ def allocate(runner):
             cfg.max_num_seqs, device="cuda", dtype=torch.long
         )
     layers = [m for m in runner.model.modules() if hasattr(m, "k_cache")]
-    for m, opt, g, h in zip(layers, plan, geos, heads, strict=True):
+    for m, opt, g, h, key_width, value_width in zip(
+        layers, plan, geos, heads, kb, vb, strict=True
+    ):
         if opt:
             m.window = (
-                StreamWindow(cfg, g, h, opt, runner.metric_slots)
+                StreamWindow(
+                    cfg, g, h, opt, runner.metric_slots, key_width, value_width
+                )
                 if cfg.metric_stream
                 else Window(cfg, g, h, opt)
             )

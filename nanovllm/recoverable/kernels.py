@@ -122,7 +122,22 @@ def _load_codes(Codes, Scales, offset, t, r, valid, R: tl.constexpr, BITS: tl.co
 
 
 @tr.jit
-def _correct(Q, K, Payload, Offsets, Ranks, Decoder, Lengths, Queue, M, L, Correction, Codes, Scales, BITS: tl.constexpr, PRIVATE: tl.constexpr,
+def _key_page(K,KeyCodes,KeyScales,Ranks,seq,kv,page,valid,t,d,P:tl.constexpr,H:tl.constexpr,T:tl.constexpr,D:tl.constexpr,KB:tl.constexpr):
+    if KB==16:
+        key=tl.load(K+(((seq*P+page)*T+t[:,None])*H+kv)*D+d[None,:],valid[:,None],0)
+    else:
+        rank=tl.load(Ranks+(seq*H+kv)*P+page)
+        if rank==0:
+            phys=seq*2+tl.minimum(page,1)
+            key=tl.load(K+((phys*T+t[:,None])*H+kv)*D+d[None,:],valid[:,None],0)
+        else:
+            ci=(seq*H+kv)*(P-2)+page-1
+            key=_load_codes(KeyCodes,KeyScales,ci*T*D,t,d,valid,D,KB)
+    return key
+
+
+@tr.jit
+def _correct(KeyCodes,KeyScales,KB:tl.constexpr,Q, K, Payload, Offsets, Ranks, Decoder, Lengths, Queue, M, L, Correction, Codes, Scales, BITS: tl.constexpr, PRIVATE: tl.constexpr,
              HQ: tl.constexpr, HK: tl.constexpr, PAGES: tl.constexpr,
              PAGE: tl.constexpr, D: tl.constexpr, BASE: tl.constexpr,
              MAXR: tl.constexpr, BUDGET: tl.constexpr, SCALE: tl.constexpr):
@@ -136,8 +151,7 @@ def _correct(Q, K, Payload, Offsets, Ranks, Decoder, Lengths, Queue, M, L, Corre
         length = tl.load(Lengths + row // HQ)
         valid = page * PAGE + t < length
         q = tl.load(Q + row * D + d)
-        k = tl.load(K + (((seq * PAGES + page) * PAGE + t[:, None]) * HK + kv) * D + d[None, :],
-                    valid[:, None], other=0)
+        k = _key_page(K,KeyCodes,KeyScales,Ranks,seq,kv,page,valid,t,d,PAGES,HK,PAGE,D,KB)
         score = tl.sum(k.to(tl.float32) * q[None, :].to(tl.float32), 1) * SCALE
         m, l = tl.load(M + row * PAGES + page), tl.load(L + row * PAGES + page)
         w = tl.where(valid, tl.exp(score - m), 0.) / tl.maximum(l, 1.e-20)
@@ -174,7 +188,7 @@ def _merge(O, Mass, Queue, Correction, Output,
 
 
 @tr.jit
-def _mma_base(Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, Weights, Codes, Scales, BITS: tl.constexpr,
+def _mma_base(KeyCodes,KeyScales,KB:tl.constexpr,Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, Weights, Codes, Scales, BITS: tl.constexpr,
               P: tl.constexpr, R: tl.constexpr, MAXR: tl.constexpr):
     # One KV head and its two query heads. Pad only the register tile for MMA.
     group, page = tl.program_id(0), tl.program_id(1)
@@ -184,8 +198,7 @@ def _mma_base(Q, K, Payload, Offsets, Ranks, Decoder, Mean, Lengths, O, M, L, We
     row = group * 2 + i
     valid = page * 256 + t < tl.load(Lengths + batch)
     q = tl.load(Q + row[:, None] * 128 + d[None, :], i[:, None] < 2, 0)
-    k = tl.load(K + (((batch * P + page) * 256 + t[:, None]) * 8 + kv) * 128 + d[None, :],
-                valid[:, None], 0)
+    k = _key_page(K,KeyCodes,KeyScales,Ranks,batch,kv,page,valid,t,d,P,8,256,128,KB)
     scores = tl.dot(q, tl.trans(k)) * 0.08838834764831845
     scores = tl.where(valid[None, :], scores, -1.e30)
     m = tl.max(scores, 1)
@@ -236,6 +249,8 @@ class Reader:
         self.private = cache.k.ndim == 5
         if self.private and cache.k.shape[0] != q.size(0):
             raise ValueError("Private KV batches require one sequence per row")
+        if cache.key_codes is not None and (not tensor_core or fused):
+            raise ValueError("Packed keys need the streaming MMA reader")
         self.tensor_core = tensor_core
         if tensor_core and (not self.private or q.shape[1:] != (16,128) or cache.heads != 8
                             or cache.page_size != 256 or cache.base_rank not in (16,32,64)
@@ -278,9 +293,9 @@ class Reader:
     def run(self):
         c, b = self.cache, self.budget
         if self.tensor_core:
-            self.compiled = _mma_base[(self.rows // 2, c.pages)](
+            self.compiled = _mma_base[(self.rows // 2, c.pages)](c.key_codes,c.key_scales,c.key_bits,
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, c.mean, self.lengths,
-                self.o, self.m, self.l, self.weights, c.codes, c.scales, c.bits, c.pages, c.base_rank, c.max_rank, num_warps=4)
+                self.o, self.m, self.l, self.weights, c.codes, c.scales, c.bits, c.pages, c.base_rank, c.max_rank, num_warps=8 if c.key_bits<16 or c.base_rank>=32 else 4)
         else:
             _base[(self.rows, c.pages)](
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, c.mean, self.lengths,
@@ -302,7 +317,7 @@ class Reader:
                 c.max_rank,b,tr.next_power_of_2(c.pages),num_warps=8)
             return self.output
         if b:
-            _correct[(self.rows, b)](
+            _correct[(self.rows, b)](c.key_codes,c.key_scales,c.key_bits,
                 self.q, c.k, c.payload, c.offsets, c.ranks, c.decoder, self.lengths,
                 self.queue, self.m, self.l, self.correction, c.codes, c.scales, c.bits, self.private, self.hq, c.heads, c.pages,
                 c.page_size, c.dim, c.base_rank, c.max_rank, b, c.dim ** -0.5, num_warps=4)

@@ -17,7 +17,7 @@ def unpack(x, bits):
 
 
 @torch.inference_mode()
-def check(bits, opt):
+def check(bits, opt, key_bits=16):
     cfg = SimpleNamespace(max_num_seqs=2, max_model_len=1024, metric_bits=bits)
     eye = torch.eye(128, device="cuda")
     basis = eye.repeat(8, 1, 1)
@@ -28,7 +28,7 @@ def check(bits, opt):
         "weight": torch.randn(32, 128, device="cuda"),
     }
     slots = torch.tensor([1, 0], device="cuda")
-    w = StreamWindow(cfg, geo, head, opt, slots)
+    w = StreamWindow(cfg, geo, head, opt, slots, key_bits)
     reader = w.reader
     c = reader.cache
     rank = c.max_rank
@@ -58,7 +58,12 @@ def check(bits, opt):
         if reader.budget:
             check_queue(reader)
         for i, p in enumerate(pos):
-            assert torch.equal(c.k[i].flatten(0, 1)[: p + 1], k[i, : p + 1])
+            expected_keys = k[i, : p + 1].clone()
+            if key_bits == 16:
+                assert torch.equal(c.k[i].flatten(0, 1)[: p + 1], expected_keys)
+            else:
+                assert torch.equal(c.k[i, 0], expected_keys[:256])
+                assert torch.equal(c.k[i, 1, : j + 1], expected_keys[p - j : p + 1])
             assert torch.equal(
                 c.payload[i, :, 1, : j + 1], v[i, p - j : p + 1].transpose(0, 1)
             )
@@ -66,6 +71,21 @@ def check(bits, opt):
             values = v[i, : p + 1].repeat_interleave(2, 1).float()
             for page in range(1, p // 256):
                 section = slice(page * 256, (page + 1) * 256)
+                if key_bits < 16:
+                    page_keys = k[i, section].transpose(0, 1).float()
+                    limit = 2 ** (key_bits - 1) - 1
+                    scale = (page_keys.abs().amax(1) / limit).clamp_min(1.0e-12)
+                    torch.testing.assert_close(c.key_scales[i, :, page - 1], scale)
+                    actual_k = unpack(c.key_codes[i, :, page - 1], key_bits)
+                    torch.testing.assert_close(
+                        actual_k,
+                        (page_keys / scale[:, None] + 0.5).floor().clamp(-limit, limit),
+                        rtol=0,
+                        atol=1,
+                    )
+                    expected_keys[section] = (
+                        (actual_k * scale[:, None]).transpose(0, 1).bfloat16()
+                    )
                 x = v[i, section].transpose(0, 1).float()
                 mu = x.mean(1, keepdim=True)
                 torch.testing.assert_close(c.mean[i, :, page], mu[:, 0])
@@ -87,11 +107,11 @@ def check(bits, opt):
                 ) | chosen[:, None]
                 decoded[:, :, :rank] += actual.repeat_interleave(2, 0) * mask[:, None]
                 values[section] = decoded.transpose(0, 1)
-            keys = k[i, : p + 1].repeat_interleave(2, 1).float()
+            keys = expected_keys.repeat_interleave(2, 1).float()
             prob = ((keys * q[i].float()).sum(-1) / 128**0.5).softmax(0)
             oracle = (prob[:, :, None] * values).sum(0)
             torch.testing.assert_close(out[i].float(), oracle, atol=0.003, rtol=0.02)
-    print(bits, rank, "passed")
+    print(key_bits, bits, rank, "passed")
 
 
 if __name__ == "__main__":
@@ -100,3 +120,6 @@ if __name__ == "__main__":
         for bits in (16, 8, 4):
             for opt in (1, 2, 4):
                 check(bits, opt)
+        for kb, vb in [(8, 4), (4, 8), (4, 16), (8, 8)]:
+            for opt in (1, 2, 3, 4):
+                check(vb, opt, kb)
