@@ -4,6 +4,13 @@
 
 KVPareto compresses KV history for long prompts and reads it directly inside CUDA Graph attention. This [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) fork ships a uniform K8/V8 reader, a calibrated QC7 layout and a scheduler that interleaves prefill and decode.
 
+
+## Architecture
+
+![Calibration, packing and graph execution with the 28-layer Llama layout](assets/research/live-flagship-architecture.svg)
+
+**Dynamic requests** use a separate Azure arrival replay. The earlier engine comparison and the QC7 replay each contain 16 requests per arrival rate. [Azure results](experiments/recoverable_kv/SCALE.md) · [QC7 replay](experiments/recoverable_kv/LLAMA_QC.md#native-execution)
+
 ## Llama 3.2-3B on one RTX 4080 SUPER
 
 Each fixed-batch request uses 8,064 input tokens and 128 outputs. Two warmups precede five trials. Rates are medians and worst gaps are maxima. Quality and Nsight use separate runs.
@@ -58,11 +65,6 @@ vLLM FP8 reached **149.81 tok/s**. The five-run ranges overlap. The original BF1
 
 A separate reference evaluation scored 1,536 positions across 12 WikiText-2 test windows. PPL rose **0.264%**, from 5.18860 to 5.20227. The pooled change uses the mean negative log likelihood. This sample differs from the seven-engine test in Figure 3. [Measurements](experiments/recoverable_kv/LLAMA_QC.md#frozen-quality-checks)
 
-## Architecture
-
-![Calibration, packing and graph execution with the 28-layer Llama layout](assets/research/live-flagship-architecture.svg)
-
-**Dynamic requests** use a separate Azure arrival replay. The earlier engine comparison and the QC7 replay each contain 16 requests per arrival rate. [Azure results](experiments/recoverable_kv/SCALE.md) · [QC7 replay](experiments/recoverable_kv/LLAMA_QC.md#native-execution)
 
 ## Run locally
 
