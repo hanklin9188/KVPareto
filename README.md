@@ -1,4 +1,4 @@
-# KVPareto
+# KVPareto : Hardware-Aware LLM Inference Optimization
 
 [繁體中文](README.zh-TW.md) · [Benchmark protocol](experiments/recoverable_kv/FLAGSHIP.md) · [All metrics](experiments/recoverable_kv/FLAGSHIP_TABLES.md) · [CSV](experiments/recoverable_kv/results/flagship/summary.csv) · [Run locally](#run-locally) · [Research history](RESEARCH.md)
 
