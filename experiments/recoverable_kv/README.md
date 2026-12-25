@@ -2,6 +2,10 @@
 
 [Benchmark curves](CURVES.md) · [English](../../README.md) · [繁體中文](../../README.zh-TW.md) · [Figure sources](../../docs/figures) · [All runs](results)
 
+## Transformer compression
+
+[Joint weight and KV experiments](../transformer_pareto/README.md) · [Ablation results](../transformer_pareto/RESULTS.md)
+
 ## Llama 3.2-3B serving
 
 [Steady decode and memory](RESIDENCY.md) · [All configurations](RESIDENCY_TABLES.md) · [Memory trials](results/residency)

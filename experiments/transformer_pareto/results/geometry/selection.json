@@ -1,0 +1,15 @@
+{
+  "winner": "qc7",
+  "names": [
+    "bf16",
+    "qc7",
+    "metric_neutral",
+    "qc7_metric_neutral",
+    "metric_static",
+    "qc7_metric_static",
+    "metric_dynamic",
+    "qc7_metric_dynamic"
+  ],
+  "budget": 16000.0,
+  "ttft": 10000.0
+}

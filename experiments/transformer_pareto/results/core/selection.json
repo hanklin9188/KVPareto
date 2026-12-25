@@ -1,0 +1,23 @@
+{
+  "winner": "head8",
+  "names": [
+    "bf16",
+    "qc7",
+    "prune128",
+    "activation128",
+    "output128",
+    "qc7_output128",
+    "mlp8",
+    "mlp4",
+    "attention8",
+    "head8",
+    "joint",
+    "qc7_joint",
+    "adaptive_output1",
+    "adaptive_prune1",
+    "qc7_adaptive_output1",
+    "mixed8"
+  ],
+  "budget": 16000,
+  "ttft": 10000
+}

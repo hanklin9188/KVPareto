@@ -4,6 +4,8 @@
 
 KVPareto 壓縮長文本推論的歷史 KV，並在 CUDA Graph 的 attention 核心內直接讀取。這份 [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) 分支整合 K8/V8 量化核心、逐層校準的 QC7 配置，以及交錯執行 Prefill 和 Decode 的排程器。
 
+[全模型壓縮研究與消融結果](experiments/transformer_pareto/RESULTS.md) · [重現指令](experiments/transformer_pareto/README.md)
+
 ## 單張 RTX 4080 SUPER 上的 Llama 3.2-3B
 
 每條固定批次請求輸入 8,064 tokens，生成 128 tokens。每組暖機兩輪，再量五輪。吞吐取中位數，最長間隔取最大值。品質與 Nsight 各自獨立測量。

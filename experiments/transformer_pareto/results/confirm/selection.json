@@ -1,0 +1,11 @@
+{
+  "winner": "mlp8",
+  "names": [
+    "bf16",
+    "qc7",
+    "head8",
+    "mlp8"
+  ],
+  "budget": 16000.0,
+  "ttft": 10000.0
+}
