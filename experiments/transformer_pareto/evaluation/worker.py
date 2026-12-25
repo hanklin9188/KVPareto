@@ -1,3 +1,4 @@
+import gc
 import hashlib
 import json
 import math
@@ -66,6 +67,9 @@ def main(name, split, batch, full, custom=None, collect=False):
         if "layout" in plan:
             model.research_kv_layout = plan["layout"]
         manifest.update(transform(model, plan))
+        # Replaced BF16 modules form cycles via weight.weight_loader. Collect
+        # before warmup resets peak stats and sizes the exact-batch KV pool.
+        gc.collect()
 
     mr.load_model = load
     arm = "q_off" if plan.get("kv") else "dense"
