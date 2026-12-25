@@ -95,12 +95,14 @@ class Lookup(nn.Module):
         return unpack(p.q[x], p.scale[x], p.bits)
 
 
-def convert(model, plan, counts):
+def convert(model, plan, counts, selected=None):
     for i, l in enumerate(model.model.layers):
         for key, module, attrs in [
             ("mlp", l.mlp, ["gate_up_proj", "down_proj"]),
             ("attention", l.self_attn, ["qkv_proj", "o_proj"]),
         ]:
+            if key == "mlp" and selected is not None and not selected[i]:
+                continue
             if key in plan and (not plan.get("selective") or counts[i]):
                 for attr in attrs:
                     linear = getattr(module, attr)

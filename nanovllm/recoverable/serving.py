@@ -97,6 +97,9 @@ def allocate_qc7(runner):
         len(spec), 8, 128, 16
     )
     sketches = dict(zip(sorted(spec), sketch, strict=True))
+    override = getattr(runner.model, "research_kv_layout", None)
+    if override is not None:
+        spec = {i: tuple(override) for i in spec}
     layers = [m for m in runner.model.modules() if hasattr(m, "k_cache")]
     if len(layers) != 28:
         raise ValueError("QC7 expects 28 attention layers")

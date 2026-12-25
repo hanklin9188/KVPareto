@@ -47,13 +47,15 @@ def needle(e, data, i):
     return tok.decode([pred]).strip() == gold
 
 
-def main(name, split, batch, full):
+def main(name, split, batch, full, custom=None, collect=False):
     import nanovllm.engine.model_runner as mr
 
     from compression.apply import transform
     from search.menu import menu
 
-    plan = menu()[name]
+    plan = menu()[name] if custom is None else custom
+    if custom is not None:
+        torch.manual_seed(17)
     folder = OUT / f"{split}-b{batch}-{'full' if full else 'quick'}"
     folder.mkdir(exist_ok=True)
     manifest = {}
@@ -61,6 +63,8 @@ def main(name, split, batch, full):
 
     def load(model, path):
         original(model, path)
+        if "layout" in plan:
+            model.research_kv_layout = plan["layout"]
         manifest.update(transform(model, plan))
 
     mr.load_model = load
@@ -83,17 +87,35 @@ def main(name, split, batch, full):
     peak = torch.cuda.max_memory_allocated() / 2**20
     windows = [window(r) for r in runs]
     assert all(w["active"] == batch for w in windows)
+    if collect:
+        from unified.geometry import calibrate, features, observe
+
+        params_path = folder / "geometry.pt"
+        if name == "bf16":
+            torch.save(calibrate(e), params_path)
+        params = torch.load(params_path, weights_only=True)
+        sketches = []
     hits = []
     scores = []
     for i in range(n):
         d = data[8192 * i : 8192 * (i + 1)]
         gold = d[8064 : 8064 + length]
-        y = teacher(e, d[:8064], gold)
+        if collect:
+            y, h = observe(e, d[:8064], gold)
+            hp = folder / f"hidden{i}.pt"
+            if name == "bf16":
+                torch.save(h, hp)
+        else:
+            y = teacher(e, d[:8064], gold)
         ref = folder / f"teacher{i}.pt"
         if name == "bf16":
             torch.save((signature, y), ref)
         sig, x = torch.load(ref, weights_only=True)
         assert sig == signature
+        if collect and name != "bf16":
+            sketches.append(
+                features(torch.load(hp, weights_only=True), h, x, y, params)
+            )
         scores.append(
             [
                 (-y[range(length), gold]).mean().item(),
@@ -123,6 +145,14 @@ def main(name, split, batch, full):
         "ttft_ms": median(max(t[0] for t in r["times"]) * 1000 for r in runs),
         "runs": runs,
     }
+    if collect and sketches:
+        torch.save(
+            {
+                k: torch.cat([s[k] for s in sketches]) if k != "eps" else sketches[0][k]
+                for k in sketches[0]
+            },
+            folder / f"{name}.pt",
+        )
     path = folder / f"{name}.json"
     path.with_suffix(".tmp").write_text(json.dumps(result, allow_nan=False))
     path.with_suffix(".tmp").replace(path)
