@@ -1,5 +1,7 @@
 # KVPareto
 
+[Llama 3.2-3B 一鍵實驗與離線報告](LLAMA_SUITE.md)
+
 [English](README.md) · [實驗方法](experiments/recoverable_kv/FLAGSHIP.md) · [完整數據](experiments/recoverable_kv/FLAGSHIP_TABLES.md) · [CSV](experiments/recoverable_kv/results/flagship/summary.csv) · [本機執行](#本機執行) · [研究歷程](RESEARCH.zh-TW.md)
 
 KVPareto 壓縮長文本推論的歷史 KV，並在 CUDA Graph 的 attention 核心內直接讀取。這份 [nano-vLLM](https://github.com/GeeeekExplorer/nano-vllm) 分支整合 K8/V8 量化核心、逐層校準的 QC7 配置，以及交錯執行 Prefill 和 Decode 的排程器。

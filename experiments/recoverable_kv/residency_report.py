@@ -49,7 +49,7 @@ def window(run):
     }
 
 
-def audit(data, prior):
+def audit(data, prior, capture_root=FIXED):
     b = data["batch"]
     arm = data["arm"]
     assert (arm, b) == (prior["arm"], prior["batch"])
@@ -76,7 +76,7 @@ def audit(data, prior):
         # The native cache is fully preallocated, one slot per concurrent sequence.
         assert active == b
         allocated = pool
-        assert pool / MIB == read(FIXED / f"capture_{arm}_{b}.json")["cache_mib"]
+        assert pool / MIB == read(capture_root / f"capture_{arm}_{b}.json")["cache_mib"]
     else:
         totals = {r["blocks"][1] for r in rows}
         if len(totals) != 1:
