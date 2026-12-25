@@ -1,5 +1,7 @@
 # Llama 3.2-3B · 全模型壓縮初步實驗
 
+[URTC 三批次與開源框架完整比較](results/unified/)
+
 [研究步驟與執行指令](README.md) · [原始計時、逐窗分數與消融](results)
 
 單張 RTX 4080 SUPER 16 GB，Llama-3.2-3B base，Batch 1，8,064 輸入與 128 greedy 輸出。以下為 Offline CUDA Graph 的本機結果。模型與 KV 均在 GPU，顯存欄是 PyTorch allocated 峰值。實驗版本與先前的固定批次比較不同，請在每組內比較。
