@@ -47,7 +47,7 @@ def model(blocks, measured, gram):
     return base, coef
 
 
-def propose(blocks, measured, gram, budget, ttft):
+def propose(blocks, measured, gram, budget, ttft, *, excluded=()):
     keys, group, pairs = design(blocks)
     n = len(keys)
     base, c = model(blocks, measured, gram)
@@ -64,7 +64,7 @@ def propose(blocks, measured, gram, budget, ttft):
         add({k: 1, i: -1}, 0)
         add({k: 1, j: -1}, 0)
         add({i: 1, j: 1, k: -1}, 1)
-    for names in measured:
+    for names in (*measured, *excluded):
         add(
             {i: 1 if key in names else -1 for i, key in enumerate(keys)}, len(names) - 1
         )

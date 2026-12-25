@@ -60,7 +60,7 @@ class Nano:
 
 
 class VLLM:
-    def __init__(self, path, batch=4, fp8=False, audit=False):
+    def __init__(self, path, batch=4, fp8=False, audit=False, weight_fp8=False):
         from vllm import LLM, SamplingParams
 
         self.params = SamplingParams
@@ -75,6 +75,7 @@ class VLLM:
                 {"logits_processors": ["flagship_processors:VTeacher"]} if audit else {}
             ),
             **({"kv_cache_dtype": "fp8"} if fp8 else {}),
+            **({"quantization": "fp8"} if weight_fp8 else {}),
             gpu_memory_utilization=0.88,
             language_model_only=True,
             compilation_config={
@@ -207,7 +208,6 @@ def main():
         e.close()
     elif os.environ.get("LLAMA_AUDIT") == "1":
         import torch
-
         from scale_quality import score
 
         torch.set_num_threads(6)

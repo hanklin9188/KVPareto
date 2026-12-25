@@ -11,7 +11,7 @@ KVPareto compresses KV history for long prompts and reads it directly inside CUD
 
 **Dynamic requests** use a separate Azure arrival replay. The earlier engine comparison and the QC7 replay each contain 16 requests per arrival rate. [Azure results](experiments/recoverable_kv/SCALE.md) · [QC7 replay](experiments/recoverable_kv/LLAMA_QC.md#native-execution)
 
-[URTC vs open-source engines](experiments/transformer_pareto/results/unified/) · [Weight and KV compression experiments](experiments/transformer_pareto/RESULTS.md) · [Reproduction](experiments/transformer_pareto/README.md)
+[Phase 2 protocol](experiments/transformer_pareto/phase2/) · [URTC vs open-source engines](experiments/transformer_pareto/results/unified/) · [Weight and KV compression experiments](experiments/transformer_pareto/RESULTS.md) · [Reproduction](experiments/transformer_pareto/README.md)
 
 ## Llama 3.2-3B on one RTX 4080 SUPER
 

@@ -37,9 +37,9 @@ def digest(x):
     return hashlib.sha256(json.dumps(x).encode()).hexdigest()
 
 
-def timing(d, b):
+def timing(d, b, trials=5):
     runs = d["runs"]
-    assert len(runs) == 5
+    assert len(runs) == trials
     data = [metrics(dict(r, peak_mib=0), b) for r in runs]
     windows = [window(r) for r in runs]
     fields = [

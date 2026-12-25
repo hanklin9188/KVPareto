@@ -1,5 +1,7 @@
 # TransformerPareto · Llama 3.2-3B
 
+[Phase 2 · 輸出長度、前綴品質與精度選型](phase2/) 可用根目錄的 `phase2.sh` 執行。
+
 [新版聯合搜尋與消融實驗](UNIFIED.md) 可用根目錄的 `unified.sh` 執行。
 
 這個獨立研究後端沿用 [KVPareto](../../README.zh-TW.md) 的 Llama、離線排程和 CUDA Graph，擴充可替換的模型元件。目標是在品質限制內最大化整批端到端輸出吞吐。原版 serving API 不會自動套用搜尋結果。[本機實驗結果](RESULTS.md)

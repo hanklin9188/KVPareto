@@ -4,7 +4,7 @@ import asyncio
 
 
 class Async:
-    def __init__(self, arm, path, batch=4, audit=False):
+    def __init__(self, arm, path, batch=4, audit=False, weight_fp8=False):
         self.arm = arm
         self.audit = audit
         self.tasks = []
@@ -16,6 +16,7 @@ class Async:
 
             self.engine = Engine(
                 model_path=path,
+                **({"quantization": "fp8"} if weight_fp8 else {}),
                 context_length=8192,
                 dtype="bfloat16",
                 max_running_requests=batch,
